@@ -1,0 +1,37 @@
+{
+  "name": "sawaari",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sawaari — ride-hailing for Bihar. Monorepo: NestJS backend, React Native app, shared types.",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "shared",
+    "backend",
+    "mobile"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build --workspace @sawaari/shared && npm run build --workspace @sawaari/backend",
+    "lint": "npm run lint --workspace @sawaari/shared && npm run lint --workspace @sawaari/backend && npm run lint --workspace @sawaari/mobile",
+    "lint:fix": "npm run lint:fix --workspace @sawaari/shared && npm run lint:fix --workspace @sawaari/backend && npm run lint:fix --workspace @sawaari/mobile",
+    "test": "npm run test --workspace @sawaari/backend && npm run test --workspace @sawaari/mobile",
+    "typecheck": "npm run typecheck --workspace @sawaari/shared && npm run typecheck --workspace @sawaari/backend && npm run typecheck --workspace @sawaari/mobile",
+    "format": "prettier --write \"{shared,backend,mobile}/**/*.{ts,tsx,js,json,md}\"",
+    "format:check": "prettier --check \"{shared,backend,mobile}/**/*.{ts,tsx,js,json,md}\"",
+    "verify": "npm run typecheck && npm run lint && npm run test",
+    "db:reset": "psql -v ON_ERROR_STOP=1 -f database/schema.sql && psql -v ON_ERROR_STOP=1 -f database/seed_data.sql",
+    "start:backend": "npm run start:dev --workspace @sawaari/backend",
+    "start:mobile": "npm run start --workspace @sawaari/mobile"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.14.0",
+    "eslint": "^9.14.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.13.0"
+  }
+}

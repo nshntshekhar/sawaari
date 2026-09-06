@@ -1,0 +1,26 @@
+[
+  {
+    "id": "f0000001-0000-4000-8000-000000000001",
+    "city": null,
+    "vehicleTypeId": null,
+    "commissionPercent": 15,
+    "minCommission": 0,
+    "maxCommission": null,
+    "gstPercent": 18,
+    "effectiveFrom": "2024-09-06T07:15:14.726Z",
+    "effectiveTo": null,
+    "isActive": true
+  },
+  {
+    "id": "f0000001-0000-4000-8000-000000000002",
+    "city": null,
+    "vehicleTypeId": "a0000001-0000-4000-8000-000000000001",
+    "commissionPercent": 10,
+    "minCommission": 0,
+    "maxCommission": null,
+    "gstPercent": 18,
+    "effectiveFrom": "2024-09-06T07:15:14.726Z",
+    "effectiveTo": null,
+    "isActive": true
+  }
+]

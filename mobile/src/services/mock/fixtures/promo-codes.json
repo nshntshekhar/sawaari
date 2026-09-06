@@ -1,0 +1,61 @@
+[
+  {
+    "id": "10000001-0000-4000-8000-000000000001",
+    "code": "SAWAARI50",
+    "title": "Flat ₹50 off",
+    "description": "₹50 off your first ride with Sawaari.",
+    "discountType": "flat",
+    "discountValue": 50,
+    "maxDiscountAmount": null,
+    "minFareAmount": 80,
+    "applicableCities": null,
+    "applicableVehicleTypeIds": null,
+    "firstRideOnly": true,
+    "usageLimitTotal": 10000,
+    "usageLimitPerUser": 1,
+    "timesUsed": 0,
+    "validFrom": "2026-08-07T07:15:14.726Z",
+    "validTo": "2027-03-05T07:15:14.726Z",
+    "isActive": true
+  },
+  {
+    "id": "10000001-0000-4000-8000-000000000002",
+    "code": "PATNA20",
+    "title": "20% off in Patna",
+    "description": "20% off, up to ₹40, on rides inside Patna.",
+    "discountType": "percentage",
+    "discountValue": 20,
+    "maxDiscountAmount": 40,
+    "minFareAmount": 60,
+    "applicableCities": [
+      "Patna"
+    ],
+    "applicableVehicleTypeIds": null,
+    "firstRideOnly": false,
+    "usageLimitTotal": 50000,
+    "usageLimitPerUser": 5,
+    "timesUsed": 0,
+    "validFrom": "2026-08-27T07:15:14.726Z",
+    "validTo": "2026-11-05T07:15:14.726Z",
+    "isActive": true
+  },
+  {
+    "id": "10000001-0000-4000-8000-000000000003",
+    "code": "AUTO10",
+    "title": "₹10 off autos",
+    "description": "₹10 off every auto ride, all cities.",
+    "discountType": "flat",
+    "discountValue": 10,
+    "maxDiscountAmount": null,
+    "minFareAmount": 0,
+    "applicableCities": null,
+    "applicableVehicleTypeIds": null,
+    "firstRideOnly": false,
+    "usageLimitTotal": null,
+    "usageLimitPerUser": 20,
+    "timesUsed": 0,
+    "validFrom": "2026-09-01T07:15:14.726Z",
+    "validTo": "2026-10-01T07:15:14.726Z",
+    "isActive": true
+  }
+]

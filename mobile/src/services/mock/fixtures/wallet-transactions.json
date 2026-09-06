@@ -1,0 +1,47 @@
+[
+  {
+    "id": "019f3e0b-8d8e-470d-a557-18a1b952bee6",
+    "walletId": "11000001-0000-4000-8000-000000000003",
+    "type": "credit",
+    "category": "topup",
+    "amount": 500,
+    "balanceBefore": 0,
+    "balanceAfter": 500,
+    "tripId": null,
+    "paymentId": null,
+    "reference": "TOPUP-DEMO-0001",
+    "description": "Wallet top-up via UPI",
+    "metadata": {},
+    "createdAt": "2026-09-06T07:15:14.807Z"
+  },
+  {
+    "id": "624ad65a-2cfe-4f6e-bdd3-180b596d73e0",
+    "walletId": "12000001-0000-4000-8000-000000000001",
+    "type": "credit",
+    "category": "topup",
+    "amount": 1000,
+    "balanceBefore": 0,
+    "balanceAfter": 1000,
+    "tripId": null,
+    "paymentId": null,
+    "reference": "TOPUP-DEMO-0002",
+    "description": "Driver float top-up",
+    "metadata": {},
+    "createdAt": "2026-09-06T07:15:14.807Z"
+  },
+  {
+    "id": "aba62d22-ded6-42e5-9d8b-48400a582529",
+    "walletId": "12000001-0000-4000-8000-000000000001",
+    "type": "debit",
+    "category": "commission",
+    "amount": 13.5,
+    "balanceBefore": 1000,
+    "balanceAfter": 986.5,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "paymentId": null,
+    "reference": "COMM-SWR-PAT001",
+    "description": "Platform commission on SWR-PAT001",
+    "metadata": {},
+    "createdAt": "2026-09-06T07:15:14.807Z"
+  }
+]

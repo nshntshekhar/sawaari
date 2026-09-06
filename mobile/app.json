@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Sawaari",
+    "slug": "sawaari",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "sawaari",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F7F5",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0C6B4E"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "in.sawaari.app"
+    },
+    "android": {
+      "package": "in.sawaari.app",
+      "adaptiveIcon": { "backgroundColor": "#0C6B4E" }
+    },
+    "extra": {
+      "eas": {}
+    }
+  }
+}

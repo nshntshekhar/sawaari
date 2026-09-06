@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.npm/
+
+# build output
+dist/
+build/
+*.tsbuildinfo
+
+# test output
+coverage/
+
+# environment — .env.example is committed, .env never is
+.env
+.env.*
+!.env.example
+
+# native / expo
+.expo/
+android/
+ios/
+*.keystore
+
+# editors and os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*

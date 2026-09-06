@@ -1,0 +1,33 @@
+[
+  {
+    "pickupLocation": {
+      "longitude": 85.158,
+      "latitude": 25.606
+    },
+    "dropLocation": {
+      "longitude": 85.133,
+      "latitude": 25.6155
+    },
+    "id": "15000001-0000-4000-8000-000000000001",
+    "riderId": "b0000001-0000-4000-8000-000000000002",
+    "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
+    "city": "Patna",
+    "pickupAddress": "Rajendra Nagar Terminal, Patna",
+    "dropAddress": "Patna Museum, Patna",
+    "estimatedDistanceKm": 3.4,
+    "estimatedDurationMinutes": 15,
+    "estimatedFare": 78,
+    "surgeMultiplier": 1,
+    "paymentMethod": "upi",
+    "promoCodeId": null,
+    "status": "searching",
+    "searchRadiusMetres": 3000,
+    "driversNotified": 4,
+    "dispatchAttempts": 1,
+    "matchedTripId": null,
+    "cancellationReason": null,
+    "expiresAt": "2026-09-06T07:18:14.807Z",
+    "createdAt": "2026-09-06T07:15:14.807Z",
+    "updatedAt": "2026-09-06T07:15:14.807Z"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "a1000001-0000-4000-8000-000000000001",
+    "city": "Patna",
+    "vehicleTypeId": null,
+    "zoneName": "City-wide morning peak",
+    "multiplier": 1.3,
+    "dayOfWeek": null,
+    "startTime": "08:30",
+    "endTime": "10:30",
+    "reason": "Office rush",
+    "startsAt": null,
+    "endsAt": null,
+    "isActive": true
+  },
+  {
+    "id": "a1000001-0000-4000-8000-000000000002",
+    "city": "Patna",
+    "vehicleTypeId": null,
+    "zoneName": "City-wide evening peak",
+    "multiplier": 1.4,
+    "dayOfWeek": null,
+    "startTime": "17:30",
+    "endTime": "20:00",
+    "reason": "Office rush",
+    "startsAt": null,
+    "endsAt": null,
+    "isActive": true
+  },
+  {
+    "id": "a1000001-0000-4000-8000-000000000003",
+    "city": "Patna",
+    "vehicleTypeId": "a0000001-0000-4000-8000-000000000003",
+    "zoneName": "Patna Junction night",
+    "multiplier": 1.5,
+    "dayOfWeek": null,
+    "startTime": "22:00",
+    "endTime": "02:00",
+    "reason": "Late train arrivals",
+    "startsAt": null,
+    "endsAt": null,
+    "isActive": true
+  }
+]

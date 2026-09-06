@@ -1,0 +1,35 @@
+[
+  {
+    "id": "14000001-0000-4000-8000-000000000001",
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "role": "rider_to_driver",
+    "raterUserId": "b0000001-0000-4000-8000-000000000001",
+    "rateeUserId": "b0000001-0000-4000-8000-000000000010",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "score": 5,
+    "tags": [
+      "Safe driving",
+      "Clean vehicle",
+      "On time"
+    ],
+    "comment": "Bahut accha ride tha. Time par pahunch gaye.",
+    "tipAmount": 10,
+    "createdAt": "2026-09-06T07:15:14.807Z"
+  },
+  {
+    "id": "14000001-0000-4000-8000-000000000002",
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "role": "driver_to_rider",
+    "raterUserId": "b0000001-0000-4000-8000-000000000010",
+    "rateeUserId": "b0000001-0000-4000-8000-000000000001",
+    "driverId": null,
+    "score": 5,
+    "tags": [
+      "Polite",
+      "Ready on time"
+    ],
+    "comment": null,
+    "tipAmount": 0,
+    "createdAt": "2026-09-06T07:15:14.807Z"
+  }
+]

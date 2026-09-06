@@ -1,0 +1,102 @@
+[
+  {
+    "id": "11000001-0000-4000-8000-000000000001",
+    "ownerType": "rider",
+    "ownerId": "b0000001-0000-4000-8000-000000000001",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "11000001-0000-4000-8000-000000000002",
+    "ownerType": "rider",
+    "ownerId": "b0000001-0000-4000-8000-000000000002",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "11000001-0000-4000-8000-000000000004",
+    "ownerType": "rider",
+    "ownerId": "b0000001-0000-4000-8000-000000000004",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "11000001-0000-4000-8000-000000000005",
+    "ownerType": "rider",
+    "ownerId": "b0000001-0000-4000-8000-000000000005",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "12000001-0000-4000-8000-000000000002",
+    "ownerType": "driver",
+    "ownerId": "c0000001-0000-4000-8000-000000000002",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "12000001-0000-4000-8000-000000000003",
+    "ownerType": "driver",
+    "ownerId": "c0000001-0000-4000-8000-000000000003",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "12000001-0000-4000-8000-000000000004",
+    "ownerType": "driver",
+    "ownerId": "c0000001-0000-4000-8000-000000000004",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "12000001-0000-4000-8000-000000000005",
+    "ownerType": "driver",
+    "ownerId": "c0000001-0000-4000-8000-000000000005",
+    "balance": 0,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.726Z"
+  },
+  {
+    "id": "11000001-0000-4000-8000-000000000003",
+    "ownerType": "rider",
+    "ownerId": "b0000001-0000-4000-8000-000000000003",
+    "balance": 500,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.807Z"
+  },
+  {
+    "id": "12000001-0000-4000-8000-000000000001",
+    "ownerType": "driver",
+    "ownerId": "c0000001-0000-4000-8000-000000000001",
+    "balance": 986.5,
+    "currency": "INR",
+    "isLocked": false,
+    "createdAt": "2026-09-06T07:15:14.726Z",
+    "updatedAt": "2026-09-06T07:15:14.807Z"
+  }
+]
