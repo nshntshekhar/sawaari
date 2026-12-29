@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import {
   AcceptTripInput,
+  AdminTrip,
+  AdminTripQuery,
   CancelTripInput,
   CompleteTripInput,
   CreateTripInput,
@@ -44,6 +46,53 @@ const COLUMNS = `
   t.driver_earning, t.payment_method, t.payment_status, t.created_at, t.updated_at`;
 
 /**
+ * The rider, driver, vehicle and vehicle type a trip is rendered with, built
+ * in the database as jsonb so one round trip returns a whole TripDetails.
+ * Shared by findDetails and findManyForAdmin so the two can never disagree
+ * about what a hydrated trip looks like.
+ */
+const DETAIL_COLUMNS = `
+  jsonb_build_object(
+    'id', ru.id, 'fullName', ru.full_name, 'phone', ru.phone,
+    'profilePhotoUrl', ru.profile_photo_url, 'ratingAverage', ru.rating_average
+  ) AS rider,
+  CASE WHEN d.id IS NULL THEN NULL ELSE jsonb_build_object(
+    'id', d.id, 'userId', d.user_id, 'fullName', du.full_name, 'phone', du.phone,
+    'profilePhotoUrl', du.profile_photo_url, 'ratingAverage', d.rating_average,
+    'totalTrips', d.total_trips,
+    'vehicle', CASE WHEN v.id IS NULL THEN NULL ELSE jsonb_build_object(
+      'id', v.id, 'driverId', v.driver_id, 'vehicleTypeId', v.vehicle_type_id,
+      'registrationNumber', v.registration_number, 'make', v.make, 'model', v.model,
+      'colour', v.colour, 'manufactureYear', v.manufacture_year, 'status', v.status,
+      'rcNumber', v.rc_number, 'rcExpiry', v.rc_expiry,
+      'insurancePolicyNumber', v.insurance_policy_number, 'insuranceExpiry', v.insurance_expiry,
+      'permitNumber', v.permit_number, 'permitExpiry', v.permit_expiry,
+      'fitnessExpiry', v.fitness_expiry, 'pucExpiry', v.puc_expiry,
+      'createdAt', v.created_at, 'updatedAt', v.updated_at,
+      'vehicleType', jsonb_build_object(
+        'id', vvt.id, 'code', vvt.code, 'name', vvt.name, 'tagline', vvt.tagline,
+        'description', vvt.description, 'iconKey', vvt.icon_key,
+        'seatCapacity', vvt.seat_capacity, 'displayOrder', vvt.display_order,
+        'isActive', vvt.is_active)
+    ) END
+  ) END AS driver,
+  jsonb_build_object(
+    'id', vt.id, 'code', vt.code, 'name', vt.name, 'tagline', vt.tagline,
+    'description', vt.description, 'iconKey', vt.icon_key,
+    'seatCapacity', vt.seat_capacity, 'displayOrder', vt.display_order,
+    'isActive', vt.is_active
+  ) AS vehicle_type`;
+
+const DETAIL_JOINS = `
+       FROM trips t
+       JOIN users ru ON ru.id = t.rider_id
+       JOIN vehicle_types vt ON vt.id = t.vehicle_type_id
+  LEFT JOIN drivers d ON d.id = t.driver_id
+  LEFT JOIN users du ON du.id = d.user_id
+  LEFT JOIN vehicles v ON v.id = t.vehicle_id
+  LEFT JOIN vehicle_types vvt ON vvt.id = v.vehicle_type_id`;
+
+/**
  * The trips table as it really is.
  *
  * Notice how little logic is here: double booking, legal transitions, the OTP
@@ -77,48 +126,13 @@ export class PostgresTripRepository implements ITripRepository {
 
   async findDetails(id: Uuid): Promise<TripDetails | null> {
     const row = await this.db.queryOne<Row>(
-      `SELECT ${COLUMNS},
-              jsonb_build_object(
-                'id', ru.id, 'fullName', ru.full_name, 'phone', ru.phone,
-                'profilePhotoUrl', ru.profile_photo_url, 'ratingAverage', ru.rating_average
-              ) AS rider,
-              CASE WHEN d.id IS NULL THEN NULL ELSE jsonb_build_object(
-                'id', d.id, 'userId', d.user_id, 'fullName', du.full_name, 'phone', du.phone,
-                'profilePhotoUrl', du.profile_photo_url, 'ratingAverage', d.rating_average,
-                'totalTrips', d.total_trips,
-                'vehicle', CASE WHEN v.id IS NULL THEN NULL ELSE jsonb_build_object(
-                  'id', v.id, 'driverId', v.driver_id, 'vehicleTypeId', v.vehicle_type_id,
-                  'registrationNumber', v.registration_number, 'make', v.make, 'model', v.model,
-                  'colour', v.colour, 'manufactureYear', v.manufacture_year, 'status', v.status,
-                  'rcNumber', v.rc_number, 'rcExpiry', v.rc_expiry,
-                  'insurancePolicyNumber', v.insurance_policy_number, 'insuranceExpiry', v.insurance_expiry,
-                  'permitNumber', v.permit_number, 'permitExpiry', v.permit_expiry,
-                  'fitnessExpiry', v.fitness_expiry, 'pucExpiry', v.puc_expiry,
-                  'createdAt', v.created_at, 'updatedAt', v.updated_at,
-                  'vehicleType', jsonb_build_object(
-                    'id', vvt.id, 'code', vvt.code, 'name', vvt.name, 'tagline', vvt.tagline,
-                    'description', vvt.description, 'iconKey', vvt.icon_key,
-                    'seatCapacity', vvt.seat_capacity, 'displayOrder', vvt.display_order,
-                    'isActive', vvt.is_active)
-                ) END
-              ) END AS driver,
-              jsonb_build_object(
-                'id', vt.id, 'code', vt.code, 'name', vt.name, 'tagline', vt.tagline,
-                'description', vt.description, 'iconKey', vt.icon_key,
-                'seatCapacity', vt.seat_capacity, 'displayOrder', vt.display_order,
-                'isActive', vt.is_active
-              ) AS vehicle_type
-         FROM trips t
-         JOIN users ru ON ru.id = t.rider_id
-         JOIN vehicle_types vt ON vt.id = t.vehicle_type_id
-    LEFT JOIN drivers d ON d.id = t.driver_id
-    LEFT JOIN users du ON du.id = d.user_id
-    LEFT JOIN vehicles v ON v.id = t.vehicle_id
-    LEFT JOIN vehicle_types vvt ON vvt.id = v.vehicle_type_id
-        WHERE t.id = $1`,
+      `SELECT ${COLUMNS}, ${DETAIL_COLUMNS} ${DETAIL_JOINS} WHERE t.id = $1`,
       [id],
     );
-    if (!row) return null;
+    return row ? this.toDetails(row) : null;
+  }
+
+  private toDetails(row: Row): TripDetails {
     return {
       ...this.toTrip(row),
       rider: row.rider as TripDetails['rider'],
@@ -187,6 +201,85 @@ export class PostgresTripRepository implements ITripRepository {
       pageSize,
       total,
       totalPages: Math.max(Math.ceil(total / pageSize), 1),
+    };
+  }
+
+  async findManyForAdmin(query: AdminTripQuery): Promise<Paginated<AdminTrip>> {
+    const page = Math.max(query.page ?? 1, 1);
+    const pageSize = Math.min(Math.max(query.pageSize ?? 20, 1), 200);
+    const statuses = query.status
+      ? Array.isArray(query.status)
+        ? query.status
+        : [query.status]
+      : null;
+    const search = query.search?.trim() ? `%${query.search.trim()}%` : null;
+
+    const params = [
+      query.riderId ?? null,
+      query.driverId ?? null,
+      statuses,
+      query.fromDate ?? null,
+      query.toDate ?? null,
+      query.cities && query.cities.length > 0 ? query.cities : null,
+      search,
+      pageSize,
+      (page - 1) * pageSize,
+    ];
+
+    // ILIKE on names and phones is fine at pilot scale. When the trips table
+    // outgrows it this becomes a trigram index, not a different query shape.
+    const where = `
+      WHERE ($1::uuid IS NULL OR t.rider_id = $1)
+        AND ($2::uuid IS NULL OR t.driver_id = $2)
+        AND ($3::text[] IS NULL OR t.status::text = ANY($3))
+        AND ($4::timestamptz IS NULL OR t.requested_at >= $4)
+        AND ($5::timestamptz IS NULL OR t.requested_at <= $5)
+        AND ($6::text[] IS NULL OR t.city = ANY($6))
+        AND ($7::text IS NULL OR t.trip_code ILIKE $7 OR ru.full_name ILIKE $7
+             OR ru.phone ILIKE $7 OR du.full_name ILIKE $7 OR du.phone ILIKE $7
+             OR v.registration_number ILIKE $7)`;
+
+    const rows = await this.db.query<Row>(
+      `SELECT ${COLUMNS}, ${DETAIL_COLUMNS},
+              ${selectPoint('d.current_location', 'driver_current')},
+              d.location_updated_at AS driver_location_updated_at
+       ${DETAIL_JOINS} ${where}
+        ORDER BY t.requested_at DESC
+        LIMIT $8 OFFSET $9`,
+      params,
+    );
+    const countRow = await this.db.queryOne<Row>(
+      `SELECT count(*)::int AS total ${DETAIL_JOINS} ${where}`,
+      params.slice(0, 7),
+    );
+
+    const total = toInt(countRow?.total);
+    return {
+      items: rows.map((row) => ({
+        ...this.toDetails(row),
+        driverLocation: toGeoPoint(row, 'driver_current'),
+        driverLocationUpdatedAt: toIso(row.driver_location_updated_at),
+      })),
+      page,
+      pageSize,
+      total,
+      totalPages: Math.max(Math.ceil(total / pageSize), 1),
+    };
+  }
+
+  async findDetailsForAdmin(id: Uuid): Promise<AdminTrip | null> {
+    const row = await this.db.queryOne<Row>(
+      `SELECT ${COLUMNS}, ${DETAIL_COLUMNS},
+              ${selectPoint('d.current_location', 'driver_current')},
+              d.location_updated_at AS driver_location_updated_at
+       ${DETAIL_JOINS} WHERE t.id = $1`,
+      [id],
+    );
+    if (!row) return null;
+    return {
+      ...this.toDetails(row),
+      driverLocation: toGeoPoint(row, 'driver_current'),
+      driverLocationUpdatedAt: toIso(row.driver_location_updated_at),
     };
   }
 

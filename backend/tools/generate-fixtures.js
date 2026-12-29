@@ -63,9 +63,17 @@ function clean(row, points = []) {
   return out;
 }
 
+/**
+ * Console operators are not the app's business: the rider and driver apps
+ * never read admin_users, so that file goes to the API only. Everything else
+ * is written to both so the two mock data sources cannot drift apart.
+ */
+const BACKEND_ONLY = new Set(['admin-users.json']);
+
 const write = (name, rows) => {
   const json = JSON.stringify(rows, null, 2) + '\n';
-  for (const dir of OUT_DIRS) {
+  const dirs = BACKEND_ONLY.has(name) ? OUT_DIRS.slice(0, 1) : OUT_DIRS;
+  for (const dir of dirs) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, name), json);
   }
@@ -74,6 +82,15 @@ const write = (name, rows) => {
 
 (async () => {
   const q = (sql) => pool.query(sql).then((r) => r.rows);
+
+  // password_hash is deliberately not exported. The mock console login
+  // compares against the single demo password the seed uses; see
+  // modules/admin/repositories/mock-admin.repository.ts.
+  write('admin-users.json', (await q(`
+    SELECT id, full_name AS "fullName", email::text AS email, phone, role,
+           city_scope AS "cityScope", is_active AS "isActive",
+           last_login_at AS "lastLoginAt", created_at AS "createdAt"
+    FROM admin_users ORDER BY created_at, email`)).map((r) => clean(r)));
 
   write('vehicle-types.json', (await q(`
     SELECT id, code, name, tagline, description, icon_key AS "iconKey", seat_capacity AS "seatCapacity",

@@ -41,7 +41,9 @@ INSERT INTO vehicle_types (id, code, name, tagline, description, icon_key, seat_
 INSERT INTO admin_users (id, full_name, email, phone, password_hash, role, city_scope) VALUES
 ('20000001-0000-4000-8000-000000000001', 'Amit Ranjan',   'amit.ranjan@sawaari.in',   '+919431000001', crypt('Sawaari@123', gen_salt('bf')), 'super_admin',   NULL),
 ('20000001-0000-4000-8000-000000000002', 'Kavita Sharma', 'kavita.sharma@sawaari.in', '+919431000002', crypt('Sawaari@123', gen_salt('bf')), 'ops_manager',   ARRAY['Patna']),
-('20000001-0000-4000-8000-000000000003', 'Deepak Kumar',  'deepak.kumar@sawaari.in',  '+919431000003', crypt('Sawaari@123', gen_salt('bf')), 'support_agent', ARRAY['Patna','Gaya','Muzaffarpur']);
+('20000001-0000-4000-8000-000000000003', 'Deepak Kumar',  'deepak.kumar@sawaari.in',  '+919431000003', crypt('Sawaari@123', gen_salt('bf')), 'support_agent', ARRAY['Patna','Gaya','Muzaffarpur']),
+('20000001-0000-4000-8000-000000000004', 'Neha Verma',    'neha.verma@sawaari.in',    '+919431000004', crypt('Sawaari@123', gen_salt('bf')), 'finance',       NULL),
+('20000001-0000-4000-8000-000000000005', 'Rakesh Prasad', 'rakesh.prasad@sawaari.in', '+919431000005', crypt('Sawaari@123', gen_salt('bf')), 'read_only',     ARRAY['Patna']);
 
 -- -----------------------------------------------------------------------------
 -- People
@@ -62,6 +64,9 @@ INSERT INTO users (id, full_name, phone, email, password_hash, preferred_languag
 ('b0000001-0000-4000-8000-000000000004', 'Vikash Ranjan', '+916201445566', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Gaya',
     'Ramna Road, Gaya', ST_SetSRID(ST_MakePoint(85.0002, 24.7955), 4326)::geography,
     NULL, NULL, 'cash', 'VIKASH24', now() - interval '60 days'),
+('b0000001-0000-4000-8000-000000000006', 'Manish Kumar',  '+917488223344', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna',
+    'Kurji More, Patna', ST_SetSRID(ST_MakePoint(85.1015, 25.6265), 4326)::geography,
+    NULL, NULL, 'cash', 'MANISH24', now() - interval '12 days'),
 ('b0000001-0000-4000-8000-000000000005', 'Sunita Devi',   '+919162778899', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Muzaffarpur',
     'Kalambagh Road, Muzaffarpur', ST_SetSRID(ST_MakePoint(85.3910, 26.1197), 4326)::geography,
     NULL, NULL, 'cash', 'SUNITA24', now() - interval '30 days'),
@@ -93,7 +98,9 @@ INSERT INTO drivers (id, user_id, license_number, license_expiry, aadhaar_last4,
     0, 88.70, 6.80, 'rameshp@ibl', 'Ramesh Paswan', '5580', 'BARB0DANAPU', now() - interval '175 days'),
 ('c0000001-0000-4000-8000-000000000004', 'b0000001-0000-4000-8000-000000000013', 'BR02 20200003344', '2030-01-31', '6620', true, '1992-05-22',
     'Delha, Gaya', 'Gaya', 'Gaya', '823001', 'verified', now() - interval '115 days', '20000001-0000-4000-8000-000000000003',
-    'offline', ST_SetSRID(ST_MakePoint(84.9950, 24.7880), 4326)::geography, NULL, now() - interval '6 hours',
+    -- Driving to a pickup (SWR-GAY001), so his position is current. The
+    -- trip insert below flips availability to on_trip via the trigger.
+    'online', ST_SetSRID(ST_MakePoint(84.9971, 24.7918), 4326)::geography, 42.00, now() - interval '25 seconds',
     0, 93.10, 3.40, 'manojsahni@ybl', 'Manoj Sahni', '2231', 'CNRB0001788', now() - interval '115 days'),
 ('c0000001-0000-4000-8000-000000000005', 'b0000001-0000-4000-8000-000000000014', 'BR06 20210007788', '2031-06-30', '3390', true, '1988-09-09',
     'Motijheel, Muzaffarpur', 'Muzaffarpur', 'Muzaffarpur', '842001', 'verified', now() - interval '70 days', '20000001-0000-4000-8000-000000000003',
@@ -336,6 +343,63 @@ SELECT '90000001-0000-4000-8000-000000000002', 'c0000001-0000-4000-8000-00000000
        ST_SetSRID(ST_MakePoint(85.1120 - (g * 0.0025), 25.6197 - (g * 0.0028)), 4326)::geography,
        218.00, 24.00 + (g % 5) * 3, 8.00, now() - ((6 - g * 0.5) || ' minutes')::interval
   FROM generate_series(0, 10) AS g;
+
+-- -----------------------------------------------------------------------------
+-- Three more trips in flight, so the operations console has a board worth
+-- looking at: one still unassigned (what dispatch and ops actually act on),
+-- one accepted in Gaya, one with the driver waiting at the pickup point in
+-- Muzaffarpur. Each uses a rider and a driver nobody else holds, so the
+-- one-live-trip-per-rider and per-driver indexes stay satisfied.
+--
+-- These deliberately avoid Rahul, Priya, Anjali, Suresh and Irfan, who are the
+-- rows backend/test/postgres-repositories.spec.ts creates and cancels trips
+-- for. A test run must not empty the demo board.
+-- -----------------------------------------------------------------------------
+INSERT INTO trips (
+    id, trip_code, rider_id, driver_id, vehicle_id, vehicle_type_id, city,
+    pickup_address, pickup_location, drop_address, drop_location,
+    status, otp, requested_at, accepted_at, arrived_at,
+    estimated_distance_km, estimated_duration_minutes,
+    distance_km, duration_minutes, surge_multiplier, payment_method
+) VALUES
+-- Waiting for a driver. No driver_id, which is what the board flags as unassigned.
+(
+    '90000001-0000-4000-8000-000000000003', 'SWR-PAT003',
+    'b0000001-0000-4000-8000-000000000006',   -- Manish Kumar
+    NULL, NULL,
+    'a0000001-0000-4000-8000-000000000002',   -- Auto
+    'Patna',
+    'Kurji More, Patna',        ST_SetSRID(ST_MakePoint(85.1015, 25.6265), 4326)::geography,
+    'Patna Women''s College',   ST_SetSRID(ST_MakePoint(85.1256, 25.6188), 4326)::geography,
+    'requested', '5192', now() - interval '70 seconds', NULL, NULL,
+    2.60, 11, 0, 0, 1.00, 'cash'
+),
+-- Accepted; the driver is on the way to the pickup point.
+(
+    '90000001-0000-4000-8000-000000000004', 'SWR-GAY001',
+    'b0000001-0000-4000-8000-000000000004',   -- Vikash Ranjan
+    'c0000001-0000-4000-8000-000000000004',   -- Manoj Sahni
+    'd0000001-0000-4000-8000-000000000004',   -- BR02PA7712, Auto
+    'a0000001-0000-4000-8000-000000000002',
+    'Gaya',
+    'Ramna Road, Gaya',         ST_SetSRID(ST_MakePoint(85.0002, 24.7955), 4326)::geography,
+    'Gaya Junction',            ST_SetSRID(ST_MakePoint(84.9930, 24.8020), 4326)::geography,
+    'accepted', '7043', now() - interval '4 minutes', now() - interval '3 minutes', NULL,
+    1.90, 9, 0, 0, 1.00, 'upi'
+),
+-- Driver has arrived; the rider has not read out the OTP yet.
+(
+    '90000001-0000-4000-8000-000000000005', 'SWR-MUZ001',
+    'b0000001-0000-4000-8000-000000000005',   -- Sunita Devi
+    'c0000001-0000-4000-8000-000000000005',   -- Birendra Thakur
+    'd0000001-0000-4000-8000-000000000005',   -- BR06CA3321, Cab Sedan
+    'a0000001-0000-4000-8000-000000000004',
+    'Muzaffarpur',
+    'Kalambagh Road, Muzaffarpur', ST_SetSRID(ST_MakePoint(85.3910, 26.1197), 4326)::geography,
+    'Muzaffarpur Junction',        ST_SetSRID(ST_MakePoint(85.3780, 26.1180), 4326)::geography,
+    'arrived', '6628', now() - interval '9 minutes', now() - interval '8 minutes', now() - interval '40 seconds',
+    3.10, 13, 0, 0, 1.20, 'cash'
+);
 
 INSERT INTO ride_requests (
     id, rider_id, vehicle_type_id, city,

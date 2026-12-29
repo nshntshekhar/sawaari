@@ -101,6 +101,13 @@ export class AuthService {
       throw new UnauthorizedException('That refresh token is not valid.');
     }
 
+    // Console tokens refresh at /admin/auth/refresh, which re-reads the
+    // account. Letting them through here would mint an admin token from
+    // claims alone and skip that check.
+    if (payload.role === 'admin') {
+      throw new UnauthorizedException('Console sessions refresh at /admin/auth/refresh.');
+    }
+
     return this.issue({
       sub: payload.sub,
       phone: payload.phone,
@@ -110,6 +117,10 @@ export class AuthService {
   }
 
   async profileFor(caller: JwtPayload): Promise<AuthSession> {
+    // An admin's `sub` is an admin_users id, which has no row in users.
+    if (caller.role === 'admin') {
+      throw new UnauthorizedException('Console operators read their profile at /admin/auth/me.');
+    }
     const user = await this.users.findOne(caller.sub);
     const driver = caller.driverId ? await this.drivers.findOne(caller.driverId) : null;
     return {

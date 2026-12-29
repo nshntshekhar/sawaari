@@ -1,0 +1,121 @@
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.live__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.live__header-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+/* -- Counters ------------------------------------------------------------ */
+
+.live__counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--ink-200);
+  border-left: 4px solid var(--ink-300);
+  border-radius: var(--radius-lg);
+}
+
+.counter--warning {
+  border-left-color: var(--warning);
+}
+.counter--info {
+  border-left-color: var(--info);
+}
+.counter--brand {
+  border-left-color: var(--brand-600);
+}
+.counter--success {
+  border-left-color: var(--success);
+}
+
+.counter__value {
+  font-size: var(--text-xxl);
+  font-weight: var(--weight-bold);
+  line-height: 1.05;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.counter__label {
+  font-size: var(--text-sm);
+  color: var(--ink-600);
+}
+
+.counter__hint {
+  font-size: var(--text-xs);
+  color: var(--accent-700);
+}
+
+/* -- Body ---------------------------------------------------------------- */
+
+.live__body {
+  display: grid;
+  /* The map is a fixed companion panel, not a second content column: the
+     table takes whatever width is left, which is what decides whether the
+     board can be scanned without scrolling sideways. */
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.live__table-card,
+.live__map-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.live__map-card {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-4));
+  min-height: 420px;
+}
+
+.live__table-card .table-wrap {
+  max-height: 60vh;
+}
+
+.live__route {
+  display: flex;
+  flex-direction: column;
+  max-width: 160px;
+}
+
+.live__route > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+  .live__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .live__map-card {
+    position: static;
+    order: -1;
+  }
+}

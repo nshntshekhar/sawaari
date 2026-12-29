@@ -92,7 +92,7 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsNotEmpty({ message: 'CORS_ORIGINS must list allowed origins explicitly; "*" is not accepted' })
-  CORS_ORIGINS: string = 'http://localhost:8081';
+  CORS_ORIGINS: string = 'http://localhost:8081,http://localhost:5173';
 
   @Transform(toInt)
   @IsInt()

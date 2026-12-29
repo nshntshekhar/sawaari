@@ -1,0 +1,105 @@
+/*
+ * Design tokens, ported 1:1 from mockup/styles.css `:root` and kept in step
+ * with mobile/src/theme/tokens.ts.
+ *
+ * Nothing in the console should write a raw colour, radius or type size. If a
+ * value is missing here, add it here and in styles.css in the same commit —
+ * the mockup is the visual spec and the three must not drift.
+ *
+ * The console adds a density scale the phone does not need: an ops screen is
+ * a wide table read at arm's length, not a card held in one hand.
+ */
+
+:root {
+  /* Brand: Sawaari green, taken from the green-and-yellow autos. */
+  --brand-900: #063a2a;
+  --brand-800: #08503a;
+  --brand-700: #0a5c42;
+  --brand-600: #0c6b4e;
+  --brand-500: #12855f;
+  --brand-300: #7fc9ab;
+  --brand-100: #d6efe5;
+  --brand-50: #edf8f3;
+
+  /* Accent: auto-rickshaw amber. Money, OTP, surge. */
+  --accent-700: #a86200;
+  --accent-600: #d98305;
+  --accent-500: #f2a007;
+  --accent-100: #fdefd3;
+  --accent-50: #fef7e8;
+
+  /* Neutrals, with a slight green cast so they sit with the brand. */
+  --ink-900: #10201b;
+  --ink-800: #1c302a;
+  --ink-700: #33453e;
+  --ink-600: #4e615a;
+  --ink-500: #6b7c75;
+  --ink-400: #93a29c;
+  --ink-300: #bfc9c5;
+  --ink-200: #dce3e0;
+  --ink-100: #edf1ef;
+
+  --canvas: #f4f7f5;
+  --surface: #ffffff;
+  --overlay: rgba(16, 32, 27, 0.55);
+
+  --success: #1b9c6b;
+  --success-bg: #e4f6ee;
+  --warning: #e0930a;
+  --warning-bg: #fdf1dc;
+  --danger: #d64545;
+  --danger-bg: #fdeaea;
+  --info: #2f6fed;
+  --info-bg: #e8effd;
+
+  --map-land: #e9f1ec;
+  --map-water: #cfe2ef;
+
+  /* Type. The console reads at desktop distance, so the base is 14px. */
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono: 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 19px;
+  --text-xl: 24px;
+  --text-xxl: 30px;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 4px 12px rgba(16, 32, 27, 0.08);
+  --shadow-raised: 0 8px 24px rgba(16, 32, 27, 0.14);
+
+  /* Layout */
+  --sidebar-width: 232px;
+  --topbar-height: 56px;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}

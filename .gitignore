@@ -30,3 +30,7 @@ Thumbs.db
 # logs
 *.log
 npm-debug.log*
+
+# trackers and working files that may carry account details — never commit these
+Claude outputs/
+*.xlsx

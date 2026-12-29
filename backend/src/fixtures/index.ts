@@ -14,6 +14,7 @@
  * stale.
  */
 import {
+  AdminUser,
   CommissionSetting,
   Driver,
   FareRule,
@@ -31,6 +32,7 @@ import {
 } from '@sawaari/shared';
 import { CANONICAL_TRIP } from '@sawaari/shared';
 
+import adminUsersJson from './admin-users.json';
 import commissionSettingsJson from './commission-settings.json';
 import driversJson from './drivers.json';
 import fareRulesJson from './fare-rules.json';
@@ -119,6 +121,7 @@ function rebaseValue(value: unknown): unknown {
 
 /** A fresh, independent copy of the seed. Mock repositories call this once. */
 export function loadFixtures(): {
+  adminUsers: AdminUser[];
   vehicleTypes: VehicleType[];
   users: User[];
   drivers: Driver[];
@@ -135,6 +138,7 @@ export function loadFixtures(): {
   ratings: Rating[];
 } {
   return {
+    adminUsers: rebase<AdminUser>(adminUsersJson),
     vehicleTypes: rebase<VehicleType>(vehicleTypesJson),
     users: rebase<User>(usersJson),
     drivers: rebase<Driver>(driversJson),

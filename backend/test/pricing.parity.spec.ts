@@ -1,9 +1,12 @@
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
 import { DEMO_IDS, FareBreakdown } from '@sawaari/shared';
-import { useTestEnv } from './test-env';
+import { istInstant, useTestEnv } from './test-env';
 
 useTestEnv();
+
+/** Midday IST today; see test-env.ts for why this is not a literal. */
+const MIDDAY = istInstant(12);
 
 import { PRICING_REPOSITORY, VEHICLE_REPOSITORY } from '../src/common/constants/tokens';
 import { AppConfig } from '../src/config/configuration';
@@ -43,17 +46,17 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  { label: 'the canonical ride', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 3, durationMinutes: 12, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'inside the base distance', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 0.6, durationMinutes: 3, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'a long ride', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabSedan, distanceKm: 28.4, durationMinutes: 71, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'with waiting time', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 5.2, durationMinutes: 21, waitingMinutes: 11, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'at night', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabMini, distanceKm: 7.5, durationMinutes: 24, at: '2026-09-06T18:20:00.000Z' },
-  { label: 'in surge', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 4.4, durationMinutes: 19, surgeMultiplier: 1.4, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'below the minimum fare', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabMini, distanceKm: 0.4, durationMinutes: 2, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'with a flat promo', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 6.1, durationMinutes: 23, promoCodeId: DEMO_IDS.promo.sawaari50, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'with a capped percentage promo', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabSedan, distanceKm: 14.2, durationMinutes: 41, promoCodeId: DEMO_IDS.promo.patna20, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'a bike in Gaya', city: 'Gaya', vehicleTypeId: DEMO_IDS.vehicleType.bike, distanceKm: 3.9, durationMinutes: 14, at: '2026-09-06T06:30:00.000Z' },
-  { label: 'an auto in Muzaffarpur at night with surge', city: 'Muzaffarpur', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 9.3, durationMinutes: 31, surgeMultiplier: 1.25, at: '2026-09-06T20:05:00.000Z' },
+  { label: 'the canonical ride', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 3, durationMinutes: 12, at: MIDDAY },
+  { label: 'inside the base distance', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 0.6, durationMinutes: 3, at: MIDDAY },
+  { label: 'a long ride', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabSedan, distanceKm: 28.4, durationMinutes: 71, at: MIDDAY },
+  { label: 'with waiting time', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 5.2, durationMinutes: 21, waitingMinutes: 11, at: MIDDAY },
+  { label: 'at night', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabMini, distanceKm: 7.5, durationMinutes: 24, at: istInstant(23, 50) },
+  { label: 'in surge', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 4.4, durationMinutes: 19, surgeMultiplier: 1.4, at: MIDDAY },
+  { label: 'below the minimum fare', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabMini, distanceKm: 0.4, durationMinutes: 2, at: MIDDAY },
+  { label: 'with a flat promo', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 6.1, durationMinutes: 23, promoCodeId: DEMO_IDS.promo.sawaari50, at: MIDDAY },
+  { label: 'with a capped percentage promo', city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.cabSedan, distanceKm: 14.2, durationMinutes: 41, promoCodeId: DEMO_IDS.promo.patna20, at: MIDDAY },
+  { label: 'a bike in Gaya', city: 'Gaya', vehicleTypeId: DEMO_IDS.vehicleType.bike, distanceKm: 3.9, durationMinutes: 14, at: MIDDAY },
+  { label: 'an auto in Muzaffarpur at night with surge', city: 'Muzaffarpur', vehicleTypeId: DEMO_IDS.vehicleType.auto, distanceKm: 9.3, durationMinutes: 31, surgeMultiplier: 1.25, at: istInstant(1, 35) },
 ];
 
 describeIfDb('PricingService parity with fn_calculate_fare', () => {
@@ -135,11 +138,11 @@ describeIfDb('PricingService parity with fn_calculate_fare', () => {
     { city: 'Patna', vehicleTypeId: DEMO_IDS.vehicleType.bike, fare: 53 },
     { city: 'Gaya', vehicleTypeId: DEMO_IDS.vehicleType.cabMini, fare: 412.75 },
   ])('agrees with fn_trip_commission for $city at ₹$fare', async ({ city, vehicleTypeId, fare }) => {
-    const app = await pricing.calculateCommission(city, vehicleTypeId, fare, '2026-09-06T06:30:00.000Z');
+    const app = await pricing.calculateCommission(city, vehicleTypeId, fare, MIDDAY);
 
     const { rows } = await db.query<Record<string, string>>(
       `SELECT (fn_trip_commission($1, $2, $3, $4)).*`,
-      [city, vehicleTypeId, fare, '2026-09-06T06:30:00.000Z'],
+      [city, vehicleTypeId, fare, MIDDAY],
     );
     const sql = rows[0] as Record<string, string>;
 

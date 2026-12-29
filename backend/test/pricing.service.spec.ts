@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { CANONICAL_TRIP, DEMO_IDS, FareRule } from '@sawaari/shared';
-import { useTestEnv } from './test-env';
+import { middayIst, nightIst, useTestEnv } from './test-env';
 
 useTestEnv();
 
@@ -13,10 +13,15 @@ import { MockVehicleRepository } from '../src/modules/vehicles/repositories/mock
 import { MockRouteEstimator } from '../src/modules/pricing/route/mock-route.estimator';
 import { ROUTE_ESTIMATOR } from '../src/modules/pricing/route/route-estimator.interface';
 
+/*
+ * Anchored to today, not written down: the fixture loader rebases every
+ * timestamp onto the current IST day, so a promo's validity window moves with
+ * it. See test-env.ts.
+ */
 /** Midday IST, so the night surcharge never applies unless a test asks for it. */
-const MIDDAY_IST = '2026-09-06T06:30:00.000Z';
+const MIDDAY_IST = middayIst();
 /** 23:30 IST. */
-const NIGHT_IST = '2026-09-06T18:00:00.000Z';
+const NIGHT_IST = nightIst();
 
 describe('PricingService', () => {
   let pricing: PricingService;

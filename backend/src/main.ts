@@ -68,6 +68,7 @@ async function bootstrap(): Promise<void> {
         .addTag('trips', 'The ride lifecycle and driver earnings')
         .addTag('ratings', 'Post-trip ratings and tips')
         .addTag('wallet', 'Wallet balances and the ledger')
+        .addTag('admin', 'Operations console: sign-in and the live trip board')
         .addTag('health', 'Liveness')
         .build(),
       { operationIdFactory: (_controller, method) => method },

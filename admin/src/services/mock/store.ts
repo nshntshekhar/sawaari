@@ -1,0 +1,91 @@
+import type { AdminTrip, AdminUser } from '@sawaari/shared';
+import adminUsersJson from './fixtures/admin-users.json';
+import tripsJson from './fixtures/trips.json';
+
+/**
+ * The console's mock data source.
+ *
+ * These files are generated, not written: database/seed_data.sql loads into a
+ * real Postgres, backend/tools/generate-fixtures.js reads it back, and
+ * admin/tools/generate-fixtures.mjs hydrates the console's view of it. So the
+ * ₹90 trip here is the ₹90 the database's own trigger computed.
+ *
+ * Timestamps are rebased onto the current day at load, exactly as the
+ * backend's loader does, so the live board is never empty because the seed
+ * grew old.
+ */
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CANONICAL_TRIP_CODE = 'SWR-PAT001';
+
+/** Midnight in Asia/Kolkata for the day containing `epochMs`, as a UTC epoch. */
+const istDayStart = (epochMs: number): number =>
+  Math.floor((epochMs + IST_OFFSET_MS) / DAY_MS) * DAY_MS - IST_OFFSET_MS;
+
+function computeShiftMs(): number {
+  const reference = (tripsJson as Array<{ tripCode: string; requestedAt: string }>).find(
+    (trip) => trip.tripCode === CANONICAL_TRIP_CODE,
+  );
+  if (!reference) return 0;
+  return istDayStart(Date.now()) - istDayStart(Date.parse(reference.requestedAt));
+}
+
+const SHIFT_MS = computeShiftMs();
+
+const TIMESTAMP_KEYS = new Set([
+  'createdAt',
+  'updatedAt',
+  'requestedAt',
+  'acceptedAt',
+  'arrivedAt',
+  'startedAt',
+  'completedAt',
+  'cancelledAt',
+  'otpVerifiedAt',
+  'locationUpdatedAt',
+  'driverLocationUpdatedAt',
+  'lastActiveAt',
+  'lastLoginAt',
+  'phoneVerifiedAt',
+  'emailVerifiedAt',
+  'onboardedAt',
+  'verifiedAt',
+  'recordedAt',
+]);
+
+const shiftIso = (value: string): string => new Date(Date.parse(value) + SHIFT_MS).toISOString();
+
+function rebaseValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(rebaseValue);
+  if (value === null || typeof value !== 'object') return value;
+
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    out[key] =
+      TIMESTAMP_KEYS.has(key) && typeof item === 'string' ? shiftIso(item) : rebaseValue(item);
+  }
+  return out;
+}
+
+const rebase = <T,>(rows: readonly unknown[]): T[] => rows.map((row) => rebaseValue(row)) as T[];
+
+export interface MockStore {
+  admins: AdminUser[];
+  trips: AdminTrip[];
+}
+
+let store: MockStore | null = null;
+
+export function mockStore(): MockStore {
+  store ??= {
+    admins: rebase<AdminUser>(adminUsersJson),
+    trips: rebase<AdminTrip>(tripsJson),
+  };
+  return store;
+}
+
+/** Test helper: forget every mutation the mock services made. */
+export function resetMockStore(): void {
+  store = null;
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "20000001-0000-4000-8000-000000000001",
+    "fullName": "Amit Ranjan",
+    "email": "amit.ranjan@sawaari.in",
+    "phone": "+919431000001",
+    "role": "super_admin",
+    "cityScope": null,
+    "isActive": true,
+    "lastLoginAt": "2026-12-29T15:10:02.538Z",
+    "createdAt": "2026-12-29T15:06:24.358Z"
+  },
+  {
+    "id": "20000001-0000-4000-8000-000000000003",
+    "fullName": "Deepak Kumar",
+    "email": "deepak.kumar@sawaari.in",
+    "phone": "+919431000003",
+    "role": "support_agent",
+    "cityScope": [
+      "Patna",
+      "Gaya",
+      "Muzaffarpur"
+    ],
+    "isActive": true,
+    "lastLoginAt": null,
+    "createdAt": "2026-12-29T15:06:24.358Z"
+  },
+  {
+    "id": "20000001-0000-4000-8000-000000000002",
+    "fullName": "Kavita Sharma",
+    "email": "kavita.sharma@sawaari.in",
+    "phone": "+919431000002",
+    "role": "ops_manager",
+    "cityScope": [
+      "Patna"
+    ],
+    "isActive": true,
+    "lastLoginAt": "2026-12-29T15:10:08.072Z",
+    "createdAt": "2026-12-29T15:06:24.358Z"
+  },
+  {
+    "id": "20000001-0000-4000-8000-000000000004",
+    "fullName": "Neha Verma",
+    "email": "neha.verma@sawaari.in",
+    "phone": "+919431000004",
+    "role": "finance",
+    "cityScope": null,
+    "isActive": true,
+    "lastLoginAt": null,
+    "createdAt": "2026-12-29T15:06:24.358Z"
+  },
+  {
+    "id": "20000001-0000-4000-8000-000000000005",
+    "fullName": "Rakesh Prasad",
+    "email": "rakesh.prasad@sawaari.in",
+    "phone": "+919431000005",
+    "role": "read_only",
+    "cityScope": [
+      "Patna"
+    ],
+    "isActive": true,
+    "lastLoginAt": null,
+    "createdAt": "2026-12-29T15:06:24.358Z"
+  }
+]

@@ -1,0 +1,101 @@
+import type {
+  AdminLiveBoard,
+  AdminProfile,
+  AdminSession,
+  AdminTrip,
+  AdminTripQuery,
+  Paginated,
+  TripStatusHistoryEntry,
+  Uuid,
+} from '@sawaari/shared';
+import { request } from './client';
+import { clearSession, readSession, writeSession } from '../session-store';
+import type { IAdminAuthService, IAdminTripsService, Services } from '../types';
+import { ServiceError } from '../types';
+
+/**
+ * The console against the real API.
+ *
+ * Deliberately thin: each method is one call to one documented endpoint. Any
+ * logic that appears here is logic the mock would have to reproduce, and the
+ * two would drift — so rules live on the server, and these methods carry
+ * nothing but the path.
+ */
+
+class ApiAuthService implements IAdminAuthService {
+  async login(email: string, password: string): Promise<AdminSession> {
+    const session = await request<AdminSession>('/admin/auth/login', {
+      method: 'POST',
+      body: { email, password },
+      anonymous: true,
+    });
+    writeSession(session);
+    return session;
+  }
+
+  async me(): Promise<AdminProfile> {
+    if (!readSession()) throw new ServiceError(401, 'Not signed in.');
+    return request<AdminProfile>('/admin/auth/me');
+  }
+
+  async refresh(): Promise<AdminSession> {
+    const stored = readSession();
+    if (!stored?.refreshToken) throw new ServiceError(401, 'Not signed in.');
+    const session = await request<AdminSession>('/admin/auth/refresh', {
+      method: 'POST',
+      body: { refreshToken: stored.refreshToken },
+      anonymous: true,
+    });
+    writeSession(session);
+    return session;
+  }
+
+  async logout(): Promise<void> {
+    // No server-side session to end yet: the tokens are stateless and short
+    // lived. Revocation is SEC-01's problem, not a silent no-op pretending
+    // otherwise — when a deny list exists, it gets called from right here.
+    clearSession();
+  }
+}
+
+class ApiTripsService implements IAdminTripsService {
+  async liveBoard(city?: string): Promise<AdminLiveBoard> {
+    return request<AdminLiveBoard>('/admin/trips/live', {
+      params: city ? { city } : {},
+    });
+  }
+
+  async list(query: AdminTripQuery): Promise<Paginated<AdminTrip>> {
+    return request<Paginated<AdminTrip>>('/admin/trips', {
+      params: {
+        status: query.status
+          ? Array.isArray(query.status)
+            ? query.status
+            : [query.status]
+          : undefined,
+        cities: query.cities,
+        search: query.search,
+        riderId: query.riderId,
+        driverId: query.driverId,
+        fromDate: query.fromDate,
+        toDate: query.toDate,
+        page: query.page,
+        pageSize: query.pageSize,
+      },
+    });
+  }
+
+  async findOne(id: Uuid): Promise<AdminTrip> {
+    return request<AdminTrip>(`/admin/trips/${id}`);
+  }
+
+  async history(id: Uuid): Promise<TripStatusHistoryEntry[]> {
+    return request<TripStatusHistoryEntry[]>(`/admin/trips/${id}/history`);
+  }
+}
+
+export const apiServices: Services = {
+  auth: new ApiAuthService(),
+  trips: new ApiTripsService(),
+  kind: 'api',
+};

@@ -1,0 +1,42 @@
+.trip-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--map-land);
+}
+
+.trip-map__canvas {
+  flex: 1;
+  min-height: 320px;
+  width: 100%;
+}
+
+/* Leaflet injects its own stacking contexts; keep it under the topbar. */
+.trip-map .leaflet-pane,
+.trip-map .leaflet-top,
+.trip-map .leaflet-bottom {
+  z-index: 1;
+}
+
+.trip-map .leaflet-container {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  background: var(--map-water);
+}
+
+.trip-map .leaflet-popup-content {
+  margin: var(--space-3);
+  line-height: var(--leading-normal);
+}
+
+.trip-map__attribution {
+  padding: 2px var(--space-3);
+  background: var(--surface);
+  border-top: 1px solid var(--ink-200);
+  font-size: var(--text-xs);
+  color: var(--ink-500);
+}

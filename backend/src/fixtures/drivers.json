@@ -1,8 +1,8 @@
 [
   {
     "currentLocation": {
-      "longitude": 84.995,
-      "latitude": 24.788
+      "longitude": 84.9971,
+      "latitude": 24.7918
     },
     "id": "c0000001-0000-4000-8000-000000000004",
     "userId": "b0000001-0000-4000-8000-000000000013",
@@ -17,12 +17,12 @@
     "state": "Bihar",
     "pincode": "823001",
     "verificationStatus": "verified",
-    "verifiedAt": "2026-05-14T07:15:14.726Z",
+    "verifiedAt": "2026-09-05T15:06:24.358Z",
     "rejectionReason": null,
-    "availability": "offline",
+    "availability": "on_trip",
     "activeVehicleId": "d0000001-0000-4000-8000-000000000004",
-    "currentBearing": null,
-    "locationUpdatedAt": "2026-09-06T01:15:14.726Z",
+    "currentBearing": 42,
+    "locationUpdatedAt": "2026-12-29T15:05:59.358Z",
     "ratingAverage": 5,
     "ratingCount": 0,
     "totalTrips": 0,
@@ -33,9 +33,9 @@
     "bankAccountName": "Manoj Sahni",
     "bankAccountLast4": "2231",
     "bankIfsc": "CNRB0001788",
-    "onboardedAt": "2026-05-14T07:15:14.726Z",
-    "createdAt": "2026-09-06T07:15:14.726Z",
-    "updatedAt": "2026-09-06T07:15:14.726Z"
+    "onboardedAt": "2026-09-05T15:06:24.358Z",
+    "createdAt": "2026-12-29T15:06:24.358Z",
+    "updatedAt": "2026-12-29T15:06:24.424Z"
   },
   {
     "currentLocation": {
@@ -55,12 +55,12 @@
     "state": "Bihar",
     "pincode": "842001",
     "verificationStatus": "verified",
-    "verifiedAt": "2026-06-28T07:15:14.726Z",
+    "verifiedAt": "2026-10-20T15:06:24.358Z",
     "rejectionReason": null,
-    "availability": "online",
+    "availability": "on_trip",
     "activeVehicleId": "d0000001-0000-4000-8000-000000000005",
     "currentBearing": 300,
-    "locationUpdatedAt": "2026-09-06T07:13:44.726Z",
+    "locationUpdatedAt": "2026-12-29T15:04:54.358Z",
     "ratingAverage": 5,
     "ratingCount": 0,
     "totalTrips": 0,
@@ -71,9 +71,9 @@
     "bankAccountName": "Birendra Thakur",
     "bankAccountLast4": "8845",
     "bankIfsc": "HDFC0001234",
-    "onboardedAt": "2026-06-28T07:15:14.726Z",
-    "createdAt": "2026-09-06T07:15:14.726Z",
-    "updatedAt": "2026-09-06T07:15:14.726Z"
+    "onboardedAt": "2026-10-20T15:06:24.358Z",
+    "createdAt": "2026-12-29T15:06:24.358Z",
+    "updatedAt": "2026-12-29T15:06:24.424Z"
   },
   {
     "currentLocation": {
@@ -93,12 +93,12 @@
     "state": "Bihar",
     "pincode": "800020",
     "verificationStatus": "verified",
-    "verifiedAt": "2025-11-15T07:15:14.726Z",
+    "verifiedAt": "2026-03-09T15:06:24.358Z",
     "rejectionReason": null,
     "availability": "online",
     "activeVehicleId": "d0000001-0000-4000-8000-000000000001",
     "currentBearing": 145,
-    "locationUpdatedAt": "2026-09-06T07:14:54.726Z",
+    "locationUpdatedAt": "2026-12-29T15:06:04.358Z",
     "ratingAverage": 5,
     "ratingCount": 1,
     "totalTrips": 12,
@@ -109,9 +109,9 @@
     "bankAccountName": "Suresh Yadav",
     "bankAccountLast4": "7712",
     "bankIfsc": "SBIN0000123",
-    "onboardedAt": "2025-11-15T07:15:14.726Z",
-    "createdAt": "2026-09-06T07:15:14.726Z",
-    "updatedAt": "2026-09-06T07:15:14.807Z"
+    "onboardedAt": "2026-03-09T15:06:24.358Z",
+    "createdAt": "2026-12-29T15:06:24.358Z",
+    "updatedAt": "2026-12-29T15:06:24.424Z"
   },
   {
     "currentLocation": {
@@ -131,12 +131,12 @@
     "state": "Bihar",
     "pincode": "801505",
     "verificationStatus": "verified",
-    "verifiedAt": "2026-01-09T07:15:14.726Z",
+    "verifiedAt": "2026-05-03T15:06:24.358Z",
     "rejectionReason": null,
     "availability": "on_trip",
     "activeVehicleId": "d0000001-0000-4000-8000-000000000002",
     "currentBearing": 220,
-    "locationUpdatedAt": "2026-09-06T07:14:59.726Z",
+    "locationUpdatedAt": "2026-12-29T15:06:09.358Z",
     "ratingAverage": 5,
     "ratingCount": 0,
     "totalTrips": 0,
@@ -147,9 +147,9 @@
     "bankAccountName": "Mohammad Irfan",
     "bankAccountLast4": "4409",
     "bankIfsc": "PUNB0233400",
-    "onboardedAt": "2026-01-09T07:15:14.726Z",
-    "createdAt": "2026-09-06T07:15:14.726Z",
-    "updatedAt": "2026-09-06T07:15:14.726Z"
+    "onboardedAt": "2026-05-03T15:06:24.358Z",
+    "createdAt": "2026-12-29T15:06:24.358Z",
+    "updatedAt": "2026-12-29T15:06:24.358Z"
   },
   {
     "currentLocation": {
@@ -169,12 +169,12 @@
     "state": "Bihar",
     "pincode": "801503",
     "verificationStatus": "verified",
-    "verifiedAt": "2026-03-15T07:15:14.726Z",
+    "verifiedAt": "2026-07-07T15:06:24.358Z",
     "rejectionReason": null,
     "availability": "online",
     "activeVehicleId": "d0000001-0000-4000-8000-000000000003",
     "currentBearing": 10,
-    "locationUpdatedAt": "2026-09-06T07:14:29.726Z",
+    "locationUpdatedAt": "2026-12-29T15:05:39.358Z",
     "ratingAverage": 5,
     "ratingCount": 0,
     "totalTrips": 0,
@@ -185,8 +185,8 @@
     "bankAccountName": "Ramesh Paswan",
     "bankAccountLast4": "5580",
     "bankIfsc": "BARB0DANAPU",
-    "onboardedAt": "2026-03-15T07:15:14.726Z",
-    "createdAt": "2026-09-06T07:15:14.726Z",
-    "updatedAt": "2026-09-06T07:15:14.726Z"
+    "onboardedAt": "2026-07-07T15:06:24.358Z",
+    "createdAt": "2026-12-29T15:06:24.358Z",
+    "updatedAt": "2026-12-29T15:06:24.358Z"
   }
 ]

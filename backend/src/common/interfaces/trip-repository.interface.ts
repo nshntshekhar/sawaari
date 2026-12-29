@@ -1,5 +1,7 @@
 import {
   AcceptTripInput,
+  AdminTrip,
+  AdminTripQuery,
   CancelTripInput,
   CompleteTripInput,
   CreateTripInput,
@@ -21,6 +23,15 @@ export interface ITripRepository extends IDataSource<Trip, Uuid> {
   /** The one live trip a rider may hold, or null. */
   findActiveForRider(riderId: Uuid): Promise<Trip | null>;
   findMany(query: TripQuery): Promise<Paginated<Trip>>;
+  /**
+   * The console's view: hydrated with rider, driver and vehicle type, and with
+   * the driver's last reported position so the live map has something to draw.
+   * Separate from findMany because the rider and driver apps must not pay for
+   * those joins on every history page.
+   */
+  findManyForAdmin(query: AdminTripQuery): Promise<Paginated<AdminTrip>>;
+  /** One trip in the same hydrated shape findManyForAdmin returns. */
+  findDetailsForAdmin(id: Uuid): Promise<AdminTrip | null>;
   findStatusHistory(tripId: Uuid): Promise<TripStatusHistoryEntry[]>;
 
   create(input: CreateTripInput): Promise<Trip>;

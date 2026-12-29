@@ -14,3 +14,4 @@ export const PRICING_REPOSITORY = 'IPricingRepository' as const;
 export const WALLET_REPOSITORY = 'IWalletRepository' as const;
 export const RATING_REPOSITORY = 'IRatingRepository' as const;
 export const PAYMENT_REPOSITORY = 'IPaymentRepository' as const;
+export const ADMIN_REPOSITORY = 'IAdminRepository' as const;

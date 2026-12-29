@@ -7,8 +7,9 @@ sawaari/
   database/         PostgreSQL 14+ / PostGIS — 21 tables, 19 functions, 34 triggers
   mockup/           The nine-screen HTML/CSS/jQuery spec the app is built against
   shared/           TypeScript types + the fare formula, used by both sides
-  backend/          NestJS API — 39 endpoints, Swagger at /api/v1/docs
+  backend/          NestJS API — 46 endpoints, Swagger at /api/v1/docs
   mobile/           React Native (Expo) rider and driver app
+  admin/            React + Vite operations console
 ```
 
 ## Quick start
@@ -18,15 +19,38 @@ npm install
 npm run build --workspace @sawaari/shared   # both packages import from dist
 
 # API on fixtures — no database needed
-cp backend/.env.example backend/.env
 npm run start:backend                        # http://localhost:3000/api/v1/docs
 
 # App on fixtures
-cp mobile/.env.example mobile/.env
 npm run start:mobile
+
+# Operations console on fixtures — http://localhost:5173
+npm run start:admin
 ```
 
-`npm run verify` runs typecheck, lint and tests across all three packages.
+Each package reads a local env file that is not committed. Copy the examples
+first — `cp` on macOS and Linux, `copy` in Windows `cmd`, `Copy-Item` in
+PowerShell:
+
+| Package | Copy | To |
+|---|---|---|
+| backend | `backend/.env.example` | `backend/.env` |
+| mobile | `mobile/.env.example` | `mobile/.env` |
+| admin | `admin/.env.example` | `admin/.env.local` |
+
+```bash
+# macOS / Linux
+cp backend/.env.example backend/.env && cp mobile/.env.example mobile/.env && cp admin/.env.example admin/.env.local
+```
+
+```bat
+:: Windows cmd
+copy backend\.env.example backend\.env
+copy mobile\.env.example mobile\.env
+copy admin\.env.example admin\.env.local
+```
+
+`npm run verify` runs typecheck, lint and tests across all four packages.
 
 Open `mockup/index.html` in any browser to see the visual spec — no server, no
 network, no map key.
@@ -129,12 +153,14 @@ SET LOCAL app.skip_fare_recalc = 'on'; -- support adjustments only
 ### Fixtures are generated, not written
 
 `backend/tools/generate-fixtures.js` reads a seeded database and writes the same
-JSON into `backend/src/fixtures/` and `mobile/src/services/mock/fixtures/`. The
-money in the fixtures is whatever the schema's own triggers computed, so the
-mock data source cannot drift away from what the real one returns.
+JSON into `backend/src/fixtures/` and `mobile/src/services/mock/fixtures/`, and
+`admin/tools/generate-fixtures.mjs` hydrates the console's view of it. The money
+in the fixtures is whatever the schema's own triggers computed, so no mock data
+source can drift away from what the real one returns.
 
 ```bash
 DATABASE_URL=postgres://…/sawaari node backend/tools/generate-fixtures.js
+node admin/tools/generate-fixtures.mjs
 ```
 
 Fixture timestamps are rebased onto the current day at load time, so the driver
@@ -211,7 +237,12 @@ npm run verify              # typecheck + lint + test, all packages
 | `backend/test/pricing.service.spec.ts` | The canonical ₹90 / ₹76.50 split, base distance, waiting, night windows that wrap midnight, surge, minimum-fare top-up, promo caps |
 | `backend/test/trip-lifecycle.spec.ts` | Every rule the database enforces, asserted against the mock repository — double booking both ways, legal transitions, the OTP gate, pricing on completion, status history, driver availability and counters |
 | `backend/test/trips.e2e.spec.ts` | One full pass over HTTP: sign in, book, accept, arrive, start with the OTP, complete, rate — plus the guards, the validation pipe, the `{ data }` envelope and the error shape |
+| `backend/test/admin.e2e.spec.ts` | The console's endpoints over HTTP: password sign-in, the live board, and the two boundaries that matter — a rider's token cannot reach `/admin`, and a city-scoped operator cannot read another city |
+| `backend/test/admin-auth.e2e.spec.ts` | Sign-in validation and the five-attempts-a-minute limit on the login endpoint |
+| `backend/test/admin-permissions.spec.ts` | `AdminPermissionsGuard` against every role and every permission |
 | `mobile/test/mock-services.spec.ts` | The app's mock services enforce the same rules the API does |
+| `admin/test/permissions.spec.ts` | The role-to-permission table and the sidebar built from it (vitest) |
+| `admin/test/mock-services.spec.ts` | The console's mock services enforce the same rules the API does (vitest) |
 
 Two suites need a database and skip themselves without one:
 
@@ -223,6 +254,7 @@ PARITY_DATABASE_URL=postgres://…/sawaari npm test --workspace @sawaari/backend
 |---|---|
 | `pricing.parity.spec.ts` | `calculateFareFromRule` and `fn_calculate_fare` agree across eleven cases, and the two commission functions agree — so a quote shown before a ride equals the fare charged after it |
 | `postgres-repositories.spec.ts` | The Postgres repositories against real SQL: the seeded trip reads back with its money intact, a full lifecycle is priced by the trigger, `SAWAARI_DRIVER_BUSY` comes from the database, `fn_nearby_drivers` works, overdrafts are refused and the ledger is idempotent |
+| `postgres-admin.spec.ts` | Console sign-in against pgcrypto's `crypt`, the hydrated admin trip query — and the same query put to the mock and to Postgres, field for field |
 
 That last suite already earned its keep: it caught a real bug. Writing a
 duplicate wallet reference with `ON CONFLICT DO NOTHING` discarded the row but
@@ -263,6 +295,39 @@ Flagged rather than silently decided:
 - **Place search.** The rider Home screen uses the fixed demo route. A real
   pickup/drop picker needs a geocoder, which is the same class of decision as
   routing.
+- **No quoted fare on a live trip.** `ride_requests` carries `estimated_fare`;
+  `trips` does not, and the money columns are written by `trg_trips_30_price`
+  at completion. So the console's live board shows a distance and time estimate
+  rather than rupees. If ops needs to see what the rider was quoted, that is a
+  column on `trips` and a migration, not a console change.
+- **`THROTTLE_AUTH_LIMIT` is ignored on the auth endpoints.** The module
+  registers a named `auth` bucket from that variable, but `AuthController` and
+  `AdminAuthController` both carry `@Throttle({ auth: { limit: 5, ttl: 60_000 }})`,
+  which overrides it. Five a minute is the intended value, so the behaviour is
+  right and the configuration is dead — either wire the decorators to
+  `AppConfig` or drop the variable.
+- **No token revocation.** Signing out of the console clears the browser's
+  copy; the token stays valid until it expires. A deny list belongs with
+  SEC-01, and `ApiAuthService.logout` is where it would be called.
+- **Console tile provider.** The map points at OpenStreetMap's own tiles, which
+  their usage policy does not intend for production traffic. MAP-01 / DEC-04.
+
+## Operations console
+
+React + Vite, in `admin/`. Same arrangement as the app: screens call React
+Query hooks, the hooks call interfaces, and `admin/src/services/index.ts` picks
+the mock or the HTTP implementation from `VITE_USE_MOCK_DATA`. The header shows
+which one is live.
+
+Built: sign-in against `admin_users`, a role and city-scope guard, the live
+trip board with a Leaflet map, and trip search. Everything else is routed and
+guarded behind a placeholder that names its tracker task. See
+[`admin/README.md`](admin/README.md).
+
+Roles come from `admin_users.role`; permissions are derived from them in
+`shared/src/types/admin.ts`, which is read by both the API's
+`AdminPermissionsGuard` and the console's sidebar — so a hidden screen and a
+refused request can never disagree.
 
 ## Conventions
 

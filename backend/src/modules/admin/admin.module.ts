@@ -1,0 +1,45 @@
+import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { ADMIN_REPOSITORY } from '../../common/constants/tokens';
+import { IAdminRepository } from '../../common/interfaces';
+import { repositoryProvider } from '../../common/providers/repository.provider';
+import { AppConfigModule } from '../../config/config.module';
+import { AppConfig } from '../../config/configuration';
+import { TripsModule } from '../trips/trips.module';
+import { AdminAuthController } from './admin-auth.controller';
+import { AdminAuthService } from './admin-auth.service';
+import { AdminTripsController } from './admin-trips.controller';
+import { AdminTripsService } from './admin-trips.service';
+import { MockAdminRepository } from './repositories/mock-admin.repository';
+import { PostgresAdminRepository } from './repositories/postgres-admin.repository';
+
+/**
+ * Everything the operations console talks to.
+ *
+ * Kept in its own module rather than bolted onto AuthModule and TripsModule
+ * so the console's surface is one thing you can read, deploy behind its own
+ * allowlist (OPS-17), and remove without touching the rider and driver apps.
+ */
+@Module({
+  imports: [
+    AppConfigModule,
+    TripsModule,
+    JwtModule.registerAsync({
+      imports: [AppConfigModule],
+      inject: [AppConfig],
+      useFactory: (config: AppConfig) => ({ secret: config.jwtSecret }),
+    }),
+  ],
+  controllers: [AdminAuthController, AdminTripsController],
+  providers: [
+    ...repositoryProvider<IAdminRepository>(
+      ADMIN_REPOSITORY,
+      MockAdminRepository,
+      PostgresAdminRepository,
+    ),
+    AdminAuthService,
+    AdminTripsService,
+  ],
+  exports: [AdminAuthService, AdminTripsService, ADMIN_REPOSITORY],
+})
+export class AdminModule {}

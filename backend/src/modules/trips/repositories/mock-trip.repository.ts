@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import {
   AcceptTripInput,
   ActorType,
+  AdminTrip,
+  AdminTripQuery,
   CancelTripInput,
   CompleteTripInput,
   CreateTripInput,
@@ -120,6 +122,94 @@ export class MockTripRepository implements ITripRepository {
       total: matched.length,
       totalPages: Math.max(Math.ceil(matched.length / pageSize), 1),
     };
+  }
+
+  async findManyForAdmin(query: AdminTripQuery): Promise<Paginated<AdminTrip>> {
+    const statuses = query.status
+      ? Array.isArray(query.status)
+        ? query.status
+        : [query.status]
+      : null;
+    const needle = query.search?.trim().toLowerCase() ?? '';
+
+    const matched = this.store.trips
+      .filter((trip) => (query.riderId ? trip.riderId === query.riderId : true))
+      .filter((trip) => (query.driverId ? trip.driverId === query.driverId : true))
+      .filter((trip) => (statuses ? statuses.includes(trip.status) : true))
+      .filter((trip) =>
+        query.cities && query.cities.length > 0 ? query.cities.includes(trip.city) : true,
+      )
+      .filter((trip) =>
+        query.fromDate ? Date.parse(trip.requestedAt) >= Date.parse(query.fromDate) : true,
+      )
+      .filter((trip) =>
+        query.toDate ? Date.parse(trip.requestedAt) <= Date.parse(query.toDate) : true,
+      )
+      .filter((trip) => (needle ? this.matchesSearch(trip, needle) : true))
+      .sort((a, b) => Date.parse(b.requestedAt) - Date.parse(a.requestedAt));
+
+    const page = Math.max(query.page ?? 1, 1);
+    const pageSize = Math.min(Math.max(query.pageSize ?? 20, 1), 200);
+
+    const items: AdminTrip[] = [];
+    for (const trip of matched.slice((page - 1) * pageSize, page * pageSize)) {
+      const details = await this.findDetails(trip.id);
+      if (!details) continue;
+      const driver = trip.driverId
+        ? this.store.drivers.find((row) => row.id === trip.driverId)
+        : undefined;
+      items.push({
+        ...details,
+        driverLocation: driver?.currentLocation ?? null,
+        driverLocationUpdatedAt: driver?.locationUpdatedAt ?? null,
+      });
+    }
+
+    return {
+      items,
+      page,
+      pageSize,
+      total: matched.length,
+      totalPages: Math.max(Math.ceil(matched.length / pageSize), 1),
+    };
+  }
+
+  async findDetailsForAdmin(id: Uuid): Promise<AdminTrip | null> {
+    const details = await this.findDetails(id);
+    if (!details) return null;
+    const driver = details.driverId
+      ? this.store.drivers.find((row) => row.id === details.driverId)
+      : undefined;
+    return {
+      ...details,
+      driverLocation: driver?.currentLocation ?? null,
+      driverLocationUpdatedAt: driver?.locationUpdatedAt ?? null,
+    };
+  }
+
+  /** Trip code, rider name or phone, driver name or phone, or the plate. */
+  private matchesSearch(trip: Trip, needle: string): boolean {
+    const rider = this.store.users.find((user) => user.id === trip.riderId);
+    const driver = trip.driverId
+      ? this.store.drivers.find((row) => row.id === trip.driverId)
+      : undefined;
+    const driverUser = driver
+      ? this.store.users.find((user) => user.id === driver.userId)
+      : undefined;
+    const vehicle = trip.vehicleId
+      ? this.store.vehicles.find((row) => row.id === trip.vehicleId)
+      : undefined;
+
+    return [
+      trip.tripCode,
+      rider?.fullName,
+      rider?.phone,
+      driverUser?.fullName,
+      driverUser?.phone,
+      vehicle?.registrationNumber,
+    ]
+      .filter((value): value is string => typeof value === 'string')
+      .some((value) => value.toLowerCase().includes(needle));
   }
 
   async findStatusHistory(tripId: Uuid): Promise<TripStatusHistoryEntry[]> {
