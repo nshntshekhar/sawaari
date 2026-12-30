@@ -1,6 +1,8 @@
-import type { AdminTrip, AdminUser } from '@sawaari/shared';
+import type { AdminTrip, AdminUser, Driver, User, Vehicle, VehicleType } from '@sawaari/shared';
 import adminUsersJson from './fixtures/admin-users.json';
+import driversJson from './fixtures/drivers.json';
 import tripsJson from './fixtures/trips.json';
+import vehicleTypesJson from './fixtures/vehicle-types.json';
 
 /**
  * The console's mock data source.
@@ -70,9 +72,22 @@ function rebaseValue(value: unknown): unknown {
 
 const rebase = <T,>(rows: readonly unknown[]): T[] => rows.map((row) => rebaseValue(row)) as T[];
 
+/**
+ * A driver as they arrive in the verification queue: the raw rows, not a
+ * finished AdminDriver. Document status is worked out at read time, because
+ * how close an expiry date is depends on when you look.
+ */
+export interface MockDriverApplication {
+  driver: Driver;
+  user: User | null;
+  vehicles: Vehicle[];
+}
+
 export interface MockStore {
   admins: AdminUser[];
   trips: AdminTrip[];
+  drivers: MockDriverApplication[];
+  vehicleTypes: VehicleType[];
 }
 
 let store: MockStore | null = null;
@@ -81,6 +96,8 @@ export function mockStore(): MockStore {
   store ??= {
     admins: rebase<AdminUser>(adminUsersJson),
     trips: rebase<AdminTrip>(tripsJson),
+    drivers: rebase<MockDriverApplication>(driversJson),
+    vehicleTypes: vehicleTypesJson as VehicleType[],
   };
   return store;
 }

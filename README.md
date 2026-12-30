@@ -5,9 +5,10 @@ Ride-hailing for Bihar — Patna, Gaya, Muzaffarpur and the towns in between.
 ```
 sawaari/
   database/         PostgreSQL 14+ / PostGIS — 21 tables, 19 functions, 34 triggers
+                    plus migrations/ — how a schema change reaches a live database
   mockup/           The nine-screen HTML/CSS/jQuery spec the app is built against
   shared/           TypeScript types + the fare formula, used by both sides
-  backend/          NestJS API — 46 endpoints, Swagger at /api/v1/docs
+  backend/          NestJS API — 50 endpoints, Swagger at /api/v1/docs
   mobile/           React Native (Expo) rider and driver app
   admin/            React + Vite operations console
 ```
@@ -121,6 +122,31 @@ NOTICE:  Seed verified: SWR-PAT001 = ₹90.00 total, ₹13.50 commission, ₹76.
 
 If those numbers ever change, the load **fails** rather than quietly leaving the
 app agreeing with figures the database no longer produces.
+
+### Changing the schema
+
+`schema.sql` builds a database from nothing. It cannot be applied to one that
+already holds trips, which is every database that matters after launch. So a
+schema change is two edits:
+
+```bash
+npm run db:migrate:create add_something   # scaffold a migration
+npm run db:migrate                        # apply it (reads backend/.env)
+npm run db:migrate:down                   # and back out again
+```
+
+1. change `database/schema.sql`, which stays the hand-written, commented,
+   current definition everything else points at;
+2. add a migration in `database/migrations/` making the same change.
+
+`backend/test/migration-parity.spec.ts` builds a database each way and
+compares the catalogs — tables, columns, types, indexes, constraints, triggers,
+functions and views. Doing only one half fails the build, so nothing has to be
+remembered. `database/MIGRATIONS.md` has the detail.
+
+A database set up before migrations existed adopts the history on its first
+`npm run db:migrate`: the baseline notices the schema is already there and
+records itself as applied without re-running any DDL.
 
 ### What the database owns
 
@@ -240,6 +266,7 @@ npm run verify              # typecheck + lint + test, all packages
 | `backend/test/admin.e2e.spec.ts` | The console's endpoints over HTTP: password sign-in, the live board, and the two boundaries that matter — a rider's token cannot reach `/admin`, and a city-scoped operator cannot read another city |
 | `backend/test/admin-auth.e2e.spec.ts` | Sign-in validation and the five-attempts-a-minute limit on the login endpoint |
 | `backend/test/admin-permissions.spec.ts` | `AdminPermissionsGuard` against every role and every permission |
+| `backend/test/admin-drivers.e2e.spec.ts` | Driver verification: an expired document blocks approval, a rejection needs a usable reason, and reading the queue and deciding on it are different permissions |
 | `mobile/test/mock-services.spec.ts` | The app's mock services enforce the same rules the API does |
 | `admin/test/permissions.spec.ts` | The role-to-permission table and the sidebar built from it (vitest) |
 | `admin/test/mock-services.spec.ts` | The console's mock services enforce the same rules the API does (vitest) |
@@ -254,7 +281,8 @@ PARITY_DATABASE_URL=postgres://…/sawaari npm test --workspace @sawaari/backend
 |---|---|
 | `pricing.parity.spec.ts` | `calculateFareFromRule` and `fn_calculate_fare` agree across eleven cases, and the two commission functions agree — so a quote shown before a ride equals the fare charged after it |
 | `postgres-repositories.spec.ts` | The Postgres repositories against real SQL: the seeded trip reads back with its money intact, a full lifecycle is priced by the trigger, `SAWAARI_DRIVER_BUSY` comes from the database, `fn_nearby_drivers` works, overdrafts are refused and the ledger is idempotent |
-| `postgres-admin.spec.ts` | Console sign-in against pgcrypto's `crypt`, the hydrated admin trip query — and the same query put to the mock and to Postgres, field for field |
+| `postgres-admin.spec.ts` | Console sign-in against pgcrypto's `crypt`, the hydrated admin and driver queries, verification decisions landing in `audit_logs` attributed to the operator — and the same query put to the mock and to Postgres, field for field |
+| `migration-parity.spec.ts` | `schema.sql` and the migrations build the same database |
 
 That last suite already earned its keep: it caught a real bug. Writing a
 duplicate wallet reference with `ON CONFLICT DO NOTHING` discarded the row but
@@ -300,12 +328,6 @@ Flagged rather than silently decided:
   at completion. So the console's live board shows a distance and time estimate
   rather than rupees. If ops needs to see what the rider was quoted, that is a
   column on `trips` and a migration, not a console change.
-- **`THROTTLE_AUTH_LIMIT` is ignored on the auth endpoints.** The module
-  registers a named `auth` bucket from that variable, but `AuthController` and
-  `AdminAuthController` both carry `@Throttle({ auth: { limit: 5, ttl: 60_000 }})`,
-  which overrides it. Five a minute is the intended value, so the behaviour is
-  right and the configuration is dead — either wire the decorators to
-  `AppConfig` or drop the variable.
 - **No token revocation.** Signing out of the console clears the browser's
   copy; the token stays valid until it expires. A deny list belongs with
   SEC-01, and `ApiAuthService.logout` is where it would be called.
@@ -328,6 +350,22 @@ Roles come from `admin_users.role`; permissions are derived from them in
 `shared/src/types/admin.ts`, which is read by both the API's
 `AdminPermissionsGuard` and the console's sidebar — so a hidden screen and a
 refused request can never disagree.
+
+### What the console found
+
+Building it turned up two defects in code that already looked finished:
+
+- **Every endpoint was capped at five requests a minute.** `ThrottlerModule`
+  registered a named `auth` bucket sized for password attempts, and a named
+  throttler applies to *every* route unless something skips it — so the whole
+  API inherited the auth limit. The live board, which polls every ten seconds,
+  began returning 429 inside a minute. Routes now opt in with
+  `@AuthRateLimited()`, and `admin-auth.e2e.spec.ts` asserts both halves: the
+  limit applies to sign-in, and it does not apply to anything else.
+- **`pricing.service.spec.ts` had rotted.** It pinned `2026-09-06` while the
+  fixture loader rebases timestamps onto the current day, so a seeded promo
+  had drifted out of its validity window. Reference instants now come from
+  today's IST day.
 
 ## Conventions
 

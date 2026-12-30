@@ -7,8 +7,8 @@
     "role": "super_admin",
     "cityScope": null,
     "isActive": true,
-    "lastLoginAt": "2026-12-29T15:10:02.538Z",
-    "createdAt": "2026-12-29T15:06:24.358Z"
+    "lastLoginAt": null,
+    "createdAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000003",
@@ -23,7 +23,7 @@
     ],
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000002",
@@ -35,8 +35,8 @@
       "Patna"
     ],
     "isActive": true,
-    "lastLoginAt": "2026-12-29T15:10:08.072Z",
-    "createdAt": "2026-12-29T15:06:24.358Z"
+    "lastLoginAt": null,
+    "createdAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000004",
@@ -47,7 +47,7 @@
     "cityScope": null,
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000005",
@@ -60,6 +60,6 @@
     ],
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z"
   }
 ]

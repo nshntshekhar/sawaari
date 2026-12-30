@@ -14,8 +14,8 @@
     "usageLimitTotal": 10000,
     "usageLimitPerUser": 1,
     "timesUsed": 0,
-    "validFrom": "2026-11-29T15:06:24.358Z",
-    "validTo": "2027-06-27T15:06:24.358Z",
+    "validFrom": "2026-11-29T16:05:48.222Z",
+    "validTo": "2027-06-27T16:05:48.222Z",
     "isActive": true
   },
   {
@@ -35,8 +35,8 @@
     "usageLimitTotal": 50000,
     "usageLimitPerUser": 5,
     "timesUsed": 0,
-    "validFrom": "2026-12-19T15:06:24.358Z",
-    "validTo": "2027-02-27T15:06:24.358Z",
+    "validFrom": "2026-12-19T16:05:48.222Z",
+    "validTo": "2027-02-27T16:05:48.222Z",
     "isActive": true
   },
   {
@@ -54,8 +54,8 @@
     "usageLimitTotal": null,
     "usageLimitPerUser": 20,
     "timesUsed": 0,
-    "validFrom": "2026-12-24T15:06:24.358Z",
-    "validTo": "2027-01-23T15:06:24.358Z",
+    "validFrom": "2026-12-24T16:05:48.222Z",
+    "validTo": "2027-01-23T16:05:48.222Z",
     "isActive": true
   }
 ]

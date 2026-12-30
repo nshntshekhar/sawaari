@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 
+import { AUTH_RATE_LIMITED_KEY } from './common/decorators/auth-rate-limited.decorator';
 import { AdminPermissionsGuard } from './common/guards/admin-permissions.guard';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -65,18 +66,31 @@ import { WalletModule } from './modules/wallet/wallet.module';
     ThrottlerModule.forRootAsync({
       imports: [AppConfigModule],
       inject: [AppConfig],
-      useFactory: (config: AppConfig) => [
-        {
-          name: 'global',
-          ttl: config.throttleGlobal.ttlSeconds * 1000,
-          limit: config.throttleGlobal.limit,
-        },
-        {
-          name: 'auth',
-          ttl: config.throttleAuth.ttlSeconds * 1000,
-          limit: config.throttleAuth.limit,
-        },
-      ],
+      useFactory: (config: AppConfig) => {
+        // Every throttler registered here applies to every route. The auth
+        // bucket is deliberately small — five password attempts a minute —
+        // so it must be skipped unless a route asks for it with
+        // @AuthRateLimited(), or the whole API inherits that limit.
+        const reflector = new Reflector();
+
+        return [
+          {
+            name: 'global',
+            ttl: config.throttleGlobal.ttlSeconds * 1000,
+            limit: config.throttleGlobal.limit,
+          },
+          {
+            name: 'auth',
+            ttl: config.throttleAuth.ttlSeconds * 1000,
+            limit: config.throttleAuth.limit,
+            skipIf: (context) =>
+              reflector.getAllAndOverride<boolean>(AUTH_RATE_LIMITED_KEY, [
+                context.getHandler(),
+                context.getClass(),
+              ]) !== true,
+          },
+        ];
+      },
     }),
 
     DatabaseModule,

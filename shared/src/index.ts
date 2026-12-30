@@ -20,6 +20,7 @@ export * from './types/earnings';
 export * from './types/support';
 export * from './types/auth';
 export * from './types/admin';
+export * from './documents';
 export * from './money';
 export * from './fare';
 export * from './constants';

@@ -5,9 +5,12 @@ import { IAdminRepository } from '../../common/interfaces';
 import { repositoryProvider } from '../../common/providers/repository.provider';
 import { AppConfigModule } from '../../config/config.module';
 import { AppConfig } from '../../config/configuration';
+import { DriversModule } from '../drivers/drivers.module';
 import { TripsModule } from '../trips/trips.module';
 import { AdminAuthController } from './admin-auth.controller';
 import { AdminAuthService } from './admin-auth.service';
+import { AdminDriversController } from './admin-drivers.controller';
+import { AdminDriversService } from './admin-drivers.service';
 import { AdminTripsController } from './admin-trips.controller';
 import { AdminTripsService } from './admin-trips.service';
 import { MockAdminRepository } from './repositories/mock-admin.repository';
@@ -24,13 +27,14 @@ import { PostgresAdminRepository } from './repositories/postgres-admin.repositor
   imports: [
     AppConfigModule,
     TripsModule,
+    DriversModule,
     JwtModule.registerAsync({
       imports: [AppConfigModule],
       inject: [AppConfig],
       useFactory: (config: AppConfig) => ({ secret: config.jwtSecret }),
     }),
   ],
-  controllers: [AdminAuthController, AdminTripsController],
+  controllers: [AdminAuthController, AdminTripsController, AdminDriversController],
   providers: [
     ...repositoryProvider<IAdminRepository>(
       ADMIN_REPOSITORY,
@@ -39,7 +43,8 @@ import { PostgresAdminRepository } from './repositories/postgres-admin.repositor
     ),
     AdminAuthService,
     AdminTripsService,
+    AdminDriversService,
   ],
-  exports: [AdminAuthService, AdminTripsService, ADMIN_REPOSITORY],
+  exports: [AdminAuthService, AdminTripsService, AdminDriversService, ADMIN_REPOSITORY],
 })
 export class AdminModule {}

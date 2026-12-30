@@ -59,8 +59,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Driver verification',
     group: 'Fleet',
     permissions: ['drivers.read'],
+    ready: true,
     tracker: 'OPS-05',
-    description: 'Review licence and RC documents, approve or reject.',
+    description: 'Review a driver’s documents and approve or reject the application.',
   },
   {
     to: '/drivers',

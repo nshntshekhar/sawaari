@@ -1,0 +1,55 @@
+# Migrations
+
+`schema.sql` is a one-shot load: it creates everything from nothing and cannot
+be applied to a database that already has data in it. That is fine for a
+developer's laptop and useless for a live service, where a column has to be
+added to a table holding real trips. These migrations are how a schema change
+reaches a running database.
+
+## Running them
+
+```bash
+npm run db:migrate                     # apply everything outstanding
+npm run db:migrate:down                # roll back the most recent migration
+npm run db:migrate:create add_something  # scaffold a new one
+```
+
+All three read `DATABASE_URL` from `backend/.env`, so they point at whatever
+that file points at. Against a different database:
+
+```bash
+DATABASE_URL=postgres://…/sawaari_staging npm run db:migrate
+```
+
+## Rules
+
+**`database/baseline/schema.baseline.sql` is frozen too** — it is what the
+baseline migration runs, and it has to keep meaning "the beginning" for every
+database, however old.
+
+**`database/schema.sql` stays the readable, current definition.** It is still
+hand-written, still commented, and still what the README, the seed and the
+fixture generator point at. So a schema change is two edits:
+
+1. change `database/schema.sql`, as you always would;
+2. add a migration here that makes the same change to a live database.
+
+`backend/test/migration-parity.spec.ts` builds a database each way and compares
+the catalogs — tables, columns, types, indexes, constraints, triggers and
+functions. Doing only one half fails the build, which is the whole point:
+nothing has to be remembered.
+
+**Write a real `down`.** A migration you cannot reverse is a migration you
+cannot deploy on a Friday. The baseline is the single exception, and it says so
+loudly rather than silently dropping the schema.
+
+**Business rules belong in triggers, not in the API alone** — the same
+convention `schema.sql` already follows. A migration that adds a table usually
+adds its triggers in the same file.
+
+## Adopting an existing database
+
+The baseline detects a schema that is already there and records itself as
+applied without re-running the DDL. So a database set up with
+`psql -f schema.sql` before migrations existed joins the history on the first
+`npm run db:migrate`, with nothing to rebuild.

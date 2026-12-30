@@ -4,6 +4,7 @@ import { AppShell } from './components/AppShell';
 import { LoginPage } from './routes/LoginPage';
 import { LiveTripsPage } from './routes/LiveTripsPage';
 import { TripSearchPage } from './routes/TripSearchPage';
+import { VerificationPage } from './routes/VerificationPage';
 import { PlaceholderPage } from './routes/PlaceholderPage';
 import { NoAccessPage, NotFoundPage } from './routes/NoAccessPage';
 import { NAV_ITEMS } from './navigation/nav-items';
@@ -30,6 +31,12 @@ export function App(): JSX.Element {
           <Route element={<RequireAuth permissions={['trips.read']} />}>
             <Route path="/live" element={<LiveTripsPage />} />
             <Route path="/trips" element={<TripSearchPage />} />
+          </Route>
+
+          {/* Reading the queue is drivers.read; the buttons inside need
+              drivers.verify, which the API enforces regardless. */}
+          <Route element={<RequireAuth permissions={['drivers.read']} />}>
+            <Route path="/verification" element={<VerificationPage />} />
           </Route>
 
           {unbuilt.map((item) => (

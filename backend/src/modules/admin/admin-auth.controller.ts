@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AdminProfile, AdminSession, JwtPayload } from '@sawaari/shared';
+import { AuthRateLimited } from '../../common/decorators/auth-rate-limited.decorator';
 import { ApiDataResponse } from '../../common/decorators/api-data-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
@@ -20,8 +20,7 @@ export class AdminAuthController {
   constructor(private readonly auth: AdminAuthService) {}
 
   @Public()
-  // Stricter than the rider flow: a password endpoint is worth brute-forcing.
-  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  @AuthRateLimited()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -36,7 +35,7 @@ export class AdminAuthController {
   }
 
   @Public()
-  @Throttle({ auth: { limit: 20, ttl: 60_000 } })
+  @AuthRateLimited()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

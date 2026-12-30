@@ -1,7 +1,15 @@
 import {
   LIVE_TRIP_STATUSES,
+  MAX_REJECTION_REASON_LENGTH,
+  MIN_REJECTION_REASON_LENGTH,
   adminCanSeeCity,
+  buildDocuments,
   permissionsForRole,
+  type AdminDriver,
+  type AdminDriverBoard,
+  type AdminDriverQuery,
+  type AdminVerificationCounts,
+  type DriverVerificationStatus,
   type AdminLiveBoard,
   type AdminProfile,
   type AdminSession,
@@ -14,9 +22,14 @@ import {
   type Uuid,
 } from '@sawaari/shared';
 import { clearSession, readSession, writeSession } from '../session-store';
-import type { IAdminAuthService, IAdminTripsService, Services } from '../types';
+import type {
+  IAdminAuthService,
+  IAdminDriversService,
+  IAdminTripsService,
+  Services,
+} from '../types';
 import { ServiceError } from '../types';
-import { mockStore } from './store';
+import { mockStore, type MockDriverApplication } from './store';
 
 /**
  * The console without a backend.
@@ -264,8 +277,237 @@ function countByStatus(trips: readonly AdminTrip[]): AdminTripCounts {
   };
 }
 
+
+/**
+ * Driver verification without a backend.
+ *
+ * Reproduces what the API refuses, not what the screen would like: an expired
+ * document blocks approval, a rejection needs a usable reason, a driver on a
+ * trip cannot be re-decided, and a scoped operator sees only their cities.
+ */
+class MockDriversService implements IAdminDriversService {
+  async board(query: AdminDriverQuery): Promise<AdminDriverBoard> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    const cities = resolveCities(admin, query.cities);
+    const statuses = query.status
+      ? Array.isArray(query.status)
+        ? query.status
+        : [query.status]
+      : null;
+    const needle = query.search?.trim().toLowerCase() ?? '';
+
+    const inScope = mockStore().drivers.filter((row) =>
+      cities ? cities.includes(row.driver.city) : true,
+    );
+
+    const matched = inScope
+      .filter((row) => (statuses ? statuses.includes(row.driver.verificationStatus) : true))
+      .filter((row) => (needle ? matchesDriverSearch(row, needle) : true))
+      // Oldest application first: whoever has waited longest is at the top.
+      .sort((a, b) => Date.parse(a.driver.createdAt) - Date.parse(b.driver.createdAt));
+
+    const page = Math.max(query.page ?? 1, 1);
+    const pageSize = Math.min(Math.max(query.pageSize ?? 20, 1), 200);
+
+    return {
+      drivers: matched
+        .slice((page - 1) * pageSize, page * pageSize)
+        .map((row) => toAdminDriver(row)),
+      counts: countByVerification(inScope),
+      cities: visibleCities(admin),
+      page,
+      pageSize,
+      total: matched.length,
+      totalPages: Math.max(Math.ceil(matched.length / pageSize), 1),
+    };
+  }
+
+  async findOne(id: Uuid): Promise<AdminDriver> {
+    await sleep(LATENCY_MS / 2);
+    return toAdminDriver(requireApplication(currentAdmin(), id));
+  }
+
+  async verify(id: Uuid): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    const row = requireApplication(admin, id);
+    if (row.driver.verificationStatus === 'verified') return toAdminDriver(row);
+
+    assertDecidable(row);
+
+    const expired = toAdminDriver(row).documents.filter(
+      (document) => document.status === 'expired',
+    );
+    if (expired.length > 0) {
+      throw new ServiceError(
+        403,
+        `Cannot verify: ${expired.map((document) => document.label).join(', ')} ` +
+          `${expired.length === 1 ? 'has' : 'have'} expired. Ask the driver to re-submit.`,
+        'SAWAARI_FORBIDDEN',
+      );
+    }
+
+    const now = new Date().toISOString();
+    row.driver.verificationStatus = 'verified';
+    row.driver.verifiedAt = now;
+    row.driver.rejectionReason = null;
+    row.driver.onboardedAt ??= now;
+    row.driver.updatedAt = now;
+    decidedBy.set(row.driver.id, admin.id);
+
+    return toAdminDriver(row);
+  }
+
+  async reject(id: Uuid, reason: string): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    const row = requireApplication(admin, id);
+    assertDecidable(row);
+
+    const trimmed = reason.trim();
+    if (trimmed.length < MIN_REJECTION_REASON_LENGTH) {
+      throw new ServiceError(
+        400,
+        `A rejection reason must be at least ${MIN_REJECTION_REASON_LENGTH} characters — the ` +
+          'driver is shown it, so it has to say what to fix.',
+        'SAWAARI_FORBIDDEN',
+      );
+    }
+
+    row.driver.verificationStatus = 'rejected';
+    row.driver.rejectionReason = trimmed.slice(0, MAX_REJECTION_REASON_LENGTH);
+    row.driver.verifiedAt = null;
+    row.driver.availability = 'offline';
+    row.driver.updatedAt = new Date().toISOString();
+    decidedBy.set(row.driver.id, admin.id);
+
+    return toAdminDriver(row);
+  }
+}
+
+/** Who last decided each driver, for the length of a mock session. */
+const decidedBy = new Map<Uuid, Uuid>();
+
+function requireApplication(admin: AdminUser, id: Uuid): MockDriverApplication {
+  const row = mockStore().drivers.find((candidate) => candidate.driver.id === id);
+  if (!row) throw new ServiceError(404, `Driver ${id} was not found`, 'SAWAARI_NOT_FOUND');
+  assertCityVisible(admin, row.driver.city);
+  return row;
+}
+
+function assertDecidable(row: MockDriverApplication): void {
+  if (row.driver.availability === 'on_trip') {
+    throw new ServiceError(
+      403,
+      'This driver is on a trip. Wait for it to finish before changing their verification.',
+      'SAWAARI_FORBIDDEN',
+    );
+  }
+  if (row.driver.verificationStatus === 'suspended') {
+    throw new ServiceError(
+      403,
+      'This driver is suspended. Lift the suspension before verifying them.',
+      'SAWAARI_FORBIDDEN',
+    );
+  }
+}
+
+function matchesDriverSearch(row: MockDriverApplication, needle: string): boolean {
+  return [
+    row.user?.fullName,
+    row.user?.phone,
+    row.driver.licenseNumber,
+    ...row.vehicles.map((vehicle) => vehicle.registrationNumber),
+  ]
+    .filter((value): value is string => typeof value === 'string')
+    .some((value) => value.toLowerCase().includes(needle));
+}
+
+function countByVerification(
+  rows: readonly MockDriverApplication[],
+): AdminVerificationCounts {
+  const count = (status: DriverVerificationStatus): number =>
+    rows.filter((row) => row.driver.verificationStatus === status).length;
+
+  const pending = count('pending');
+  const documentsSubmitted = count('documents_submitted');
+  return {
+    pending,
+    documentsSubmitted,
+    verified: count('verified'),
+    rejected: count('rejected'),
+    suspended: count('suspended'),
+    awaitingReview: pending + documentsSubmitted,
+  };
+}
+
+function toAdminDriver(row: MockDriverApplication): AdminDriver {
+  const { driver, user, vehicles } = row;
+  const documents = buildDocuments(driver, vehicles, mockStore().vehicleTypes);
+  const decidedByAdminId = decidedBy.get(driver.id) ?? null;
+  const decidedByAdmin = decidedByAdminId
+    ? mockStore().admins.find((admin) => admin.id === decidedByAdminId)
+    : undefined;
+
+  return {
+    id: driver.id,
+    userId: driver.userId,
+    fullName: user?.fullName ?? 'Unknown',
+    phone: user?.phone ?? '',
+    email: user?.email ?? null,
+    profilePhotoUrl: user?.profilePhotoUrl ?? null,
+    city: driver.city,
+    district: driver.district,
+    state: driver.state,
+    pincode: driver.pincode,
+    addressLine: driver.addressLine,
+    dateOfBirth: driver.dateOfBirth,
+
+    verificationStatus: driver.verificationStatus,
+    verifiedAt: driver.verifiedAt,
+    verifiedByAdminId: decidedByAdminId,
+    verifiedByAdminName: decidedByAdmin?.fullName ?? null,
+    rejectionReason: driver.rejectionReason,
+    availability: driver.availability,
+
+    licenseNumber: driver.licenseNumber,
+    licenseExpiry: driver.licenseExpiry,
+    licensePhotoUrl: null,
+    aadhaarLast4: driver.aadhaarLast4,
+    aadhaarVerified: driver.aadhaarVerified,
+
+    upiId: driver.upiId,
+    bankAccountLast4: driver.bankAccountLast4,
+
+    ratingAverage: driver.ratingAverage,
+    totalTrips: driver.totalTrips,
+    createdAt: driver.createdAt,
+    onboardedAt: driver.onboardedAt,
+
+    vehicles: vehicles.map((vehicle) => ({
+      id: vehicle.id,
+      registrationNumber: vehicle.registrationNumber,
+      make: vehicle.make,
+      model: vehicle.model,
+      colour: vehicle.colour,
+      manufactureYear: vehicle.manufactureYear,
+      vehicleTypeName:
+        mockStore().vehicleTypes.find((type) => type.id === vehicle.vehicleTypeId)?.name ??
+        'Unknown',
+      status: vehicle.status,
+      isActive: vehicle.id === driver.activeVehicleId,
+    })),
+    documents,
+    hasBlockingDocumentIssue: documents.some(
+      (document) => document.status === 'expired' || document.status === 'missing',
+    ),
+  };
+}
+
 export const mockServices: Services = {
   auth: new MockAuthService(),
   trips: new MockTripsService(),
+  drivers: new MockDriversService(),
   kind: 'mock',
 };

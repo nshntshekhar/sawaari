@@ -1,5 +1,5 @@
-import type { GeoPoint, IsoDateTime, Uuid } from './common';
-import type { AdminRole } from './enums';
+import type { GeoPoint, IsoDate, IsoDateTime, Uuid } from './common';
+import type { AdminRole, DriverAvailability, DriverVerificationStatus } from './enums';
 import type { AuthTokens } from './auth';
 import type { AdminUser } from './support';
 import type { TripDetails, TripQuery } from './trip';
@@ -157,6 +157,171 @@ export interface AdminLiveBoard {
   cities: string[];
   asOf: IsoDateTime;
 }
+
+// ---------------------------------------------------------------------------
+// Driver verification
+// ---------------------------------------------------------------------------
+
+/**
+ * One document an operator checks before a driver may carry anyone.
+ *
+ * The schema stores numbers and expiry dates, not scans: `drivers` has
+ * `license_photo_url` and nothing else, and `vehicles` has no image columns at
+ * all. So a document here is "a number, an expiry date and whether that date
+ * has passed" — which is what actually decides whether someone may drive.
+ * Reviewing uploaded images needs a documents table and a storage provider;
+ * that is MOB-04 and a migration, not something to fake here.
+ */
+export interface AdminDocument {
+  /** 'Driving licence', 'Registration certificate', 'Insurance', … */
+  label: string;
+  /**
+   * Whether its absence should stop an application.
+   *
+   * A licence is required of everyone. A permit is not: the schema makes
+   * `vehicles.permit_number` nullable, and a two-wheeler in Bihar generally
+   * carries none — so showing a bike as non-compliant for lacking one would
+   * train operators to ignore the flag. An optional document that is absent
+   * is reported, not condemned.
+   */
+  required: boolean;
+  /** Licence number, RC number, policy number. Null when not captured. */
+  reference: string | null;
+  /** ISO date, or null when the document never expires or was not captured. */
+  expiry: IsoDate | null;
+  status: DocumentStatus;
+  /** Negative once expired. Null when there is no expiry date. */
+  daysToExpiry: number | null;
+  /** A scan, where one exists. Only the licence has a column for it today. */
+  photoUrl: string | null;
+}
+
+export const DOCUMENT_STATUS = [
+  'missing',
+  'expired',
+  'expiring',
+  'valid',
+  'not_on_file',
+] as const;
+export type DocumentStatus = (typeof DOCUMENT_STATUS)[number];
+
+/** Inside this many days of expiry, a document is worth chasing. */
+export const DOCUMENT_EXPIRY_WARNING_DAYS = 45;
+
+export function documentStatus(
+  expiry: IsoDate | null,
+  reference: string | null,
+  at: Date = new Date(),
+  required = true,
+): { status: DocumentStatus; daysToExpiry: number | null } {
+  if (!reference && !expiry) {
+    return { status: required ? 'missing' : 'not_on_file', daysToExpiry: null };
+  }
+  if (!expiry) return { status: 'valid', daysToExpiry: null };
+
+  const days = Math.floor((Date.parse(`${expiry}T00:00:00Z`) - at.getTime()) / 86_400_000);
+  if (days < 0) return { status: 'expired', daysToExpiry: days };
+  if (days <= DOCUMENT_EXPIRY_WARNING_DAYS) return { status: 'expiring', daysToExpiry: days };
+  return { status: 'valid', daysToExpiry: days };
+}
+
+/** A driver as the verification queue shows them. */
+export interface AdminDriver {
+  id: Uuid;
+  userId: Uuid;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  profilePhotoUrl: string | null;
+  city: string;
+  district: string | null;
+  state: string;
+  pincode: string | null;
+  addressLine: string | null;
+  dateOfBirth: IsoDate | null;
+
+  verificationStatus: DriverVerificationStatus;
+  verifiedAt: IsoDateTime | null;
+  verifiedByAdminId: Uuid | null;
+  verifiedByAdminName: string | null;
+  rejectionReason: string | null;
+  availability: DriverAvailability;
+
+  licenseNumber: string;
+  licenseExpiry: IsoDate;
+  licensePhotoUrl: string | null;
+  aadhaarLast4: string | null;
+  aadhaarVerified: boolean;
+
+  /** Payout details, present only to roles that may see them. */
+  upiId: string | null;
+  bankAccountLast4: string | null;
+
+  ratingAverage: number;
+  totalTrips: number;
+  createdAt: IsoDateTime;
+  onboardedAt: IsoDateTime | null;
+
+  vehicles: AdminDriverVehicle[];
+  /** Licence plus every vehicle document, each with its expiry worked out. */
+  documents: AdminDocument[];
+  /**
+   * True when a required document is absent or any document has expired —
+   * the queue's headline, and what stops approval.
+   */
+  hasBlockingDocumentIssue: boolean;
+}
+
+export interface AdminDriverVehicle {
+  id: Uuid;
+  registrationNumber: string;
+  make: string | null;
+  model: string | null;
+  colour: string | null;
+  manufactureYear: number | null;
+  vehicleTypeName: string;
+  status: string;
+  isActive: boolean;
+}
+
+export interface AdminDriverQuery {
+  status?: DriverVerificationStatus | DriverVerificationStatus[];
+  cities?: string[];
+  /** Matches name, phone, licence number or a number plate. */
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+/** Counters for the queue's header. */
+export interface AdminVerificationCounts {
+  pending: number;
+  documentsSubmitted: number;
+  verified: number;
+  rejected: number;
+  suspended: number;
+  /** Awaiting a decision: pending + documents_submitted. */
+  awaitingReview: number;
+}
+
+export interface AdminDriverBoard {
+  drivers: AdminDriver[];
+  counts: AdminVerificationCounts;
+  cities: string[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface RejectDriverInput {
+  /** Shown to the driver, so it has to say what to fix. */
+  reason: string;
+}
+
+/** Why a rejection reason has to be more than a shrug. */
+export const MIN_REJECTION_REASON_LENGTH = 10;
+export const MAX_REJECTION_REASON_LENGTH = 500;
 
 export interface AdminUserWithScope extends AdminUser {
   permissions: readonly AdminPermission[];

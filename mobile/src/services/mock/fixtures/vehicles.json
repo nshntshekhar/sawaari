@@ -17,8 +17,8 @@
     "fitnessExpiry": "2027-03-31",
     "pucExpiry": "2027-03-31",
     "status": "active",
-    "createdAt": "2026-12-29T15:06:24.358Z",
-    "updatedAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z",
+    "updatedAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000002",
@@ -38,8 +38,8 @@
     "fitnessExpiry": "2027-01-31",
     "pucExpiry": "2027-01-31",
     "status": "active",
-    "createdAt": "2026-12-29T15:06:24.358Z",
-    "updatedAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z",
+    "updatedAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000003",
@@ -59,8 +59,8 @@
     "fitnessExpiry": "2027-05-31",
     "pucExpiry": "2027-05-31",
     "status": "active",
-    "createdAt": "2026-12-29T15:06:24.358Z",
-    "updatedAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z",
+    "updatedAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000004",
@@ -80,8 +80,8 @@
     "fitnessExpiry": "2027-09-30",
     "pucExpiry": "2027-09-30",
     "status": "active",
-    "createdAt": "2026-12-29T15:06:24.358Z",
-    "updatedAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z",
+    "updatedAt": "2026-12-29T16:05:48.222Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000005",
@@ -101,7 +101,49 @@
     "fitnessExpiry": "2027-11-30",
     "pucExpiry": "2027-11-30",
     "status": "active",
-    "createdAt": "2026-12-29T15:06:24.358Z",
-    "updatedAt": "2026-12-29T15:06:24.358Z"
+    "createdAt": "2026-12-29T16:05:48.222Z",
+    "updatedAt": "2026-12-29T16:05:48.222Z"
+  },
+  {
+    "id": "d0000001-0000-4000-8000-000000000006",
+    "driverId": "c0000001-0000-4000-8000-000000000006",
+    "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
+    "registrationNumber": "BR01PA9087",
+    "make": "Bajaj",
+    "model": "RE Compact",
+    "colour": "Yellow-Green",
+    "manufactureYear": 2022,
+    "rcNumber": "RC-BR01-990011",
+    "rcExpiry": "2033-11-02",
+    "insurancePolicyNumber": "IC-77880033",
+    "insuranceExpiry": "2027-10-25",
+    "permitNumber": "PMT-PAT-6620",
+    "permitExpiry": "2028-02-02",
+    "fitnessExpiry": "2028-05-12",
+    "pucExpiry": "2027-07-17",
+    "status": "pending",
+    "createdAt": "2026-12-29T16:05:48.222Z",
+    "updatedAt": "2026-12-29T16:05:48.222Z"
+  },
+  {
+    "id": "d0000001-0000-4000-8000-000000000007",
+    "driverId": "c0000001-0000-4000-8000-000000000007",
+    "vehicleTypeId": "a0000001-0000-4000-8000-000000000001",
+    "registrationNumber": "BR02BK5512",
+    "make": "TVS",
+    "model": "Jupiter",
+    "colour": "Grey",
+    "manufactureYear": 2021,
+    "rcNumber": "RC-BR02-220044",
+    "rcExpiry": "2031-12-03",
+    "insurancePolicyNumber": "IC-55220088",
+    "insuranceExpiry": "2026-12-11",
+    "permitNumber": null,
+    "permitExpiry": null,
+    "fitnessExpiry": "2028-08-20",
+    "pucExpiry": "2027-01-19",
+    "status": "pending",
+    "createdAt": "2026-12-29T16:05:48.222Z",
+    "updatedAt": "2026-12-29T16:05:48.222Z"
   }
 ]

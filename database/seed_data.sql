@@ -75,7 +75,16 @@ INSERT INTO users (id, full_name, phone, email, password_hash, preferred_languag
 ('b0000001-0000-4000-8000-000000000011', 'Mohammad Irfan',    '+919973302211', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna', 'Phulwari Sharif, Patna', ST_SetSRID(ST_MakePoint(85.0850, 25.5820), 4326)::geography, NULL, NULL, 'cash', 'IRFAN024', now() - interval '250 days'),
 ('b0000001-0000-4000-8000-000000000012', 'Ramesh Paswan',     '+918521440077', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna', 'Danapur, Patna', ST_SetSRID(ST_MakePoint(85.0470, 25.6350), 4326)::geography, NULL, NULL, 'cash', 'RAMESH24', now() - interval '180 days'),
 ('b0000001-0000-4000-8000-000000000013', 'Manoj Sahni',       '+917004556677', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Gaya',  'Delha, Gaya', ST_SetSRID(ST_MakePoint(84.9950, 24.7880), 4326)::geography, NULL, NULL, 'cash', 'MANOJ024', now() - interval '120 days'),
-('b0000001-0000-4000-8000-000000000014', 'Birendra Thakur',   '+916206889900', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Muzaffarpur', 'Motijheel, Muzaffarpur', ST_SetSRID(ST_MakePoint(85.3860, 26.1230), 4326)::geography, NULL, NULL, 'cash', 'BIREN024', now() - interval '75 days');
+('b0000001-0000-4000-8000-000000000014', 'Birendra Thakur',   '+916206889900', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Muzaffarpur', 'Motijheel, Muzaffarpur', ST_SetSRID(ST_MakePoint(85.3860, 26.1230), 4326)::geography, NULL, NULL, 'cash', 'BIREN024', now() - interval '75 days'),
+
+--   b…0015-0018  drivers who have applied but not been verified, so the
+--                operations console's verification queue has a real spread:
+--                one clean application, one with an expired document, one
+--                still incomplete, and one already turned down.
+('b0000001-0000-4000-8000-000000000015', 'Santosh Mahto',     '+919304112233', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna', 'Khagaul Road, Danapur, Patna', ST_SetSRID(ST_MakePoint(85.0520, 25.6290), 4326)::geography, NULL, NULL, 'cash', 'SANTOSH1', now() - interval '6 days'),
+('b0000001-0000-4000-8000-000000000016', 'Rekha Kumari',      '+917631889022', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Gaya',  'Chandauti, Gaya', ST_SetSRID(ST_MakePoint(84.9890, 24.7770), 4326)::geography, NULL, NULL, 'cash', 'REKHA001', now() - interval '4 days'),
+('b0000001-0000-4000-8000-000000000017', 'Imran Ansari',      '+918294660155', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Muzaffarpur', 'Brahmpura, Muzaffarpur', ST_SetSRID(ST_MakePoint(85.3790, 26.1310), 4326)::geography, NULL, NULL, 'cash', 'IMRAN001', now() - interval '2 days'),
+('b0000001-0000-4000-8000-000000000018', 'Dinesh Ram',        '+919472005588', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna', 'Bahadurpur, Patna', ST_SetSRID(ST_MakePoint(85.1680, 25.6075), 4326)::geography, NULL, NULL, 'cash', 'DINESH01', now() - interval '21 days');
 
 -- -----------------------------------------------------------------------------
 -- Drivers
@@ -105,7 +114,48 @@ INSERT INTO drivers (id, user_id, license_number, license_expiry, aadhaar_last4,
 ('c0000001-0000-4000-8000-000000000005', 'b0000001-0000-4000-8000-000000000014', 'BR06 20210007788', '2031-06-30', '3390', true, '1988-09-09',
     'Motijheel, Muzaffarpur', 'Muzaffarpur', 'Muzaffarpur', '842001', 'verified', now() - interval '70 days', '20000001-0000-4000-8000-000000000003',
     'online', ST_SetSRID(ST_MakePoint(85.3880, 26.1210), 4326)::geography, 300.00, now() - interval '90 seconds',
-    0, 90.00, 5.00, 'birendra@okhdfcbank', 'Birendra Thakur', '8845', 'HDFC0001234', now() - interval '70 days');
+    0, 90.00, 5.00, 'birendra@okhdfcbank', 'Birendra Thakur', '8845', 'HDFC0001234', now() - interval '70 days'),
+
+-- -----------------------------------------------------------------------------
+-- Applicants. Expiry dates are relative to CURRENT_DATE on purpose: a seed
+-- with hard-coded dates quietly turns every document expired a year from now,
+-- and the verification queue would then be showing a bug rather than a
+-- scenario. Nobody here is verified, so verified_at and verified_by are null
+-- and drivers_verified_chk is satisfied.
+-- -----------------------------------------------------------------------------
+-- Clean application: everything present and in date. The approve path.
+('c0000001-0000-4000-8000-000000000006', 'b0000001-0000-4000-8000-000000000015', 'BR01 20220004455', CURRENT_DATE + 1200, '7714', true, '1994-03-18',
+    'Khagaul Road, Danapur, Patna', 'Patna', 'Patna', '801503', 'documents_submitted', NULL, NULL,
+    'offline', NULL, NULL, NULL,
+    0, 100.00, 0.00, 'santoshm@ybl', 'Santosh Mahto', '3307', 'SBIN0004411', NULL),
+-- Insurance lapsed eighteen days ago, PUC due in three weeks. Approval must be refused.
+('c0000001-0000-4000-8000-000000000007', 'b0000001-0000-4000-8000-000000000016', 'BR02 20210008822', CURRENT_DATE + 900, '2258', true, '1991-11-02',
+    'Chandauti, Gaya', 'Gaya', 'Gaya', '823002', 'documents_submitted', NULL, NULL,
+    'offline', NULL, NULL, NULL,
+    0, 100.00, 0.00, 'rekhak@okicici', 'Rekha Kumari', '9912', 'ICIC0001234', NULL),
+-- Half-finished: no Aadhaar captured, no vehicle registered yet.
+('c0000001-0000-4000-8000-000000000008', 'b0000001-0000-4000-8000-000000000017', 'BR06 20230001199', CURRENT_DATE + 1500, NULL, false, '1998-06-27',
+    'Brahmpura, Muzaffarpur', 'Muzaffarpur', 'Muzaffarpur', '842003', 'pending', NULL, NULL,
+    'offline', NULL, NULL, NULL,
+    0, 100.00, 0.00, NULL, NULL, NULL, NULL, NULL),
+-- Already turned down, so the rejected state has something behind it.
+('c0000001-0000-4000-8000-000000000009', 'b0000001-0000-4000-8000-000000000018', 'BR01 20190003366', CURRENT_DATE - 40, '4480', false, '1987-01-09',
+    'Bahadurpur, Patna', 'Patna', 'Patna', '800026', 'rejected', NULL, NULL,
+    'offline', NULL, NULL, NULL,
+    0, 100.00, 0.00, NULL, NULL, NULL, NULL, NULL);
+
+UPDATE drivers
+   SET rejection_reason = 'Driving licence expired on ' || to_char(license_expiry, 'DD Mon YYYY')
+                          || '. Renew it and re-apply with the new licence.'
+ WHERE id = 'c0000001-0000-4000-8000-000000000009';
+
+-- drivers.created_at defaults to now(), so without this every applicant looks
+-- as though they applied the moment the seed was loaded and the queue's
+-- "oldest first" ordering says nothing. Spread them out instead.
+UPDATE drivers SET created_at = now() - interval '6 days'  WHERE id = 'c0000001-0000-4000-8000-000000000006';
+UPDATE drivers SET created_at = now() - interval '11 days' WHERE id = 'c0000001-0000-4000-8000-000000000007';
+UPDATE drivers SET created_at = now() - interval '2 days'  WHERE id = 'c0000001-0000-4000-8000-000000000008';
+UPDATE drivers SET created_at = now() - interval '21 days' WHERE id = 'c0000001-0000-4000-8000-000000000009';
 
 -- -----------------------------------------------------------------------------
 -- Vehicles
@@ -116,9 +166,20 @@ INSERT INTO vehicles (id, driver_id, vehicle_type_id, registration_number, make,
 ('d0000001-0000-4000-8000-000000000002', 'c0000001-0000-4000-8000-000000000002', 'a0000001-0000-4000-8000-000000000003', 'BR01CX8890', 'Maruti', 'Swift Dzire', 'White',        2020, 'RC-BR01-778899', '2035-07-31', 'IC-55447733', '2027-01-31', 'PMT-PAT-9903', '2027-01-31', '2027-01-31', '2027-01-31', 'active'),
 ('d0000001-0000-4000-8000-000000000003', 'c0000001-0000-4000-8000-000000000003', 'a0000001-0000-4000-8000-000000000001', 'BR01BK4477', 'Hero',   'Splendor+',   'Black',        2022, 'RC-BR01-112233', '2037-05-31', 'IC-11220099', '2027-05-31', NULL, NULL, '2027-05-31', '2027-05-31', 'active'),
 ('d0000001-0000-4000-8000-000000000004', 'c0000001-0000-4000-8000-000000000004', 'a0000001-0000-4000-8000-000000000002', 'BR02PA7712', 'Piaggio','Ape City',    'Yellow-Green', 2019, 'RC-BR02-667788', '2034-09-30', 'IC-66558844', '2027-09-30', 'PMT-GAY-2210', '2027-09-30', '2027-09-30', '2027-09-30', 'active'),
-('d0000001-0000-4000-8000-000000000005', 'c0000001-0000-4000-8000-000000000005', 'a0000001-0000-4000-8000-000000000004', 'BR06CA3321', 'Honda',  'Amaze',       'Silver',       2021, 'RC-BR06-445566', '2036-11-30', 'IC-33119977', '2027-11-30', 'PMT-MZF-1180', '2027-11-30', '2027-11-30', '2027-11-30', 'active');
+('d0000001-0000-4000-8000-000000000005', 'c0000001-0000-4000-8000-000000000005', 'a0000001-0000-4000-8000-000000000004', 'BR06CA3321', 'Honda',  'Amaze',       'Silver',       2021, 'RC-BR06-445566', '2036-11-30', 'IC-33119977', '2027-11-30', 'PMT-MZF-1180', '2027-11-30', '2027-11-30', '2027-11-30', 'active'),
+-- Applicants' vehicles. Dates relative to CURRENT_DATE, for the same reason
+-- the drivers' are. Imran (c…0008) has not registered one yet, which is what
+-- the queue should show as an incomplete application.
+('d0000001-0000-4000-8000-000000000006', 'c0000001-0000-4000-8000-000000000006', 'a0000001-0000-4000-8000-000000000002', 'BR01PA9087', 'Bajaj',  'RE Compact',  'Yellow-Green', 2022, 'RC-BR01-990011', CURRENT_DATE + 2500, 'IC-77880033', CURRENT_DATE + 300, 'PMT-PAT-6620', CURRENT_DATE + 400, CURRENT_DATE + 500, CURRENT_DATE + 200, 'pending'),
+-- Insurance lapsed, PUC nearly due: the pair the console must flag.
+('d0000001-0000-4000-8000-000000000007', 'c0000001-0000-4000-8000-000000000007', 'a0000001-0000-4000-8000-000000000001', 'BR02BK5512', 'TVS',    'Jupiter',     'Grey',         2021, 'RC-BR02-220044', CURRENT_DATE + 1800, 'IC-55220088', CURRENT_DATE - 18,  NULL,           NULL,               CURRENT_DATE + 600, CURRENT_DATE + 21,  'pending');
 
-UPDATE drivers d SET active_vehicle_id = v.id FROM vehicles v WHERE v.driver_id = d.id;
+-- An applicant's vehicle is not yet their active one: the trigger that keeps
+-- availability honest treats active_vehicle_id as "this is what they drive",
+-- and nobody drives until they are verified.
+UPDATE drivers d SET active_vehicle_id = v.id
+  FROM vehicles v
+ WHERE v.driver_id = d.id AND d.verification_status = 'verified';
 
 -- -----------------------------------------------------------------------------
 -- Fare rules

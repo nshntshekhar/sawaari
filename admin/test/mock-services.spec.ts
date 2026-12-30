@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_TRIP_STATUSES } from '@sawaari/shared';
+import type { AdminDriver } from '@sawaari/shared';
 import { mockServices } from '../src/services/mock';
 import { resetMockStore } from '../src/services/mock/store';
 import { clearSession } from '../src/services/session-store';
@@ -237,5 +238,109 @@ describe('mock trip history', () => {
     await expect(
       mockServices.trips.findOne('00000000-0000-4000-8000-000000000000'),
     ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('mock driver verification', () => {
+  beforeEach(async () => {
+    await mockServices.auth.login(SUPER_ADMIN, PASSWORD);
+  });
+
+  const byName = async (name: string): Promise<AdminDriver> => {
+    const board = await mockServices.drivers.board({ search: name, pageSize: 200 });
+    const driver = board.drivers.find((candidate) => candidate.fullName === name);
+    if (!driver) throw new Error(`No seeded driver called ${name}`);
+    return driver;
+  };
+
+  it('counts who is waiting on a decision', async () => {
+    const board = await mockServices.drivers.board({ pageSize: 200 });
+
+    expect(board.counts.awaitingReview).toBe(
+      board.counts.pending + board.counts.documentsSubmitted,
+    );
+    expect(board.counts.awaitingReview).toBeGreaterThan(0);
+  });
+
+  it('puts whoever has waited longest first', async () => {
+    const board = await mockServices.drivers.board({ pageSize: 200 });
+    const times = board.drivers.map((driver) => Date.parse(driver.createdAt));
+
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+  });
+
+  it('works out expiry from today, not from when the fixture was written', async () => {
+    const driver = await byName('Rekha Kumari');
+    const insurance = driver.documents.find((document) => document.label.startsWith('Insurance'));
+
+    expect(insurance?.status).toBe('expired');
+    expect(insurance?.daysToExpiry).toBeLessThan(0);
+    expect(driver.hasBlockingDocumentIssue).toBe(true);
+  });
+
+  it('refuses to verify a driver with an expired document, as the API does', async () => {
+    const driver = await byName('Rekha Kumari');
+
+    await expect(mockServices.drivers.verify(driver.id)).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('verifies a clean application and records who decided', async () => {
+    const before = await byName('Santosh Mahto');
+    expect(before.verificationStatus).toBe('documents_submitted');
+
+    const after = await mockServices.drivers.verify(before.id);
+
+    expect(after.verificationStatus).toBe('verified');
+    expect(after.verifiedAt).toEqual(expect.any(String));
+    expect(after.verifiedByAdminName).toBe('Amit Ranjan');
+  });
+
+  it('will not take a one-word rejection reason', async () => {
+    const driver = await byName('Santosh Mahto');
+
+    await expect(mockServices.drivers.reject(driver.id, 'no')).rejects.toMatchObject({
+      status: 400,
+    });
+  });
+
+  it('rejects with a reason and takes the driver offline', async () => {
+    const driver = await byName('Rekha Kumari');
+    const reason = 'Insurance certificate has expired. Upload a current one and re-apply.';
+
+    const after = await mockServices.drivers.reject(driver.id, reason);
+
+    expect(after.verificationStatus).toBe('rejected');
+    expect(after.rejectionReason).toBe(reason);
+    expect(after.availability).toBe('offline');
+  });
+
+  it('shows an incomplete application as missing what it is missing', async () => {
+    const driver = await byName('Imran Ansari');
+
+    expect(driver.vehicles).toHaveLength(0);
+    expect(driver.documents.find((document) => document.label.startsWith('Aadhaar'))?.status).toBe(
+      'missing',
+    );
+  });
+
+  it('scopes a city-limited operator to their city', async () => {
+    await mockServices.auth.logout();
+    await mockServices.auth.login(PATNA_OPS, PASSWORD);
+
+    const board = await mockServices.drivers.board({ pageSize: 200 });
+
+    expect(board.cities).toEqual(['Patna']);
+    for (const driver of board.drivers) expect(driver.city).toBe('Patna');
+  });
+
+  it('refuses a driver in a city outside the scope', async () => {
+    const gayaDriver = await byName('Rekha Kumari');
+
+    await mockServices.auth.logout();
+    await mockServices.auth.login(PATNA_OPS, PASSWORD);
+
+    await expect(mockServices.drivers.findOne(gayaDriver.id)).rejects.toMatchObject({
+      status: 403,
+    });
   });
 });

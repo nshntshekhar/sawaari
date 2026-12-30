@@ -4,9 +4,10 @@ The screen an operations room keeps open. React + Vite + TypeScript, sharing
 `@sawaari/shared` with the API and the mobile app so the three cannot disagree
 about what a trip is.
 
-Covers **OPS-01** (scaffold), **OPS-02** (login and role guard) and **OPS-03**
-(live trips and map) from the go-live tracker. Every other section is routed
-and guarded but renders a placeholder naming the task that builds it.
+Covers **OPS-01** (scaffold), **OPS-02** (login and role guard), **OPS-03**
+(live trips and map) and **OPS-05** (driver verification) from the go-live
+tracker. Every other section is routed and guarded but renders a placeholder
+naming the task that builds it.
 
 ## Running it
 
@@ -65,7 +66,7 @@ src/
   auth/                    session context and the route guard
   hooks/useTrips.ts        React Query; the only way a screen gets data
   components/              shell, table states, status pills, the Leaflet map
-  routes/                  login, live trips, trip search, placeholders
+  routes/                  login, live trips, trip search, verification, placeholders
   navigation/nav-items.ts  the sidebar, and which permission each item needs
   styles/tokens.css        design tokens, ported from mockup/styles.css
 ```
@@ -129,16 +130,47 @@ npm run test      --workspace @sawaari/admin   # vitest, 33 tests
 npm run build     --workspace @sawaari/admin
 ```
 
+## Driver verification
+
+The one screen that changes anything. The queue is ordered oldest application
+first, because whoever has waited longest is who to deal with next; the panel
+shows the licence, Aadhaar last four and every vehicle document with its
+expiry worked out from today.
+
+Two rules are worth knowing because they are refusals, not warnings:
+
+- **An expired document blocks approval.** Not a confirmation dialog — the
+  button is disabled and the API refuses as well. An expired licence is the
+  thing this queue exists to catch, and an operator working down a list should
+  not be able to click past one.
+- **A rejection needs a reason of at least ten characters**, because the
+  driver is shown it. "no" helps nobody re-apply.
+
+A document that is simply not required — a permit for a two-wheeler, which the
+schema leaves nullable — reads "Not applicable" in grey rather than red. A
+flag that fires on things that are fine is a flag operators learn to ignore.
+
+Reading the queue is `drivers.read`, which every role has. Deciding is
+`drivers.verify`, which a support agent does not have: the buttons are hidden
+and the endpoint refuses. Decisions are written in a transaction with
+`app.actor_type` and `app.actor_id` set, so the schema's audit trigger records
+which operator put a driver on the road.
+
 ## Known gaps
 
+- **Document images.** The schema stores numbers and expiry dates:
+  `drivers.license_photo_url` is the only image column anywhere, and
+  `vehicles` has none. So the verification queue checks references and dates,
+  not scans. Reviewing uploaded images needs a documents table and somewhere
+  to put the files — MOB-04, and a migration.
 - **Trip detail (OPS-04) does not exist**, so trip codes are text, not links.
   The API endpoint (`GET /admin/trips/:id`) and the history endpoint are built
   and tested; only the screen is missing.
 - **Polling, not push.** The board re-fetches every ten seconds
   (`VITE_LIVE_REFRESH_MS`). The WebSocket gateway is RT-01.
-- **No writes.** Nothing in the console changes anything yet. Cancelling and
-  adjusting a trip are OPS-09, and a button that looks like it works but does
-  not is worse than no button.
+- **Verification is the only write.** Cancelling and adjusting a trip are
+  OPS-09, suspending a driver is OPS-06, and a button that looks like it works
+  but does not is worse than no button.
 - **Map tiles are OpenStreetMap's own**, which is fine for development and not
   for production traffic — read their tile usage policy. Choosing a provider
   is MAP-01 and DEC-04.

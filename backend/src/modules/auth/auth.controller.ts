@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthSession, AuthTokens, JwtPayload, RequestOtpResult } from '@sawaari/shared';
+import { AuthRateLimited } from '../../common/decorators/auth-rate-limited.decorator';
 import { ApiDataResponse } from '../../common/decorators/api-data-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
@@ -14,8 +14,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
-  // Tighter than the global limit: this endpoint sends SMS and costs money.
-  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  @AuthRateLimited()
   @Post('otp/request')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -27,7 +26,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
+  @AuthRateLimited()
   @Post('otp/verify')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Exchange a login code for tokens' })
@@ -37,7 +36,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ auth: { limit: 20, ttl: 60_000 } })
+  @AuthRateLimited()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Exchange a refresh token for a new access token' })

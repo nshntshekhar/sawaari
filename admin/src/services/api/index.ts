@@ -1,4 +1,7 @@
 import type {
+  AdminDriver,
+  AdminDriverBoard,
+  AdminDriverQuery,
   AdminLiveBoard,
   AdminProfile,
   AdminSession,
@@ -10,7 +13,12 @@ import type {
 } from '@sawaari/shared';
 import { request } from './client';
 import { clearSession, readSession, writeSession } from '../session-store';
-import type { IAdminAuthService, IAdminTripsService, Services } from '../types';
+import type {
+  IAdminAuthService,
+  IAdminDriversService,
+  IAdminTripsService,
+  Services,
+} from '../types';
 import { ServiceError } from '../types';
 
 /**
@@ -94,8 +102,42 @@ class ApiTripsService implements IAdminTripsService {
   }
 }
 
+class ApiDriversService implements IAdminDriversService {
+  async board(query: AdminDriverQuery): Promise<AdminDriverBoard> {
+    return request<AdminDriverBoard>('/admin/drivers', {
+      params: {
+        status: query.status
+          ? Array.isArray(query.status)
+            ? query.status
+            : [query.status]
+          : undefined,
+        cities: query.cities,
+        search: query.search,
+        page: query.page,
+        pageSize: query.pageSize,
+      },
+    });
+  }
+
+  async findOne(id: Uuid): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}`);
+  }
+
+  async verify(id: Uuid): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}/verify`, { method: 'POST' });
+  }
+
+  async reject(id: Uuid, reason: string): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}/reject`, {
+      method: 'POST',
+      body: { reason },
+    });
+  }
+}
+
 export const apiServices: Services = {
   auth: new ApiAuthService(),
   trips: new ApiTripsService(),
+  drivers: new ApiDriversService(),
   kind: 'api',
 };

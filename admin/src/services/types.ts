@@ -1,4 +1,7 @@
 import type {
+  AdminDriver,
+  AdminDriverBoard,
+  AdminDriverQuery,
   AdminLiveBoard,
   AdminProfile,
   AdminSession,
@@ -33,9 +36,18 @@ export interface IAdminTripsService {
   history(id: Uuid): Promise<TripStatusHistoryEntry[]>;
 }
 
+export interface IAdminDriversService {
+  board(query: AdminDriverQuery): Promise<AdminDriverBoard>;
+  findOne(id: Uuid): Promise<AdminDriver>;
+  /** Approve. Refused by the API if any document has expired. */
+  verify(id: Uuid): Promise<AdminDriver>;
+  reject(id: Uuid, reason: string): Promise<AdminDriver>;
+}
+
 export interface Services {
   auth: IAdminAuthService;
   trips: IAdminTripsService;
+  drivers: IAdminDriversService;
   /** Which implementation is in play. Rendered in the header, never branched on. */
   readonly kind: 'mock' | 'api';
 }

@@ -13,7 +13,15 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { ADMIN_ROLE, TRIP_STATUS, TripStatus } from '@sawaari/shared';
+import {
+  ADMIN_ROLE,
+  DRIVER_VERIFICATION_STATUS,
+  DriverVerificationStatus,
+  MAX_REJECTION_REASON_LENGTH,
+  MIN_REJECTION_REASON_LENGTH,
+  TRIP_STATUS,
+  TripStatus,
+} from '@sawaari/shared';
 
 export class AdminLoginDto {
   @ApiProperty({ example: 'kavita.sharma@sawaari.in' })
@@ -160,4 +168,78 @@ export class AdminLiveBoardModel {
   @ApiProperty({ type: AdminTripCountsModel }) counts!: AdminTripCountsModel;
   @ApiProperty({ isArray: true, type: String }) cities!: string[];
   @ApiProperty() asOf!: string;
+}
+
+// -- Driver verification -----------------------------------------------------
+
+export class AdminDriverQueryDto {
+  @ApiPropertyOptional({
+    isArray: true,
+    enum: DRIVER_VERIFICATION_STATUS,
+    description: 'Repeat the parameter or pass a comma-separated list.',
+  })
+  @IsOptional()
+  @Transform(toStringArray)
+  @IsIn(DRIVER_VERIFICATION_STATUS, { each: true })
+  status?: DriverVerificationStatus[];
+
+  @ApiPropertyOptional({ example: 'Patna', description: 'One city, or a comma-separated list.' })
+  @IsOptional()
+  @Transform(toStringArray)
+  @IsString({ each: true })
+  @MaxLength(80, { each: true })
+  cities?: string[];
+
+  @ApiPropertyOptional({
+    example: 'Suresh',
+    description: 'Matches name, phone, licence number or a number plate.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  search?: string;
+
+  @ApiPropertyOptional({ default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional({ default: 20, maximum: 200 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  pageSize?: number;
+}
+
+export class RejectDriverDto {
+  @ApiProperty({
+    example: 'The insurance certificate has expired. Please upload a current one.',
+    description: 'Shown to the driver, so it has to say what to fix.',
+  })
+  @IsString()
+  @Length(MIN_REJECTION_REASON_LENGTH, MAX_REJECTION_REASON_LENGTH)
+  reason!: string;
+}
+
+export class AdminVerificationCountsModel {
+  @ApiProperty() pending!: number;
+  @ApiProperty() documentsSubmitted!: number;
+  @ApiProperty() verified!: number;
+  @ApiProperty() rejected!: number;
+  @ApiProperty() suspended!: number;
+  @ApiProperty({ description: 'pending + documentsSubmitted.' }) awaitingReview!: number;
+}
+
+export class AdminDriverBoardModel {
+  @ApiProperty({ isArray: true, type: Object }) drivers!: unknown[];
+  @ApiProperty({ type: AdminVerificationCountsModel }) counts!: AdminVerificationCountsModel;
+  @ApiProperty({ isArray: true, type: String }) cities!: string[];
+  @ApiProperty() page!: number;
+  @ApiProperty() pageSize!: number;
+  @ApiProperty() total!: number;
+  @ApiProperty() totalPages!: number;
 }

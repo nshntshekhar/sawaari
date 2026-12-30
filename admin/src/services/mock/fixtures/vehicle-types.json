@@ -1,0 +1,57 @@
+[
+  {
+    "id": "a0000001-0000-4000-8000-000000000001",
+    "code": "bike",
+    "name": "Bike",
+    "tagline": "Beat the jam",
+    "description": "Single-pillion motorcycle ride. Cheapest way across town.",
+    "iconKey": "bike",
+    "seatCapacity": 1,
+    "displayOrder": 1,
+    "isActive": true
+  },
+  {
+    "id": "a0000001-0000-4000-8000-000000000002",
+    "code": "auto",
+    "name": "Auto",
+    "tagline": "Quick and easy",
+    "description": "Three-wheeler auto rickshaw. Most popular across Bihar.",
+    "iconKey": "auto",
+    "seatCapacity": 3,
+    "displayOrder": 2,
+    "isActive": true
+  },
+  {
+    "id": "a0000001-0000-4000-8000-000000000003",
+    "code": "cab_mini",
+    "name": "Cab Mini",
+    "tagline": "AC hatchback",
+    "description": "Air-conditioned hatchback for up to four riders.",
+    "iconKey": "car",
+    "seatCapacity": 4,
+    "displayOrder": 3,
+    "isActive": true
+  },
+  {
+    "id": "a0000001-0000-4000-8000-000000000004",
+    "code": "cab_sedan",
+    "name": "Cab Sedan",
+    "tagline": "Extra room",
+    "description": "Air-conditioned sedan with a full-size boot.",
+    "iconKey": "sedan",
+    "seatCapacity": 4,
+    "displayOrder": 4,
+    "isActive": true
+  },
+  {
+    "id": "a0000001-0000-4000-8000-000000000005",
+    "code": "suv",
+    "name": "SUV",
+    "tagline": "For the whole group",
+    "description": "Six-seat SUV for families and outstation runs.",
+    "iconKey": "suv",
+    "seatCapacity": 6,
+    "displayOrder": 5,
+    "isActive": true
+  }
+]

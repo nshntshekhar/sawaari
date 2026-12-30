@@ -25,7 +25,11 @@
     "db:reset": "psql -v ON_ERROR_STOP=1 -f database/schema.sql && psql -v ON_ERROR_STOP=1 -f database/seed_data.sql",
     "start:backend": "npm run start:dev --workspace @sawaari/backend",
     "start:mobile": "npm run start --workspace @sawaari/mobile",
-    "start:admin": "npm run dev --workspace @sawaari/admin"
+    "start:admin": "npm run dev --workspace @sawaari/admin",
+    "db:migrate": "node-pg-migrate up --migrations-dir database/migrations --envPath backend/.env",
+    "db:migrate:down": "node-pg-migrate down --migrations-dir database/migrations --envPath backend/.env",
+    "db:migrate:create": "node-pg-migrate create --migrations-dir database/migrations --migration-file-language js",
+    "db:seed": "psql -v ON_ERROR_STOP=1 -f database/seed_data.sql"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

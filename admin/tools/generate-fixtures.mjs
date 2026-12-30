@@ -80,5 +80,20 @@ const write = (name, rows) => {
   console.log(`${name}: ${rows.length}`);
 };
 
+/*
+ * Drivers go across as the raw rows plus their user and vehicles, NOT as a
+ * finished AdminDriver. Document status depends on how far today is from an
+ * expiry date, so baking it into a file would freeze it: a licence valid when
+ * the fixture was written would still read "valid" two years later. The
+ * console computes it at load time with the same buildDocuments the API uses.
+ */
+const driverApplications = drivers.map((driver) => ({
+  driver,
+  user: userById.get(driver.userId) ?? null,
+  vehicles: vehicles.filter((vehicle) => vehicle.driverId === driver.id),
+}));
+
 write('admin-users.json', admins);
 write('trips.json', adminTrips);
+write('drivers.json', driverApplications);
+write('vehicle-types.json', vehicleTypes);

@@ -7,6 +7,7 @@ import { AppConfig } from '../src/config/configuration';
 import { DatabaseService } from '../src/database/database.service';
 import { PostgresAdminRepository } from '../src/modules/admin/repositories/postgres-admin.repository';
 import { PostgresTripRepository } from '../src/modules/trips/repositories/postgres-trip.repository';
+import { PostgresDriverRepository } from '../src/modules/drivers/repositories/postgres-driver.repository';
 import { MockAdminRepository } from '../src/modules/admin/repositories/mock-admin.repository';
 import { MockTripRepository } from '../src/modules/trips/repositories/mock-trip.repository';
 
@@ -48,6 +49,7 @@ describeIfDb('Postgres admin repositories', () => {
   let db: DatabaseService;
   let admins: PostgresAdminRepository;
   let trips: PostgresTripRepository;
+  let drivers: PostgresDriverRepository;
 
   beforeAll(() => {
     const config = {
@@ -61,6 +63,7 @@ describeIfDb('Postgres admin repositories', () => {
     db.onModuleInit();
     admins = new PostgresAdminRepository(db);
     trips = new PostgresTripRepository(db);
+    drivers = new PostgresDriverRepository(db);
   });
 
   afterAll(async () => {
@@ -238,6 +241,117 @@ describeIfDb('Postgres admin repositories', () => {
 
         expect(stable(mock.items)).toEqual(stable(live.items));
       }
+    });
+  });
+
+  /**
+   * Driver verification against real SQL. The last test is the one that
+   * matters most: a decision has to land in audit_logs attributed to the
+   * operator who made it, not to the system, or there is no answer to "who
+   * put this driver on the road".
+   */
+  describe('driver verification', () => {
+    const AMIT = '20000001-0000-4000-8000-000000000001';
+    const SANTOSH = 'c0000001-0000-4000-8000-000000000006';
+    const REKHA = 'c0000001-0000-4000-8000-000000000007';
+
+    /**
+     * These tests decide on drivers, and a decision sticks. Put the two
+     * applicants back to how the seed left them so the suite can be run
+     * twice — the same reason postgres-repositories.spec.ts closes out its
+     * leftover trips.
+     */
+    beforeAll(async () => {
+      await db.query(
+        `UPDATE drivers
+            SET verification_status = 'documents_submitted',
+                verified_at = NULL, verified_by_admin_id = NULL,
+                rejection_reason = NULL, availability = 'offline'
+          WHERE id = ANY($1::uuid[])`,
+        [[SANTOSH, REKHA]],
+      );
+    });
+
+    it('hydrates the queue with vehicles and worked-out expiry dates', async () => {
+      const page = await drivers.findManyForAdmin({ search: 'Rekha', pageSize: 10 });
+
+      expect(page.total).toBe(1);
+      const driver = page.items[0];
+      expect(driver?.fullName).toBe('Rekha Kumari');
+      expect(driver?.verificationStatus).toBe('documents_submitted');
+      expect(driver?.vehicles).toHaveLength(1);
+      expect(driver?.vehicles[0]?.registrationNumber).toBe('BR02BK5512');
+
+      const insurance = driver?.documents.find((document) =>
+        document.label.startsWith('Insurance'),
+      );
+      expect(insurance?.status).toBe('expired');
+      expect(driver?.hasBlockingDocumentIssue).toBe(true);
+    });
+
+    it('counts by verification status, and by city', async () => {
+      const all = await drivers.countByVerificationStatus();
+      expect(all.awaitingReview).toBe(all.pending + all.documentsSubmitted);
+      expect(all.awaitingReview).toBeGreaterThan(0);
+
+      const patna = await drivers.countByVerificationStatus(['Patna']);
+      expect(patna.verified).toBeLessThanOrEqual(all.verified);
+    });
+
+    it('records the decision, and who made it, in audit_logs', async () => {
+      const [applicant] = (await drivers.findManyForAdmin({ search: 'Santosh' })).items;
+      const id = applicant?.id as string;
+      expect(applicant?.verificationStatus).toBe('documents_submitted');
+
+      const verified = await drivers.approve(id, { adminId: AMIT });
+
+      expect(verified.verificationStatus).toBe('verified');
+      expect(verified.verifiedAt).not.toBeNull();
+      expect(verified.verifiedByAdminId).toBe(AMIT);
+      expect(verified.verifiedByAdminName).toBe('Amit Ranjan');
+
+      // The schema's own audit trigger, not anything the API wrote by hand.
+      const audit = await db.query<{ actor_type: string; actor_id: string }>(
+        `SELECT actor_type::text AS actor_type, actor_id::text AS actor_id
+           FROM audit_logs
+          WHERE entity_table = 'drivers' AND entity_id = $1
+          ORDER BY created_at DESC
+          LIMIT 1`,
+        [id],
+      );
+      expect(audit[0]?.actor_type).toBe('admin');
+      expect(audit[0]?.actor_id).toBe(AMIT);
+    });
+
+    it('rejects with a reason and takes the driver offline', async () => {
+      const [applicant] = (await drivers.findManyForAdmin({ search: 'Rekha' })).items;
+      const id = applicant?.id as string;
+
+      const rejected = await drivers.reject(id, 'Insurance has expired.', { adminId: AMIT });
+
+      expect(rejected.verificationStatus).toBe('rejected');
+      expect(rejected.rejectionReason).toBe('Insurance has expired.');
+      expect(rejected.availability).toBe('offline');
+      expect(rejected.verifiedAt).toBeNull();
+    });
+
+    it('refuses to re-decide a driver who is mid-trip', async () => {
+      // Set up the condition rather than relying on the seed's live trip,
+      // which postgres-repositories.spec.ts cancels when it runs first.
+      await db.query(`UPDATE drivers SET availability = 'on_trip' WHERE id = $1`, [SANTOSH]);
+      try {
+        await expect(drivers.approve(SANTOSH, { adminId: AMIT })).rejects.toMatchObject({
+          code: 'SAWAARI_FORBIDDEN',
+        });
+      } finally {
+        await db.query(`UPDATE drivers SET availability = 'offline' WHERE id = $1`, [SANTOSH]);
+      }
+    });
+
+    it('404s on a driver that does not exist', async () => {
+      await expect(
+        drivers.approve('00000000-0000-4000-8000-000000000000', { adminId: AMIT }),
+      ).rejects.toMatchObject({ code: 'SAWAARI_NOT_FOUND' });
     });
   });
 });

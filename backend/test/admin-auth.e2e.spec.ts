@@ -55,6 +55,32 @@ describe('Admin sign-in (e2e)', () => {
     await login({ email: SUPER_ADMIN, password: 'short' }).expect(400);
   });
 
+  /**
+   * The auth bucket must apply here and nowhere else.
+   *
+   * A named throttler registered in ThrottlerModule applies to every route
+   * unless it is skipped, so configuring a five-a-minute auth bucket once
+   * capped the entire API at five requests a minute — the console's live
+   * board, which polls every ten seconds, began returning 429 inside a
+   * minute. @AuthRateLimited() now opts routes in. This pair of tests is what
+   * keeps that true.
+   */
+  it('does not apply the auth limit to ordinary endpoints', async () => {
+    const login = await api()
+      .post('/api/v1/admin/auth/login')
+      .send({ email: SUPER_ADMIN, password: PASSWORD })
+      .expect(200);
+    const token = login.body.data.accessToken as string;
+
+    // Comfortably past the five-a-minute auth limit, on one route.
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      await api()
+        .get('/api/v1/admin/trips/live')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+    }
+  });
+
   // Last: this fills the bucket for the rest of the minute.
   it('throttles repeated sign-in attempts at five a minute', async () => {
     let throttled = false;

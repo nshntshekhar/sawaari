@@ -24,6 +24,17 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
   hour12: false,
 });
 
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST,
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** '31 Jan 2027' — for expiry dates, which are calendar dates, not instants. */
+export const formatDate = (isoDate: string): string =>
+  dateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
+
 /** '14:32' */
 export const formatTime = (iso: string): string => timeFormatter.format(new Date(iso));
 
