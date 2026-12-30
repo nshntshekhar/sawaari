@@ -35,6 +35,30 @@ function computeShiftMs(): number {
 
 const SHIFT_MS = computeShiftMs();
 
+/**
+ * Driver positions are shifted so the freshest fix lands on now, rather than
+ * being moved whole days like everything else. A GPS fix pinned to the hour
+ * the fixtures were generated would have the board reporting every driver as
+ * last seen hours ago. Relative recency is preserved, so the driver who was
+ * twenty seconds old stays twenty seconds old. Recomputed per load, because
+ * a tab left open all afternoon would otherwise drift back out of date.
+ */
+function computeLocationShiftMs(): number {
+  // The console's fixtures nest the driver inside an application record.
+  const freshest = (
+    driversJson as unknown as Array<{ driver: { locationUpdatedAt: string | null } }>
+  ).reduce(
+    (latest, application) =>
+      application.driver.locationUpdatedAt
+        ? Math.max(latest, Date.parse(application.driver.locationUpdatedAt))
+        : latest,
+    0,
+  );
+  return freshest === 0 ? SHIFT_MS : Date.now() - freshest;
+}
+
+let locationShiftMs = computeLocationShiftMs();
+
 const TIMESTAMP_KEYS = new Set([
   'createdAt',
   'updatedAt',
@@ -65,7 +89,11 @@ function rebaseValue(value: unknown): unknown {
   const out: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
     out[key] =
-      TIMESTAMP_KEYS.has(key) && typeof item === 'string' ? shiftIso(item) : rebaseValue(item);
+      key === 'locationUpdatedAt' && typeof item === 'string'
+        ? new Date(Date.parse(item) + locationShiftMs).toISOString()
+        : TIMESTAMP_KEYS.has(key) && typeof item === 'string'
+          ? shiftIso(item)
+          : rebaseValue(item);
   }
   return out;
 }
@@ -93,6 +121,7 @@ export interface MockStore {
 let store: MockStore | null = null;
 
 export function mockStore(): MockStore {
+  if (store === null) locationShiftMs = computeLocationShiftMs();
   store ??= {
     admins: rebase<AdminUser>(adminUsersJson),
     trips: rebase<AdminTrip>(tripsJson),

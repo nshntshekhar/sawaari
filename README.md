@@ -123,6 +123,21 @@ NOTICE:  Seed verified: SWR-PAT001 = ₹90.00 total, ₹13.50 commission, ₹76.
 If those numbers ever change, the load **fails** rather than quietly leaving the
 app agreeing with figures the database no longer produces.
 
+Before a demo, refresh the drivers' GPS fixes:
+
+```bash
+npm run db:refresh
+```
+
+`fn_nearby_drivers` ignores a driver whose last fix is over two minutes old,
+which is correct — a phone that stopped reporting is not a car you can send to
+anyone. But a seeded database is a snapshot, so two minutes after `db:seed`
+every driver in it is stale, the map empties and dispatch correctly finds
+nobody. That reads as a broken app rather than a working one.
+`database/refresh_locations.sql` moves the online drivers' fixes up to now,
+keeping their order, and touches nothing else. The Postgres test suites run it
+themselves, so they no longer depend on how recently you seeded.
+
 ### Changing the schema
 
 `schema.sql` builds a database from nothing. It cannot be applied to one that
@@ -190,7 +205,12 @@ node admin/tools/generate-fixtures.mjs
 ```
 
 Fixture timestamps are rebased onto the current day at load time, so the driver
-Earnings screen always has a populated "today".
+Earnings screen always has a populated "today". Driver GPS fixes get a shift of
+their own — onto *now* rather than onto today — because a fix is only useful
+while it is seconds old: pinned to the hour the fixtures were written, every
+driver would read as stale and the mock map would be empty at any other time of
+day. Relative recency is preserved, so the driver who was twenty seconds behind
+the freshest still is.
 
 ## Backend
 
@@ -198,8 +218,8 @@ NestJS, TypeScript strict, 39 endpoints documented at **`/api/v1/docs`** — the
 contract the app's HTTP services are written against.
 
 - **Modules** — `auth`, `users`, `drivers`, `vehicles`, `pricing`, `trips`,
-  `ratings`, `wallet`, `health`. Each owns its repository interface, a mock
-  implementation and a Postgres implementation.
+  `dispatch`, `ratings`, `wallet`, `admin`, `health`. Each owns its repository
+  interface, a mock implementation and a Postgres implementation.
 - **Validation** — every input is a `class-validator` DTO behind a global
   `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`); values are never
   echoed back, because bodies carry OTPs and phone numbers.
@@ -218,6 +238,67 @@ contract the app's HTTP services are written against.
   tighter bucket on the auth endpoints.
 - **Logging** — `nestjs-pino`, with `authorization`, `phone` and `otp` redacted.
   No `console.log` in application code.
+
+### Dispatch
+
+Nothing used to connect a booked ride to a driver: a rider booked, and the trip
+sat at `requested` until somebody called `accept` with its id. `DSP-01` closes
+that.
+
+A booking dispatches immediately. Dispatch asks `fn_nearby_drivers` for the
+nearest free, verified, online drivers of the right vehicle type inside the
+current radius, and offers the ride to up to three of them at once. Each offer
+lives 25 seconds. Whoever accepts first gets the ride and the rest are
+superseded; if everyone declines, or nobody answers before the offers lapse,
+the radius widens and the next wave goes out to drivers who have not been asked
+yet. After four attempts the ride is cancelled as `No driver accepted the ride`
+and the rider is freed to book again, rather than watching a spinner forever.
+
+The policy lives in `shared/src/types/dispatch.ts` — wave size, TTL, the
+starting radius, the growth factor, the ceiling and the attempt limit — so the
+app, the API and the console all quote the same numbers.
+
+```
+3 km → 5.25 km → 9.19 km → 12 km (capped), 3 drivers a wave, 25s each
+```
+
+None of this is invented: `ride_requests` already carried
+`search_radius_metres`, `drivers_notified` and `dispatch_attempts`, which
+describes wave-based dispatch with an expanding radius. The one new table is
+`trip_offers`.
+
+The rules that must hold whatever calls the database are in the schema, not
+only in the service: one open offer per driver, one accepted offer per trip,
+an answered offer cannot be answered again, a lapsed offer cannot be accepted,
+an offer cannot be made on a trip that already has a driver or to a driver who
+is not verified, and open offers are closed automatically when a trip stops
+waiting. Expiry is compared against `clock_timestamp()` rather than `now()`,
+because `now()` is frozen at the start of a transaction and a long one could
+otherwise accept an offer that lapsed while it was open.
+
+A sweeper runs every five seconds (`DispatchScheduler`, a plain `setInterval`
+— no new dependency), expires what has lapsed, and moves those trips on. It
+also sweeps every trip still waiting for a driver, not only the ones with
+offers to expire: a wave that found nobody leaves no offer behind, so a ride in
+a thin area would otherwise drop out of the sweep and never be dispatched
+again. The sweeper is a single-process timer; running two API instances would
+run two sweepers, which is noted under Open questions.
+
+Attempts are counted from `ride_requests.dispatch_attempts`, not from the
+offers, for the same reason: a wave that found nobody creates no offer, so
+counting offer waves would let a ride retry the same radius for ever and never
+reach the attempt limit.
+
+| Endpoint | Who |
+|---|---|
+| `GET /driver/offers/current` | the one offer a driver is holding, with the ride and a countdown |
+| `POST /driver/offers/:id/accept` | takes the ride; a lost race answers `409 SAWAARI_OFFER_GONE` |
+| `POST /driver/offers/:id/decline` | passes; if that was the last one out, the next wave goes immediately |
+
+`TripsService.accept` still works for a trip that was never dispatched, so the
+existing driver flow is unbroken, but a trip that *has* offers can only be
+accepted through one. That is transitional: once the driver app is on the offer
+endpoints, the old path should go.
 
 ### The start OTP
 
@@ -267,11 +348,13 @@ npm run verify              # typecheck + lint + test, all packages
 | `backend/test/admin-auth.e2e.spec.ts` | Sign-in validation and the five-attempts-a-minute limit on the login endpoint |
 | `backend/test/admin-permissions.spec.ts` | `AdminPermissionsGuard` against every role and every permission |
 | `backend/test/admin-drivers.e2e.spec.ts` | Driver verification: an expired document blocks approval, a rejection needs a usable reason, and reading the queue and deciding on it are different permissions |
+| `backend/test/dispatch.spec.ts` | Dispatch end to end against the mocks: wave sizing and nearest-first order, a driver never holding two offers, one winner out of two simultaneous accepts, a declined wave moving to the next, an unanswered wave expiring and the radius widening, nobody asked twice, and the rider told when nobody came |
+| `backend/test/offers.e2e.spec.ts` | The driver's three offer endpoints over HTTP: the card's contents and countdown, accept, decline, a rider turned away, someone else's offer refused, and a lost race answered with `SAWAARI_OFFER_GONE` in the standard error shape |
 | `mobile/test/mock-services.spec.ts` | The app's mock services enforce the same rules the API does |
 | `admin/test/permissions.spec.ts` | The role-to-permission table and the sidebar built from it (vitest) |
 | `admin/test/mock-services.spec.ts` | The console's mock services enforce the same rules the API does (vitest) |
 
-Two suites need a database and skip themselves without one:
+Five suites need a database and skip themselves without one:
 
 ```bash
 PARITY_DATABASE_URL=postgres://…/sawaari npm test --workspace @sawaari/backend
@@ -282,6 +365,7 @@ PARITY_DATABASE_URL=postgres://…/sawaari npm test --workspace @sawaari/backend
 | `pricing.parity.spec.ts` | `calculateFareFromRule` and `fn_calculate_fare` agree across eleven cases, and the two commission functions agree — so a quote shown before a ride equals the fare charged after it |
 | `postgres-repositories.spec.ts` | The Postgres repositories against real SQL: the seeded trip reads back with its money intact, a full lifecycle is priced by the trigger, `SAWAARI_DRIVER_BUSY` comes from the database, `fn_nearby_drivers` works, overdrafts are refused and the ledger is idempotent |
 | `postgres-admin.spec.ts` | Console sign-in against pgcrypto's `crypt`, the hydrated admin and driver queries, verification decisions landing in `audit_logs` attributed to the operator — and the same query put to the mock and to Postgres, field for field |
+| `postgres-dispatch.spec.ts` | The dispatch rules as the database enforces them, each case in a transaction that rolls back: an offer on a trip that already has a driver, an offer to an unverified driver, one open offer per driver, one accepted offer per trip, an answered offer being answered again, a lapsed offer accepted, offers closed when a trip stops waiting, and the audit row |
 | `migration-parity.spec.ts` | `schema.sql` and the migrations build the same database |
 
 That last suite already earned its keep: it caught a real bug. Writing a
@@ -301,6 +385,23 @@ Flagged rather than silently decided:
   than a dependency added quietly. Until it lands, live estimates are
   approximate: the same Gandhi Maidan → Patna Junction request returns 3.0 km in
   mock mode and 2.0 km against Postgres.
+- **One sweeper per process.** `DispatchScheduler` is an in-process timer. One
+  API instance is correct; two would each sweep, and both would try to dispatch
+  the same waiting trip. The database keeps that safe rather than correct —
+  the partial unique index means only one of the two waves can reach a given
+  driver, and the loser's insert fails — so a second instance needs either a
+  Postgres advisory lock around the sweep or a proper job runner. Flagged
+  rather than pre-built, because which one depends on how you deploy.
+- **Notifying the driver.** An offer is only visible when the driver app asks
+  for it (`GET /driver/offers/current`). With a 25-second TTL that means
+  polling every few seconds, which is fine for a pilot and wrong at scale: a
+  push notification or a socket should wake the phone instead. The endpoint
+  does not change either way.
+- **Who the system is.** A ride nobody accepted is cancelled by
+  `cancelled_by_type = 'system'` with the nil UUID as `cancelled_by_id`, because
+  the column is a `uuid` and no person did it. If you would rather have a real
+  "Sawaari system" admin row to attribute these to, that is a seed change and a
+  one-line change in `DispatchService`.
 - **Maps.** `MapCanvas` draws a stylised map with plain Views. `react-native-maps`
   or Mapbox needs an API key and native config; dropping a `MapView` into that
   one component is the whole change.

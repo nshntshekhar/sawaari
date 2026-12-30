@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import {
   DEFAULT_SEARCH_RADIUS_METRES,
   JwtPayload,
@@ -14,10 +14,17 @@ import {
 import {
   DRIVER_REPOSITORY,
   RIDE_REQUEST_REPOSITORY,
+  OFFER_REPOSITORY,
   TRIP_REPOSITORY,
 } from '../../common/constants/tokens';
 import { DomainError } from '../../common/errors/domain.error';
-import { IDriverRepository, IRideRequestRepository, ITripRepository } from '../../common/interfaces';
+import { DispatchService } from '../dispatch/dispatch.service';
+import {
+  IDriverRepository,
+  IOfferRepository,
+  IRideRequestRepository,
+  ITripRepository,
+} from '../../common/interfaces';
 import { PricingService } from '../pricing/pricing.service';
 import { BookRideDto, CompleteTripDto } from './dto/trip.dto';
 
@@ -36,6 +43,8 @@ export class TripsService {
     @Inject(TRIP_REPOSITORY) private readonly trips: ITripRepository,
     @Inject(RIDE_REQUEST_REPOSITORY) private readonly rideRequests: IRideRequestRepository,
     @Inject(DRIVER_REPOSITORY) private readonly drivers: IDriverRepository,
+    @Inject(OFFER_REPOSITORY) private readonly offers: IOfferRepository,
+    @Inject(forwardRef(() => DispatchService)) private readonly dispatch: DispatchService,
     private readonly pricing: PricingService,
   ) {}
 
@@ -82,7 +91,10 @@ export class TripsService {
       promoCodeId: dto.promoCodeId ?? null,
       searchRadiusMetres: DEFAULT_SEARCH_RADIUS_METRES,
       driversNotified: nearby.length,
-      dispatchAttempts: 1,
+      // The dispatcher counts its own attempts, via incrementDispatch. Starting
+      // at 1 here would mean every ride had already used an attempt before
+      // anyone was asked.
+      dispatchAttempts: 0,
       cancellationReason: null,
       expiresAt: new Date(Date.now() + RIDE_REQUEST_TTL_SECONDS * 1000).toISOString(),
     });
@@ -103,8 +115,18 @@ export class TripsService {
       surgeMultiplier: quote.surgeMultiplier,
     });
 
+    // Hand it straight to dispatch. Before DSP-01 the trip simply sat in
+    // 'requested' and waited for a driver to stumble across it.
+    const dispatched = await this.dispatch.dispatch(trip.id);
+
     this.logger.log(
-      { tripCode: trip.tripCode, riderId, driversNotified: nearby.length },
+      {
+        tripCode: trip.tripCode,
+        riderId,
+        inRange: nearby.length,
+        offered: dispatched.offers.length,
+        outcome: dispatched.outcome,
+      },
       'Ride requested',
     );
     return { trip, rideRequest };
@@ -122,12 +144,40 @@ export class TripsService {
 
   // -- driver --------------------------------------------------------------
 
+  /**
+   * Accept a trip directly, rather than through the offer card.
+   *
+   * Since DSP-01 a dispatched ride belongs to whoever was offered it, so this
+   * refuses a driver who holds no open offer for the trip. A trip with no
+   * offers at all — one an operator created by hand, or the demo flow — still
+   * works as before. That exception is transitional: once every trip comes
+   * through dispatch it should go, and this endpoint with it, leaving
+   * POST /driver/offers/:id/accept as the only way in.
+   */
   async accept(tripId: Uuid, driverId: Uuid, vehicleId: Uuid): Promise<Trip> {
     const driver = await this.drivers.findById(driverId);
     if (!driver) throw DomainError.notFound('Driver', driverId);
     if (driver.verificationStatus !== 'verified') {
       throw DomainError.forbidden('Your documents are still being verified');
     }
+
+    const offers = await this.offers.findForTrip(tripId);
+    if (offers.length > 0) {
+      const mine = offers.find(
+        (offer) =>
+          offer.driverId === driverId &&
+          offer.status === 'offered' &&
+          Date.parse(offer.expiresAt) > Date.now(),
+      );
+      if (!mine) {
+        throw DomainError.forbidden(
+          'This ride was not offered to you, or your offer has lapsed.',
+        );
+      }
+      // Go through dispatch so the race and the other offers are handled once.
+      return this.dispatch.acceptOffer(mine.id, driverId);
+    }
+
     return this.trips.accept(tripId, { driverId, vehicleId });
   }
 

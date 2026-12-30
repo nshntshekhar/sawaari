@@ -47,6 +47,13 @@ loudly rather than silently dropping the schema.
 convention `schema.sql` already follows. A migration that adds a table usually
 adds its triggers in the same file.
 
+## The migrations so far
+
+| File | What it does |
+|---|---|
+| `1735516800000_baseline.js` | Runs `database/baseline/schema.baseline.sql` — the whole schema as it stood when migrations were introduced. On a database that already has a `trips` table it records itself as applied without re-running any DDL, so an existing deployment adopts migrations without being rebuilt. Its `down` throws on purpose. |
+| `1735603200000_trip_offers.js` | Adds the `offer_status` enum and the `trip_offers` table with its indexes and triggers — the dispatch rules the database enforces on its own. Reversible. |
+
 ## Adopting an existing database
 
 The baseline detects a schema that is already there and records itself as

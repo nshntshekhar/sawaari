@@ -39,6 +39,23 @@ const DOMAIN_PREFIXES: Array<{ prefix: string; code: DomainErrorCode; status: Ht
   { prefix: 'SAWAARI_WALLET_LOCKED', code: 'SAWAARI_WALLET_LOCKED', status: HttpStatus.CONFLICT },
   { prefix: 'SAWAARI_WALLET_NOT_FOUND', code: 'SAWAARI_WALLET_NOT_FOUND', status: HttpStatus.NOT_FOUND },
   { prefix: 'SAWAARI_APPEND_ONLY', code: 'SAWAARI_APPEND_ONLY', status: HttpStatus.CONFLICT },
+  // Dispatch — raised by fn_trip_offers_validate.
+  {
+    prefix: 'SAWAARI_TRIP_NOT_DISPATCHABLE',
+    code: 'SAWAARI_TRIP_NOT_DISPATCHABLE',
+    status: HttpStatus.CONFLICT,
+  },
+  {
+    prefix: 'SAWAARI_DRIVER_NOT_VERIFIED',
+    code: 'SAWAARI_DRIVER_NOT_VERIFIED',
+    status: HttpStatus.FORBIDDEN,
+  },
+  {
+    prefix: 'SAWAARI_OFFER_ALREADY_ANSWERED',
+    code: 'SAWAARI_OFFER_ALREADY_ANSWERED',
+    status: HttpStatus.CONFLICT,
+  },
+  { prefix: 'SAWAARI_OFFER_EXPIRED', code: 'SAWAARI_OFFER_EXPIRED', status: HttpStatus.CONFLICT },
   {
     prefix: 'SAWAARI_DUPLICATE_REFERENCE',
     code: 'SAWAARI_DUPLICATE_REFERENCE',

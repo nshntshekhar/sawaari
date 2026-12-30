@@ -78,5 +78,13 @@ export const DOMAIN_ERROR_CODE = [
   'SAWAARI_NOT_FOUND',
   'SAWAARI_FORBIDDEN',
   'SAWAARI_APPEND_ONLY',
+  // Dispatch
+  'SAWAARI_TRIP_NOT_DISPATCHABLE',
+  'SAWAARI_DRIVER_NOT_VERIFIED',
+  'SAWAARI_OFFER_ALREADY_SENT',
+  'SAWAARI_OFFER_ALREADY_ANSWERED',
+  'SAWAARI_OFFER_EXPIRED',
+  /** Someone else accepted first. An ordinary outcome, not a failure. */
+  'SAWAARI_OFFER_GONE',
 ] as const;
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODE)[number];

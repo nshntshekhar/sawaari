@@ -159,6 +159,17 @@ export class PostgresTripRepository implements ITripRepository {
     return row ? this.toTrip(row) : null;
   }
 
+  async findAwaitingDispatch(): Promise<Trip[]> {
+    // Oldest first: the rider who has been staring at the screen longest.
+    const rows = await this.db.query<Row>(
+      `SELECT ${COLUMNS} FROM trips t
+        WHERE t.status = 'requested' AND t.driver_id IS NULL
+        ORDER BY t.requested_at ASC
+        LIMIT 200`,
+    );
+    return rows.map((row) => this.toTrip(row));
+  }
+
   async findMany(query: TripQuery): Promise<Paginated<Trip>> {
     const page = Math.max(query.page ?? 1, 1);
     const pageSize = Math.min(Math.max(query.pageSize ?? 20, 1), 100);

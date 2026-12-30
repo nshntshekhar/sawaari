@@ -5,6 +5,7 @@ import {
 } from '../../common/constants/tokens';
 import { IRideRequestRepository, ITripRepository } from '../../common/interfaces';
 import { repositoryProvider } from '../../common/providers/repository.provider';
+import { DispatchModule } from '../dispatch/dispatch.module';
 import { DriversModule } from '../drivers/drivers.module';
 import { PricingModule } from '../pricing/pricing.module';
 import { RatingsModule } from '../ratings/ratings.module';
@@ -17,7 +18,12 @@ import { TripsController } from './trips.controller';
 import { TripsService } from './trips.service';
 
 @Module({
-  imports: [PricingModule, DriversModule, forwardRef(() => RatingsModule)],
+  imports: [
+    PricingModule,
+    DriversModule,
+    forwardRef(() => RatingsModule),
+    forwardRef(() => DispatchModule),
+  ],
   controllers: [TripsController],
   providers: [
     ...repositoryProvider<ITripRepository>(TRIP_REPOSITORY, MockTripRepository, PostgresTripRepository),
@@ -29,6 +35,6 @@ import { TripsService } from './trips.service';
     TripsService,
     EarningsService,
   ],
-  exports: [TripsService, EarningsService, TRIP_REPOSITORY],
+  exports: [TripsService, EarningsService, TRIP_REPOSITORY, RIDE_REQUEST_REPOSITORY],
 })
 export class TripsModule {}

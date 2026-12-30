@@ -3,6 +3,13 @@ import { mockServices } from '../src/services/mock';
 import { resetMockStore } from '../src/services/mock/store';
 import { setSession } from '../src/services/session';
 
+/** Midday today in IST, as an instant, for fares that must not surge. */
+const middayIst = (): string => {
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const day = istNow.toISOString().slice(0, 10);
+  return new Date(`${day}T12:00:00+05:30`).toISOString();
+};
+
 /**
  * The app's mock services, exercised the way the screens exercise them.
  *
@@ -50,6 +57,9 @@ describe('mock services', () => {
       city: 'Patna',
       pickupLocation: { longitude: 85.1445, latitude: 25.6127 },
       dropLocation: { longitude: 85.1372, latitude: 25.6015 },
+      // Midday: Patna's seeded evening surge runs 17:30-20:00, and without a
+      // fixed instant this test passes all day and fails every evening.
+      at: middayIst(),
     });
 
     expect(estimate.distanceKm).toBe(CANONICAL_TRIP.distanceKm);
@@ -108,9 +118,31 @@ describe('mock services', () => {
       durationMinutes: CANONICAL_TRIP.durationMinutes,
     });
 
-    expect(completed.totalFare).toBe(CANONICAL_TRIP.totalFare);
-    expect(completed.commissionAmount).toBe(CANONICAL_TRIP.commissionAmount);
-    expect(completed.driverEarning).toBe(CANONICAL_TRIP.driverEarning);
+    /*
+     * A ride is priced when it completes, and surge is a function of the
+     * clock. What holds at any hour is the formula: the canonical components,
+     * surge on the subtotal, and the commission split on the result.
+     */
+    const subtotal =
+      CANONICAL_TRIP.baseFare + CANONICAL_TRIP.distanceFare + CANONICAL_TRIP.timeFare;
+    expect(completed.baseFare).toBe(CANONICAL_TRIP.baseFare);
+    expect(completed.distanceFare).toBe(CANONICAL_TRIP.distanceFare);
+    expect(completed.timeFare).toBe(CANONICAL_TRIP.timeFare);
+    expect(completed.surgeAmount).toBe(
+      Math.round(subtotal * (completed.surgeMultiplier - 1) * 100) / 100,
+    );
+    expect(completed.totalFare).toBe(Math.round(subtotal + completed.surgeAmount));
+    expect(completed.commissionAmount).toBe(
+      Math.round(completed.totalFare * 0.15 * 100) / 100,
+    );
+    expect(completed.driverEarning).toBe(
+      Math.round((completed.totalFare - completed.commissionAmount) * 100) / 100,
+    );
+
+    if (completed.surgeMultiplier === 1) {
+      expect(completed.totalFare).toBe(CANONICAL_TRIP.totalFare);
+      expect(completed.driverEarning).toBe(CANONICAL_TRIP.driverEarning);
+    }
   });
 
   it('reports earnings with tips outside the commission base', async () => {

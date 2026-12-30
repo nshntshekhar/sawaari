@@ -2,7 +2,7 @@ import { ValidationPipe, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { CANONICAL_TRIP, DEMO_IDS } from '@sawaari/shared';
-import { useTestEnv } from './test-env';
+import { middayIst, useTestEnv } from './test-env';
 
 useTestEnv();
 
@@ -91,6 +91,10 @@ describe('Trips (e2e)', () => {
         city: 'Patna',
         pickupLocation: { longitude: 85.1445, latitude: 25.6127 },
         dropLocation: { longitude: 85.1372, latitude: 25.6015 },
+        // Midday, so the seeded 17:30-20:00 evening surge does not apply.
+        // Without this the test passes all day and fails every evening in
+        // India, which is the worst kind of test.
+        at: middayIst(),
       })
       .expect(201);
 
@@ -98,6 +102,7 @@ describe('Trips (e2e)', () => {
       (quote: { vehicleTypeCode: string }) => quote.vehicleTypeCode === 'auto',
     );
     expect(auto.fare.totalFare).toBe(CANONICAL_TRIP.totalFare);
+    expect(auto.surgeMultiplier).toBe(1);
   });
 
   it('runs a ride from booking to rating', async () => {
@@ -188,9 +193,36 @@ describe('Trips (e2e)', () => {
       .send({ distanceKm: 3, durationMinutes: 12 })
       .expect(201);
 
-    expect(completed.body.data.totalFare).toBe(CANONICAL_TRIP.totalFare);
-    expect(completed.body.data.commissionAmount).toBe(CANONICAL_TRIP.commissionAmount);
-    expect(completed.body.data.driverEarning).toBe(CANONICAL_TRIP.driverEarning);
+    /*
+     * A booked ride is priced at whatever time it actually completes, and
+     * Patna has a seeded evening surge — so pinning ₹90 here passed by day
+     * and failed every evening. What is invariant is the formula: the fare
+     * components are the canonical ones, surge scales the subtotal, and the
+     * commission split holds on whatever that comes to.
+     */
+    const trip = completed.body.data;
+    const surge = trip.surgeMultiplier as number;
+
+    expect(trip.baseFare).toBe(CANONICAL_TRIP.baseFare);
+    expect(trip.distanceFare).toBe(CANONICAL_TRIP.distanceFare);
+    expect(trip.timeFare).toBe(CANONICAL_TRIP.timeFare);
+
+    const subtotal = CANONICAL_TRIP.baseFare + CANONICAL_TRIP.distanceFare + CANONICAL_TRIP.timeFare;
+    expect(subtotal).toBe(CANONICAL_TRIP.totalFare);
+    expect(trip.surgeAmount).toBe(Math.round(subtotal * (surge - 1) * 100) / 100);
+    expect(trip.totalFare).toBe(Math.round(subtotal + trip.surgeAmount));
+
+    expect(trip.commissionPercent).toBe(CANONICAL_TRIP.commissionPercent);
+    expect(trip.commissionAmount).toBe(Math.round(trip.totalFare * 0.15 * 100) / 100);
+    expect(trip.driverEarning).toBe(
+      Math.round((trip.totalFare - trip.commissionAmount) * 100) / 100,
+    );
+
+    // And when nothing is surging, it is still exactly the canonical ride.
+    if (surge === 1) {
+      expect(trip.totalFare).toBe(CANONICAL_TRIP.totalFare);
+      expect(trip.driverEarning).toBe(CANONICAL_TRIP.driverEarning);
+    }
     expect(completed.body.data.paymentStatus).toBe('success');
 
     // 10. The rider rates and tips.

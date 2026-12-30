@@ -9,3 +9,4 @@ export * from './wallet-repository.interface';
 export * from './rating-repository.interface';
 export * from './payment-repository.interface';
 export * from './admin-repository.interface';
+export * from './offer-repository.interface';

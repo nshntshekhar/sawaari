@@ -95,6 +95,12 @@ export class MockTripRepository implements ITripRepository {
     );
   }
 
+  async findAwaitingDispatch(): Promise<Trip[]> {
+    return this.store.trips
+      .filter((trip) => trip.status === 'requested' && trip.driverId === null)
+      .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
+  }
+
   async findMany(query: TripQuery): Promise<Paginated<Trip>> {
     const statuses = query.status
       ? Array.isArray(query.status)

@@ -1,5 +1,6 @@
 import { CANONICAL_TRIP, DEMO_IDS } from '@sawaari/shared';
 import { useTestEnv } from './test-env';
+import { refreshDriverLocations } from './refresh-locations';
 
 useTestEnv({ USE_MOCK_DATA: 'false' });
 
@@ -45,6 +46,8 @@ describeIfDb('Postgres repositories', () => {
     drivers = new PostgresDriverRepository(db);
     pricing = new PostgresPricingRepository(db);
     wallets = new PostgresWalletRepository(db);
+
+    await refreshDriverLocations((sql) => db.query(sql));
 
     // Trips are never deleted (audit), so leftovers from an earlier run would
     // trip the one-live-trip rule. Close them out rather than requiring a
@@ -211,8 +214,14 @@ describeIfDb('Postgres repositories', () => {
       5,
     );
 
-    expect(nearby[0]?.fullName).toBe('Suresh Yadav');
+    // Patna has several autos online, so naming the winner would break every
+    // time the seed gains a driver. What the function promises is an ordering.
+    expect(nearby.length).toBeGreaterThan(1);
+    expect(nearby.map((candidate) => candidate.driverId)).toContain(DEMO_IDS.driver.sureshYadav);
     expect(nearby[0]?.distanceMetres).toBeLessThan(1000);
+
+    const distances = nearby.map((candidate) => candidate.distanceMetres);
+    expect(distances).toEqual([...distances].sort((a, b) => a - b));
   });
 
   it('refuses an overdraft on the driver wallet', async () => {

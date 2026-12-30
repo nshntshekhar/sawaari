@@ -7,6 +7,7 @@ import type {
   DriverProfile,
   EarningsPeriod,
   EarningsSummary,
+  IsoDateTime,
   Paginated,
   PromoCode,
   Rating,
@@ -63,6 +64,11 @@ export interface EstimateRideRequest {
   pickupLocation: { longitude: number; latitude: number };
   dropLocation: { longitude: number; latitude: number };
   promoCodeId?: Uuid | null;
+  /**
+   * Price as at this instant instead of now. The API accepts it, so the
+   * interface carries it; screens leave it unset and get the live price.
+   */
+  at?: IsoDateTime;
 }
 
 export interface BookRideRequest {

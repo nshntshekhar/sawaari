@@ -50,7 +50,10 @@ export class MockPricingService implements IPricingService {
 
   async estimateRide(input: EstimateRideRequest): Promise<RideEstimate> {
     await delay();
-    const at = new Date().toISOString();
+    // Honour a caller-supplied instant the way the API does. Without this the
+    // mock always prices "now", so a screen or a test that asks for a quote at
+    // a particular time gets a different answer from the real service.
+    const at = input.at ?? new Date().toISOString();
     const route = this.route(input.pickupLocation, input.dropLocation);
     const promo = input.promoCodeId ? this.promoById(input.promoCodeId) : null;
     const store = mockStore();

@@ -96,7 +96,38 @@ const TIMESTAMP_KEYS = new Set([
   'acknowledgedAt',
 ]);
 
+/**
+ * Driver positions need a different shift from everything else.
+ *
+ * SHIFT_MS aligns whole IST days, which is right for "a trip earlier today"
+ * but wrong for "this driver's last GPS fix": a fix recorded twenty seconds
+ * before the fixtures were generated would stay pinned to that time of day,
+ * and the mock API would report every driver stale — an empty map and a
+ * dispatcher that finds nobody — at any other hour. So locations are shifted
+ * so that the freshest fix lands on now, which keeps each driver's relative
+ * recency intact: the one who was twenty seconds old stays twenty seconds
+ * old, and the one who went offline six hours ago still did.
+ */
+function computeLocationShiftMs(): number {
+  const freshest = (driversJson as Array<{ locationUpdatedAt: string | null }>).reduce(
+    (latest, driver) =>
+      driver.locationUpdatedAt ? Math.max(latest, Date.parse(driver.locationUpdatedAt)) : latest,
+    0,
+  );
+  return freshest === 0 ? SHIFT_MS : Date.now() - freshest;
+}
+
+/*
+ * Recomputed on every load, not captured once at import: a test worker or a
+ * long-running dev server loads the module once and may reset the store many
+ * minutes later, and a shift fixed at import time would go stale with it.
+ */
+let locationShiftMs = computeLocationShiftMs();
+
 const shiftIso = (value: string): string => new Date(Date.parse(value) + SHIFT_MS).toISOString();
+
+const shiftLocationIso = (value: string): string =>
+  new Date(Date.parse(value) + locationShiftMs).toISOString();
 
 /**
  * Deep clone with timestamps rebased. Cloning matters: each mock repository
@@ -114,7 +145,11 @@ function rebaseValue(value: unknown): unknown {
   const out: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
     out[key] =
-      TIMESTAMP_KEYS.has(key) && typeof item === 'string' ? shiftIso(item) : rebaseValue(item);
+      key === 'locationUpdatedAt' && typeof item === 'string'
+        ? shiftLocationIso(item)
+        : TIMESTAMP_KEYS.has(key) && typeof item === 'string'
+          ? shiftIso(item)
+          : rebaseValue(item);
   }
   return out;
 }
@@ -137,6 +172,7 @@ export function loadFixtures(): {
   payments: Payment[];
   ratings: Rating[];
 } {
+  locationShiftMs = computeLocationShiftMs();
   return {
     adminUsers: rebase<AdminUser>(adminUsersJson),
     vehicleTypes: rebase<VehicleType>(vehicleTypesJson),

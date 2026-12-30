@@ -17,8 +17,8 @@
     "fitnessExpiry": "2027-03-31",
     "pucExpiry": "2027-03-31",
     "status": "active",
-    "createdAt": "2026-12-29T16:05:48.222Z",
-    "updatedAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000002",
@@ -38,8 +38,8 @@
     "fitnessExpiry": "2027-01-31",
     "pucExpiry": "2027-01-31",
     "status": "active",
-    "createdAt": "2026-12-29T16:05:48.222Z",
-    "updatedAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000003",
@@ -59,8 +59,8 @@
     "fitnessExpiry": "2027-05-31",
     "pucExpiry": "2027-05-31",
     "status": "active",
-    "createdAt": "2026-12-29T16:05:48.222Z",
-    "updatedAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000004",
@@ -80,8 +80,8 @@
     "fitnessExpiry": "2027-09-30",
     "pucExpiry": "2027-09-30",
     "status": "active",
-    "createdAt": "2026-12-29T16:05:48.222Z",
-    "updatedAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000005",
@@ -101,8 +101,8 @@
     "fitnessExpiry": "2027-11-30",
     "pucExpiry": "2027-11-30",
     "status": "active",
-    "createdAt": "2026-12-29T16:05:48.222Z",
-    "updatedAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000006",
@@ -114,16 +114,16 @@
     "colour": "Yellow-Green",
     "manufactureYear": 2022,
     "rcNumber": "RC-BR01-990011",
-    "rcExpiry": "2033-11-02",
+    "rcExpiry": "2033-11-03",
     "insurancePolicyNumber": "IC-77880033",
-    "insuranceExpiry": "2027-10-25",
+    "insuranceExpiry": "2027-10-26",
     "permitNumber": "PMT-PAT-6620",
-    "permitExpiry": "2028-02-02",
-    "fitnessExpiry": "2028-05-12",
-    "pucExpiry": "2027-07-17",
+    "permitExpiry": "2028-02-03",
+    "fitnessExpiry": "2028-05-13",
+    "pucExpiry": "2027-07-18",
     "status": "pending",
-    "createdAt": "2026-12-29T16:05:48.222Z",
-    "updatedAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000007",
@@ -135,15 +135,57 @@
     "colour": "Grey",
     "manufactureYear": 2021,
     "rcNumber": "RC-BR02-220044",
-    "rcExpiry": "2031-12-03",
+    "rcExpiry": "2031-12-04",
     "insurancePolicyNumber": "IC-55220088",
-    "insuranceExpiry": "2026-12-11",
+    "insuranceExpiry": "2026-12-12",
     "permitNumber": null,
     "permitExpiry": null,
-    "fitnessExpiry": "2028-08-20",
-    "pucExpiry": "2027-01-19",
+    "fitnessExpiry": "2028-08-21",
+    "pucExpiry": "2027-01-20",
     "status": "pending",
-    "createdAt": "2026-12-29T16:05:48.222Z",
-    "updatedAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
+  },
+  {
+    "id": "d0000001-0000-4000-8000-000000000010",
+    "driverId": "c0000001-0000-4000-8000-000000000010",
+    "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
+    "registrationNumber": "BR01PA3356",
+    "make": "Bajaj",
+    "model": "RE Compact",
+    "colour": "Yellow-Green",
+    "manufactureYear": 2020,
+    "rcNumber": "RC-BR01-445566",
+    "rcExpiry": "2035-06-30",
+    "insurancePolicyNumber": "IC-33442211",
+    "insuranceExpiry": "2027-06-30",
+    "permitNumber": "PMT-PAT-5538",
+    "permitExpiry": "2027-06-30",
+    "fitnessExpiry": "2027-06-30",
+    "pucExpiry": "2027-06-30",
+    "status": "active",
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
+  },
+  {
+    "id": "d0000001-0000-4000-8000-000000000011",
+    "driverId": "c0000001-0000-4000-8000-000000000011",
+    "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
+    "registrationNumber": "BR01PA7741",
+    "make": "Piaggio",
+    "model": "Ape City",
+    "colour": "Yellow-Green",
+    "manufactureYear": 2021,
+    "rcNumber": "RC-BR01-889900",
+    "rcExpiry": "2036-01-31",
+    "insurancePolicyNumber": "IC-99002233",
+    "insuranceExpiry": "2027-01-31",
+    "permitNumber": "PMT-PAT-7714",
+    "permitExpiry": "2027-01-31",
+    "fitnessExpiry": "2027-01-31",
+    "pucExpiry": "2027-01-31",
+    "status": "active",
+    "createdAt": "2026-12-30T14:12:09.892Z",
+    "updatedAt": "2026-12-30T14:12:09.892Z"
   }
 ]

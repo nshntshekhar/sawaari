@@ -5,7 +5,7 @@
       "id": "c0000001-0000-4000-8000-000000000009",
       "userId": "b0000001-0000-4000-8000-000000000018",
       "licenseNumber": "BR01 20190003366",
-      "licenseExpiry": "2026-11-19",
+      "licenseExpiry": "2026-11-20",
       "aadhaarLast4": "4480",
       "aadhaarVerified": false,
       "dateOfBirth": "1987-01-09",
@@ -16,7 +16,7 @@
       "pincode": "800026",
       "verificationStatus": "rejected",
       "verifiedAt": null,
-      "rejectionReason": "Driving licence expired on 19 Nov 2026. Renew it and re-apply with the new licence.",
+      "rejectionReason": "Driving licence expired on 20 Nov 2026. Renew it and re-apply with the new licence.",
       "availability": "offline",
       "activeVehicleId": null,
       "currentBearing": null,
@@ -32,8 +32,8 @@
       "bankAccountLast4": null,
       "bankIfsc": null,
       "onboardedAt": null,
-      "createdAt": "2026-12-08T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-09T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "user": {
       "homeLocation": {
@@ -57,11 +57,11 @@
       "ratingCount": 0,
       "totalTrips": 0,
       "status": "active",
-      "phoneVerifiedAt": "2026-12-08T16:05:48.222Z",
+      "phoneVerifiedAt": "2026-12-09T14:12:09.892Z",
       "emailVerifiedAt": null,
       "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "vehicles": []
   },
@@ -71,7 +71,7 @@
       "id": "c0000001-0000-4000-8000-000000000007",
       "userId": "b0000001-0000-4000-8000-000000000016",
       "licenseNumber": "BR02 20210008822",
-      "licenseExpiry": "2029-06-16",
+      "licenseExpiry": "2029-06-17",
       "aadhaarLast4": "2258",
       "aadhaarVerified": true,
       "dateOfBirth": "1991-11-02",
@@ -98,8 +98,8 @@
       "bankAccountLast4": "9912",
       "bankIfsc": "ICIC0001234",
       "onboardedAt": null,
-      "createdAt": "2026-12-18T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-19T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "user": {
       "homeLocation": {
@@ -123,11 +123,11 @@
       "ratingCount": 0,
       "totalTrips": 0,
       "status": "active",
-      "phoneVerifiedAt": "2026-12-25T16:05:48.222Z",
+      "phoneVerifiedAt": "2026-12-26T14:12:09.892Z",
       "emailVerifiedAt": null,
       "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "vehicles": [
       {
@@ -140,16 +140,16 @@
         "colour": "Grey",
         "manufactureYear": 2021,
         "rcNumber": "RC-BR02-220044",
-        "rcExpiry": "2031-12-03",
+        "rcExpiry": "2031-12-04",
         "insurancePolicyNumber": "IC-55220088",
-        "insuranceExpiry": "2026-12-11",
+        "insuranceExpiry": "2026-12-12",
         "permitNumber": null,
         "permitExpiry": null,
-        "fitnessExpiry": "2028-08-20",
-        "pucExpiry": "2027-01-19",
+        "fitnessExpiry": "2028-08-21",
+        "pucExpiry": "2027-01-20",
         "status": "pending",
-        "createdAt": "2026-12-29T16:05:48.222Z",
-        "updatedAt": "2026-12-29T16:05:48.222Z"
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
       }
     ]
   },
@@ -159,7 +159,7 @@
       "id": "c0000001-0000-4000-8000-000000000006",
       "userId": "b0000001-0000-4000-8000-000000000015",
       "licenseNumber": "BR01 20220004455",
-      "licenseExpiry": "2030-04-12",
+      "licenseExpiry": "2030-04-13",
       "aadhaarLast4": "7714",
       "aadhaarVerified": true,
       "dateOfBirth": "1994-03-18",
@@ -186,8 +186,8 @@
       "bankAccountLast4": "3307",
       "bankIfsc": "SBIN0004411",
       "onboardedAt": null,
-      "createdAt": "2026-12-23T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-24T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "user": {
       "homeLocation": {
@@ -211,11 +211,11 @@
       "ratingCount": 0,
       "totalTrips": 0,
       "status": "active",
-      "phoneVerifiedAt": "2026-12-23T16:05:48.222Z",
+      "phoneVerifiedAt": "2026-12-24T14:12:09.892Z",
       "emailVerifiedAt": null,
       "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "vehicles": [
       {
@@ -228,16 +228,16 @@
         "colour": "Yellow-Green",
         "manufactureYear": 2022,
         "rcNumber": "RC-BR01-990011",
-        "rcExpiry": "2033-11-02",
+        "rcExpiry": "2033-11-03",
         "insurancePolicyNumber": "IC-77880033",
-        "insuranceExpiry": "2027-10-25",
+        "insuranceExpiry": "2027-10-26",
         "permitNumber": "PMT-PAT-6620",
-        "permitExpiry": "2028-02-02",
-        "fitnessExpiry": "2028-05-12",
-        "pucExpiry": "2027-07-17",
+        "permitExpiry": "2028-02-03",
+        "fitnessExpiry": "2028-05-13",
+        "pucExpiry": "2027-07-18",
         "status": "pending",
-        "createdAt": "2026-12-29T16:05:48.222Z",
-        "updatedAt": "2026-12-29T16:05:48.222Z"
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
       }
     ]
   },
@@ -247,7 +247,7 @@
       "id": "c0000001-0000-4000-8000-000000000008",
       "userId": "b0000001-0000-4000-8000-000000000017",
       "licenseNumber": "BR06 20230001199",
-      "licenseExpiry": "2031-02-06",
+      "licenseExpiry": "2031-02-07",
       "aadhaarLast4": null,
       "aadhaarVerified": false,
       "dateOfBirth": "1998-06-27",
@@ -274,8 +274,8 @@
       "bankAccountLast4": null,
       "bankIfsc": null,
       "onboardedAt": null,
-      "createdAt": "2026-12-27T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-28T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "user": {
       "homeLocation": {
@@ -299,104 +299,13 @@
       "ratingCount": 0,
       "totalTrips": 0,
       "status": "active",
-      "phoneVerifiedAt": "2026-12-27T16:05:48.222Z",
+      "phoneVerifiedAt": "2026-12-28T14:12:09.892Z",
       "emailVerifiedAt": null,
       "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "vehicles": []
-  },
-  {
-    "driver": {
-      "currentLocation": {
-        "longitude": 85.141,
-        "latitude": 25.615
-      },
-      "id": "c0000001-0000-4000-8000-000000000001",
-      "userId": "b0000001-0000-4000-8000-000000000010",
-      "licenseNumber": "BR01 20180001234",
-      "licenseExpiry": "2029-04-30",
-      "aadhaarLast4": "4821",
-      "aadhaarVerified": true,
-      "dateOfBirth": "1986-07-14",
-      "addressLine": "Hanuman Nagar, Kankarbagh, Patna",
-      "city": "Patna",
-      "district": "Patna",
-      "state": "Bihar",
-      "pincode": "800020",
-      "verificationStatus": "verified",
-      "verifiedAt": "2026-03-09T16:05:48.222Z",
-      "rejectionReason": null,
-      "availability": "online",
-      "activeVehicleId": "d0000001-0000-4000-8000-000000000001",
-      "currentBearing": 145,
-      "locationUpdatedAt": "2026-12-29T16:05:28.222Z",
-      "ratingAverage": 5,
-      "ratingCount": 1,
-      "totalTrips": 12,
-      "totalEarnings": 1187.45,
-      "acceptanceRate": 96.4,
-      "cancellationRate": 2.1,
-      "upiId": "sureshyadav@ybl",
-      "bankAccountName": "Suresh Yadav",
-      "bankAccountLast4": "7712",
-      "bankIfsc": "SBIN0000123",
-      "onboardedAt": "2026-03-09T16:05:48.222Z",
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.307Z"
-    },
-    "user": {
-      "homeLocation": {
-        "longitude": 85.16,
-        "latitude": 25.5867
-      },
-      "workLocation": null,
-      "id": "b0000001-0000-4000-8000-000000000010",
-      "fullName": "Suresh Yadav",
-      "phone": "+919835501234",
-      "email": null,
-      "profilePhotoUrl": null,
-      "preferredLanguage": "hi",
-      "city": "Patna",
-      "homeAddress": "Kankarbagh, Patna",
-      "workAddress": null,
-      "defaultPaymentMethod": "cash",
-      "referralCode": "SURESH24",
-      "referredByUserId": null,
-      "ratingAverage": 5,
-      "ratingCount": 1,
-      "totalTrips": 0,
-      "status": "active",
-      "phoneVerifiedAt": "2026-03-04T16:05:48.222Z",
-      "emailVerifiedAt": null,
-      "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.307Z"
-    },
-    "vehicles": [
-      {
-        "id": "d0000001-0000-4000-8000-000000000001",
-        "driverId": "c0000001-0000-4000-8000-000000000001",
-        "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
-        "registrationNumber": "BR01PA1234",
-        "make": "Bajaj",
-        "model": "RE Compact",
-        "colour": "Yellow-Green",
-        "manufactureYear": 2021,
-        "rcNumber": "RC-BR01-334455",
-        "rcExpiry": "2036-03-31",
-        "insurancePolicyNumber": "IC-99881122",
-        "insuranceExpiry": "2027-03-31",
-        "permitNumber": "PMT-PAT-4471",
-        "permitExpiry": "2027-03-31",
-        "fitnessExpiry": "2027-03-31",
-        "pucExpiry": "2027-03-31",
-        "status": "active",
-        "createdAt": "2026-12-29T16:05:48.222Z",
-        "updatedAt": "2026-12-29T16:05:48.222Z"
-      }
-    ]
   },
   {
     "driver": {
@@ -417,12 +326,12 @@
       "state": "Bihar",
       "pincode": "801503",
       "verificationStatus": "verified",
-      "verifiedAt": "2026-07-07T16:05:48.222Z",
+      "verifiedAt": "2026-07-08T14:12:09.892Z",
       "rejectionReason": null,
       "availability": "online",
       "activeVehicleId": "d0000001-0000-4000-8000-000000000003",
       "currentBearing": 10,
-      "locationUpdatedAt": "2026-12-29T16:05:03.222Z",
+      "locationUpdatedAt": "2026-12-30T14:11:24.892Z",
       "ratingAverage": 5,
       "ratingCount": 0,
       "totalTrips": 0,
@@ -433,9 +342,9 @@
       "bankAccountName": "Ramesh Paswan",
       "bankAccountLast4": "5580",
       "bankIfsc": "BARB0DANAPU",
-      "onboardedAt": "2026-07-07T16:05:48.222Z",
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "onboardedAt": "2026-07-08T14:12:09.892Z",
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "user": {
       "homeLocation": {
@@ -459,11 +368,11 @@
       "ratingCount": 0,
       "totalTrips": 0,
       "status": "active",
-      "phoneVerifiedAt": "2026-07-02T16:05:48.222Z",
+      "phoneVerifiedAt": "2026-07-03T14:12:09.892Z",
       "emailVerifiedAt": null,
       "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "vehicles": [
       {
@@ -484,8 +393,281 @@
         "fitnessExpiry": "2027-05-31",
         "pucExpiry": "2027-05-31",
         "status": "active",
-        "createdAt": "2026-12-29T16:05:48.222Z",
-        "updatedAt": "2026-12-29T16:05:48.222Z"
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
+      }
+    ]
+  },
+  {
+    "driver": {
+      "currentLocation": {
+        "longitude": 85.1462,
+        "latitude": 25.6141
+      },
+      "id": "c0000001-0000-4000-8000-000000000010",
+      "userId": "b0000001-0000-4000-8000-000000000019",
+      "licenseNumber": "BR01 20190004412",
+      "licenseExpiry": "2030-06-30",
+      "aadhaarLast4": "7745",
+      "aadhaarVerified": true,
+      "dateOfBirth": "1990-02-11",
+      "addressLine": "Rajendra Nagar, Patna",
+      "city": "Patna",
+      "district": "Patna",
+      "state": "Bihar",
+      "pincode": "800016",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-06-08T14:12:09.892Z",
+      "rejectionReason": null,
+      "availability": "online",
+      "activeVehicleId": "d0000001-0000-4000-8000-000000000010",
+      "currentBearing": 210,
+      "locationUpdatedAt": "2026-12-30T14:11:34.892Z",
+      "ratingAverage": 5,
+      "ratingCount": 0,
+      "totalTrips": 0,
+      "totalEarnings": 64200,
+      "acceptanceRate": 91.5,
+      "cancellationRate": 3.2,
+      "upiId": "chandan19@ybl",
+      "bankAccountName": "Chandan Paswan",
+      "bankAccountLast4": "6610",
+      "bankIfsc": "SBIN0001234",
+      "onboardedAt": "2026-06-08T14:12:09.892Z",
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
+    },
+    "user": {
+      "homeLocation": {
+        "longitude": 85.156,
+        "latitude": 25.609
+      },
+      "workLocation": null,
+      "id": "b0000001-0000-4000-8000-000000000019",
+      "fullName": "Chandan Paswan",
+      "phone": "+919431012360",
+      "email": "chandan.paswan@example.com",
+      "profilePhotoUrl": null,
+      "preferredLanguage": "hi",
+      "city": "Patna",
+      "homeAddress": "Rajendra Nagar, Patna",
+      "workAddress": null,
+      "defaultPaymentMethod": "cash",
+      "referralCode": "CHANDAN19",
+      "referredByUserId": null,
+      "ratingAverage": 5,
+      "ratingCount": 0,
+      "totalTrips": 0,
+      "status": "active",
+      "phoneVerifiedAt": "2026-06-03T14:12:09.892Z",
+      "emailVerifiedAt": null,
+      "lastActiveAt": null,
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
+    },
+    "vehicles": [
+      {
+        "id": "d0000001-0000-4000-8000-000000000010",
+        "driverId": "c0000001-0000-4000-8000-000000000010",
+        "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
+        "registrationNumber": "BR01PA3356",
+        "make": "Bajaj",
+        "model": "RE Compact",
+        "colour": "Yellow-Green",
+        "manufactureYear": 2020,
+        "rcNumber": "RC-BR01-445566",
+        "rcExpiry": "2035-06-30",
+        "insurancePolicyNumber": "IC-33442211",
+        "insuranceExpiry": "2027-06-30",
+        "permitNumber": "PMT-PAT-5538",
+        "permitExpiry": "2027-06-30",
+        "fitnessExpiry": "2027-06-30",
+        "pucExpiry": "2027-06-30",
+        "status": "active",
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
+      }
+    ]
+  },
+  {
+    "driver": {
+      "currentLocation": {
+        "longitude": 85.1398,
+        "latitude": 25.6172
+      },
+      "id": "c0000001-0000-4000-8000-000000000011",
+      "userId": "b0000001-0000-4000-8000-000000000020",
+      "licenseNumber": "BR01 20200005590",
+      "licenseExpiry": "2031-01-31",
+      "aadhaarLast4": "3390",
+      "aadhaarVerified": true,
+      "dateOfBirth": "1993-11-02",
+      "addressLine": "Boring Road, Patna",
+      "city": "Patna",
+      "district": "Patna",
+      "state": "Bihar",
+      "pincode": "800001",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-08-07T14:12:09.892Z",
+      "rejectionReason": null,
+      "availability": "online",
+      "activeVehicleId": "d0000001-0000-4000-8000-000000000011",
+      "currentBearing": 75,
+      "locationUpdatedAt": "2026-12-30T14:11:19.892Z",
+      "ratingAverage": 5,
+      "ratingCount": 0,
+      "totalTrips": 0,
+      "totalEarnings": 38750,
+      "acceptanceRate": 88,
+      "cancellationRate": 4.1,
+      "upiId": "sunita20@okaxis",
+      "bankAccountName": "Sunita Devi",
+      "bankAccountLast4": "2284",
+      "bankIfsc": "PUNB0004567",
+      "onboardedAt": "2026-08-07T14:12:09.892Z",
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
+    },
+    "user": {
+      "homeLocation": {
+        "longitude": 85.121,
+        "latitude": 25.618
+      },
+      "workLocation": null,
+      "id": "b0000001-0000-4000-8000-000000000020",
+      "fullName": "Sunita Devi",
+      "phone": "+919431012361",
+      "email": "sunita.devi@example.com",
+      "profilePhotoUrl": null,
+      "preferredLanguage": "hi",
+      "city": "Patna",
+      "homeAddress": "Boring Road, Patna",
+      "workAddress": null,
+      "defaultPaymentMethod": "upi",
+      "referralCode": "SUNITA20",
+      "referredByUserId": null,
+      "ratingAverage": 5,
+      "ratingCount": 0,
+      "totalTrips": 0,
+      "status": "active",
+      "phoneVerifiedAt": "2026-08-02T14:12:09.892Z",
+      "emailVerifiedAt": null,
+      "lastActiveAt": null,
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
+    },
+    "vehicles": [
+      {
+        "id": "d0000001-0000-4000-8000-000000000011",
+        "driverId": "c0000001-0000-4000-8000-000000000011",
+        "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
+        "registrationNumber": "BR01PA7741",
+        "make": "Piaggio",
+        "model": "Ape City",
+        "colour": "Yellow-Green",
+        "manufactureYear": 2021,
+        "rcNumber": "RC-BR01-889900",
+        "rcExpiry": "2036-01-31",
+        "insurancePolicyNumber": "IC-99002233",
+        "insuranceExpiry": "2027-01-31",
+        "permitNumber": "PMT-PAT-7714",
+        "permitExpiry": "2027-01-31",
+        "fitnessExpiry": "2027-01-31",
+        "pucExpiry": "2027-01-31",
+        "status": "active",
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
+      }
+    ]
+  },
+  {
+    "driver": {
+      "currentLocation": {
+        "longitude": 85.141,
+        "latitude": 25.615
+      },
+      "id": "c0000001-0000-4000-8000-000000000001",
+      "userId": "b0000001-0000-4000-8000-000000000010",
+      "licenseNumber": "BR01 20180001234",
+      "licenseExpiry": "2029-04-30",
+      "aadhaarLast4": "4821",
+      "aadhaarVerified": true,
+      "dateOfBirth": "1986-07-14",
+      "addressLine": "Hanuman Nagar, Kankarbagh, Patna",
+      "city": "Patna",
+      "district": "Patna",
+      "state": "Bihar",
+      "pincode": "800020",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-03-10T14:12:09.892Z",
+      "rejectionReason": null,
+      "availability": "online",
+      "activeVehicleId": "d0000001-0000-4000-8000-000000000001",
+      "currentBearing": 145,
+      "locationUpdatedAt": "2026-12-30T14:11:49.892Z",
+      "ratingAverage": 5,
+      "ratingCount": 1,
+      "totalTrips": 12,
+      "totalEarnings": 1187.45,
+      "acceptanceRate": 96.4,
+      "cancellationRate": 2.1,
+      "upiId": "sureshyadav@ybl",
+      "bankAccountName": "Suresh Yadav",
+      "bankAccountLast4": "7712",
+      "bankIfsc": "SBIN0000123",
+      "onboardedAt": "2026-03-10T14:12:09.892Z",
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:10.012Z"
+    },
+    "user": {
+      "homeLocation": {
+        "longitude": 85.16,
+        "latitude": 25.5867
+      },
+      "workLocation": null,
+      "id": "b0000001-0000-4000-8000-000000000010",
+      "fullName": "Suresh Yadav",
+      "phone": "+919835501234",
+      "email": null,
+      "profilePhotoUrl": null,
+      "preferredLanguage": "hi",
+      "city": "Patna",
+      "homeAddress": "Kankarbagh, Patna",
+      "workAddress": null,
+      "defaultPaymentMethod": "cash",
+      "referralCode": "SURESH24",
+      "referredByUserId": null,
+      "ratingAverage": 5,
+      "ratingCount": 1,
+      "totalTrips": 0,
+      "status": "active",
+      "phoneVerifiedAt": "2026-03-05T14:12:09.892Z",
+      "emailVerifiedAt": null,
+      "lastActiveAt": null,
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:10.012Z"
+    },
+    "vehicles": [
+      {
+        "id": "d0000001-0000-4000-8000-000000000001",
+        "driverId": "c0000001-0000-4000-8000-000000000001",
+        "vehicleTypeId": "a0000001-0000-4000-8000-000000000002",
+        "registrationNumber": "BR01PA1234",
+        "make": "Bajaj",
+        "model": "RE Compact",
+        "colour": "Yellow-Green",
+        "manufactureYear": 2021,
+        "rcNumber": "RC-BR01-334455",
+        "rcExpiry": "2036-03-31",
+        "insurancePolicyNumber": "IC-99881122",
+        "insuranceExpiry": "2027-03-31",
+        "permitNumber": "PMT-PAT-4471",
+        "permitExpiry": "2027-03-31",
+        "fitnessExpiry": "2027-03-31",
+        "pucExpiry": "2027-03-31",
+        "status": "active",
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
       }
     ]
   },
@@ -508,12 +690,12 @@
       "state": "Bihar",
       "pincode": "823001",
       "verificationStatus": "verified",
-      "verifiedAt": "2026-09-05T16:05:48.222Z",
+      "verifiedAt": "2026-09-06T14:12:09.892Z",
       "rejectionReason": null,
       "availability": "on_trip",
       "activeVehicleId": "d0000001-0000-4000-8000-000000000004",
       "currentBearing": 42,
-      "locationUpdatedAt": "2026-12-29T16:05:23.222Z",
+      "locationUpdatedAt": "2026-12-30T14:11:44.892Z",
       "ratingAverage": 5,
       "ratingCount": 0,
       "totalTrips": 0,
@@ -524,9 +706,9 @@
       "bankAccountName": "Manoj Sahni",
       "bankAccountLast4": "2231",
       "bankIfsc": "CNRB0001788",
-      "onboardedAt": "2026-09-05T16:05:48.222Z",
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.307Z"
+      "onboardedAt": "2026-09-06T14:12:09.892Z",
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:10.012Z"
     },
     "user": {
       "homeLocation": {
@@ -550,11 +732,11 @@
       "ratingCount": 0,
       "totalTrips": 0,
       "status": "active",
-      "phoneVerifiedAt": "2026-08-31T16:05:48.222Z",
+      "phoneVerifiedAt": "2026-09-01T14:12:09.892Z",
       "emailVerifiedAt": null,
       "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "vehicles": [
       {
@@ -575,99 +757,8 @@
         "fitnessExpiry": "2027-09-30",
         "pucExpiry": "2027-09-30",
         "status": "active",
-        "createdAt": "2026-12-29T16:05:48.222Z",
-        "updatedAt": "2026-12-29T16:05:48.222Z"
-      }
-    ]
-  },
-  {
-    "driver": {
-      "currentLocation": {
-        "longitude": 85.105,
-        "latitude": 25.612
-      },
-      "id": "c0000001-0000-4000-8000-000000000002",
-      "userId": "b0000001-0000-4000-8000-000000000011",
-      "licenseNumber": "BR01 20190005567",
-      "licenseExpiry": "2028-11-15",
-      "aadhaarLast4": "9034",
-      "aadhaarVerified": true,
-      "dateOfBirth": "1990-02-03",
-      "addressLine": "Phulwari Sharif, Patna",
-      "city": "Patna",
-      "district": "Patna",
-      "state": "Bihar",
-      "pincode": "801505",
-      "verificationStatus": "verified",
-      "verifiedAt": "2026-05-03T16:05:48.222Z",
-      "rejectionReason": null,
-      "availability": "on_trip",
-      "activeVehicleId": "d0000001-0000-4000-8000-000000000002",
-      "currentBearing": 220,
-      "locationUpdatedAt": "2026-12-29T16:05:33.222Z",
-      "ratingAverage": 5,
-      "ratingCount": 0,
-      "totalTrips": 0,
-      "totalEarnings": 0,
-      "acceptanceRate": 91.2,
-      "cancellationRate": 4.3,
-      "upiId": "irfan90@okaxis",
-      "bankAccountName": "Mohammad Irfan",
-      "bankAccountLast4": "4409",
-      "bankIfsc": "PUNB0233400",
-      "onboardedAt": "2026-05-03T16:05:48.222Z",
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
-    },
-    "user": {
-      "homeLocation": {
-        "longitude": 85.085,
-        "latitude": 25.582
-      },
-      "workLocation": null,
-      "id": "b0000001-0000-4000-8000-000000000011",
-      "fullName": "Mohammad Irfan",
-      "phone": "+919973302211",
-      "email": null,
-      "profilePhotoUrl": null,
-      "preferredLanguage": "hi",
-      "city": "Patna",
-      "homeAddress": "Phulwari Sharif, Patna",
-      "workAddress": null,
-      "defaultPaymentMethod": "cash",
-      "referralCode": "IRFAN024",
-      "referredByUserId": null,
-      "ratingAverage": 5,
-      "ratingCount": 0,
-      "totalTrips": 0,
-      "status": "active",
-      "phoneVerifiedAt": "2026-04-23T16:05:48.222Z",
-      "emailVerifiedAt": null,
-      "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
-    },
-    "vehicles": [
-      {
-        "id": "d0000001-0000-4000-8000-000000000002",
-        "driverId": "c0000001-0000-4000-8000-000000000002",
-        "vehicleTypeId": "a0000001-0000-4000-8000-000000000003",
-        "registrationNumber": "BR01CX8890",
-        "make": "Maruti",
-        "model": "Swift Dzire",
-        "colour": "White",
-        "manufactureYear": 2020,
-        "rcNumber": "RC-BR01-778899",
-        "rcExpiry": "2035-07-31",
-        "insurancePolicyNumber": "IC-55447733",
-        "insuranceExpiry": "2027-01-31",
-        "permitNumber": "PMT-PAT-9903",
-        "permitExpiry": "2027-01-31",
-        "fitnessExpiry": "2027-01-31",
-        "pucExpiry": "2027-01-31",
-        "status": "active",
-        "createdAt": "2026-12-29T16:05:48.222Z",
-        "updatedAt": "2026-12-29T16:05:48.222Z"
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
       }
     ]
   },
@@ -690,12 +781,12 @@
       "state": "Bihar",
       "pincode": "842001",
       "verificationStatus": "verified",
-      "verifiedAt": "2026-10-20T16:05:48.222Z",
+      "verifiedAt": "2026-10-21T14:12:09.892Z",
       "rejectionReason": null,
       "availability": "on_trip",
       "activeVehicleId": "d0000001-0000-4000-8000-000000000005",
       "currentBearing": 300,
-      "locationUpdatedAt": "2026-12-29T16:04:18.222Z",
+      "locationUpdatedAt": "2026-12-30T14:10:39.892Z",
       "ratingAverage": 5,
       "ratingCount": 0,
       "totalTrips": 0,
@@ -706,9 +797,9 @@
       "bankAccountName": "Birendra Thakur",
       "bankAccountLast4": "8845",
       "bankIfsc": "HDFC0001234",
-      "onboardedAt": "2026-10-20T16:05:48.222Z",
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.307Z"
+      "onboardedAt": "2026-10-21T14:12:09.892Z",
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:10.012Z"
     },
     "user": {
       "homeLocation": {
@@ -732,11 +823,11 @@
       "ratingCount": 0,
       "totalTrips": 0,
       "status": "active",
-      "phoneVerifiedAt": "2026-10-15T16:05:48.222Z",
+      "phoneVerifiedAt": "2026-10-16T14:12:09.892Z",
       "emailVerifiedAt": null,
       "lastActiveAt": null,
-      "createdAt": "2026-12-29T16:05:48.222Z",
-      "updatedAt": "2026-12-29T16:05:48.222Z"
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
     },
     "vehicles": [
       {
@@ -757,8 +848,99 @@
         "fitnessExpiry": "2027-11-30",
         "pucExpiry": "2027-11-30",
         "status": "active",
-        "createdAt": "2026-12-29T16:05:48.222Z",
-        "updatedAt": "2026-12-29T16:05:48.222Z"
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
+      }
+    ]
+  },
+  {
+    "driver": {
+      "currentLocation": {
+        "longitude": 85.105,
+        "latitude": 25.612
+      },
+      "id": "c0000001-0000-4000-8000-000000000002",
+      "userId": "b0000001-0000-4000-8000-000000000011",
+      "licenseNumber": "BR01 20190005567",
+      "licenseExpiry": "2028-11-15",
+      "aadhaarLast4": "9034",
+      "aadhaarVerified": true,
+      "dateOfBirth": "1990-02-03",
+      "addressLine": "Phulwari Sharif, Patna",
+      "city": "Patna",
+      "district": "Patna",
+      "state": "Bihar",
+      "pincode": "801505",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-05-04T14:12:09.892Z",
+      "rejectionReason": null,
+      "availability": "on_trip",
+      "activeVehicleId": "d0000001-0000-4000-8000-000000000002",
+      "currentBearing": 220,
+      "locationUpdatedAt": "2026-12-30T14:11:54.892Z",
+      "ratingAverage": 5,
+      "ratingCount": 0,
+      "totalTrips": 0,
+      "totalEarnings": 0,
+      "acceptanceRate": 91.2,
+      "cancellationRate": 4.3,
+      "upiId": "irfan90@okaxis",
+      "bankAccountName": "Mohammad Irfan",
+      "bankAccountLast4": "4409",
+      "bankIfsc": "PUNB0233400",
+      "onboardedAt": "2026-05-04T14:12:09.892Z",
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
+    },
+    "user": {
+      "homeLocation": {
+        "longitude": 85.085,
+        "latitude": 25.582
+      },
+      "workLocation": null,
+      "id": "b0000001-0000-4000-8000-000000000011",
+      "fullName": "Mohammad Irfan",
+      "phone": "+919973302211",
+      "email": null,
+      "profilePhotoUrl": null,
+      "preferredLanguage": "hi",
+      "city": "Patna",
+      "homeAddress": "Phulwari Sharif, Patna",
+      "workAddress": null,
+      "defaultPaymentMethod": "cash",
+      "referralCode": "IRFAN024",
+      "referredByUserId": null,
+      "ratingAverage": 5,
+      "ratingCount": 0,
+      "totalTrips": 0,
+      "status": "active",
+      "phoneVerifiedAt": "2026-04-24T14:12:09.892Z",
+      "emailVerifiedAt": null,
+      "lastActiveAt": null,
+      "createdAt": "2026-12-30T14:12:09.892Z",
+      "updatedAt": "2026-12-30T14:12:09.892Z"
+    },
+    "vehicles": [
+      {
+        "id": "d0000001-0000-4000-8000-000000000002",
+        "driverId": "c0000001-0000-4000-8000-000000000002",
+        "vehicleTypeId": "a0000001-0000-4000-8000-000000000003",
+        "registrationNumber": "BR01CX8890",
+        "make": "Maruti",
+        "model": "Swift Dzire",
+        "colour": "White",
+        "manufactureYear": 2020,
+        "rcNumber": "RC-BR01-778899",
+        "rcExpiry": "2035-07-31",
+        "insurancePolicyNumber": "IC-55447733",
+        "insuranceExpiry": "2027-01-31",
+        "permitNumber": "PMT-PAT-9903",
+        "permitExpiry": "2027-01-31",
+        "fitnessExpiry": "2027-01-31",
+        "pucExpiry": "2027-01-31",
+        "status": "active",
+        "createdAt": "2026-12-30T14:12:09.892Z",
+        "updatedAt": "2026-12-30T14:12:09.892Z"
       }
     ]
   }

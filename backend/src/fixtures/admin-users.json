@@ -8,7 +8,7 @@
     "cityScope": null,
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000003",
@@ -23,7 +23,7 @@
     ],
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000002",
@@ -36,7 +36,7 @@
     ],
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000004",
@@ -47,7 +47,7 @@
     "cityScope": null,
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z"
   },
   {
     "id": "20000001-0000-4000-8000-000000000005",
@@ -60,6 +60,6 @@
     ],
     "isActive": true,
     "lastLoginAt": null,
-    "createdAt": "2026-12-29T16:05:48.222Z"
+    "createdAt": "2026-12-30T14:12:09.892Z"
   }
 ]

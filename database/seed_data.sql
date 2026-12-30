@@ -84,7 +84,20 @@ INSERT INTO users (id, full_name, phone, email, password_hash, preferred_languag
 ('b0000001-0000-4000-8000-000000000015', 'Santosh Mahto',     '+919304112233', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna', 'Khagaul Road, Danapur, Patna', ST_SetSRID(ST_MakePoint(85.0520, 25.6290), 4326)::geography, NULL, NULL, 'cash', 'SANTOSH1', now() - interval '6 days'),
 ('b0000001-0000-4000-8000-000000000016', 'Rekha Kumari',      '+917631889022', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Gaya',  'Chandauti, Gaya', ST_SetSRID(ST_MakePoint(84.9890, 24.7770), 4326)::geography, NULL, NULL, 'cash', 'REKHA001', now() - interval '4 days'),
 ('b0000001-0000-4000-8000-000000000017', 'Imran Ansari',      '+918294660155', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Muzaffarpur', 'Brahmpura, Muzaffarpur', ST_SetSRID(ST_MakePoint(85.3790, 26.1310), 4326)::geography, NULL, NULL, 'cash', 'IMRAN001', now() - interval '2 days'),
-('b0000001-0000-4000-8000-000000000018', 'Dinesh Ram',        '+919472005588', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna', 'Bahadurpur, Patna', ST_SetSRID(ST_MakePoint(85.1680, 25.6075), 4326)::geography, NULL, NULL, 'cash', 'DINESH01', now() - interval '21 days');
+('b0000001-0000-4000-8000-000000000018', 'Dinesh Ram',        '+919472005588', NULL, crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna', 'Bahadurpur, Patna', ST_SetSRID(ST_MakePoint(85.1680, 25.6075), 4326)::geography, NULL, NULL, 'cash', 'DINESH01', now() - interval '21 days'),
+-- Two more verified auto drivers for Patna. One free auto in the whole city
+-- made dispatch untestable and the demo misleading: a wave is meant to go to
+-- three drivers at once, and the second rider to book must not collide with
+-- the first. Placed at different distances from Gandhi Maidan so the wave
+-- arrives in a believable nearest-first order.
+('b0000001-0000-4000-8000-000000000019', 'Chandan Paswan', '+919431012360', 'chandan.paswan@example.com', crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna',
+    'Rajendra Nagar, Patna', ST_SetSRID(ST_MakePoint(85.1560, 25.6090), 4326)::geography,
+    NULL, NULL,
+    'cash', 'CHANDAN19', now() - interval '210 days'),
+('b0000001-0000-4000-8000-000000000020', 'Sunita Devi',    '+919431012361', 'sunita.devi@example.com',    crypt('Sawaari@123', gen_salt('bf')), 'hi', 'Patna',
+    'Boring Road, Patna', ST_SetSRID(ST_MakePoint(85.1210, 25.6180), 4326)::geography,
+    NULL, NULL,
+    'upi', 'SUNITA20', now() - interval '150 days');
 
 -- -----------------------------------------------------------------------------
 -- Drivers
@@ -142,7 +155,17 @@ INSERT INTO drivers (id, user_id, license_number, license_expiry, aadhaar_last4,
 ('c0000001-0000-4000-8000-000000000009', 'b0000001-0000-4000-8000-000000000018', 'BR01 20190003366', CURRENT_DATE - 40, '4480', false, '1987-01-09',
     'Bahadurpur, Patna', 'Patna', 'Patna', '800026', 'rejected', NULL, NULL,
     'offline', NULL, NULL, NULL,
-    0, 100.00, 0.00, NULL, NULL, NULL, NULL, NULL);
+    0, 100.00, 0.00, NULL, NULL, NULL, NULL, NULL),
+-- Chandan and Sunita: verified, online, and free. Between them and Suresh a
+-- wave can reach the full three drivers.
+('c0000001-0000-4000-8000-000000000010', 'b0000001-0000-4000-8000-000000000019', 'BR01 20190004412', '2030-06-30', '7745', true, '1990-02-11',
+    'Rajendra Nagar, Patna', 'Patna', 'Patna', '800016', 'verified', now() - interval '205 days', '20000001-0000-4000-8000-000000000002',
+    'online', ST_SetSRID(ST_MakePoint(85.1462, 25.6141), 4326)::geography, 210.00, now() - interval '35 seconds',
+    64200.00, 91.50, 3.20, 'chandan19@ybl', 'Chandan Paswan', '6610', 'SBIN0001234', now() - interval '205 days'),
+('c0000001-0000-4000-8000-000000000011', 'b0000001-0000-4000-8000-000000000020', 'BR01 20200005590', '2031-01-31', '3390', true, '1993-11-02',
+    'Boring Road, Patna', 'Patna', 'Patna', '800001', 'verified', now() - interval '145 days', '20000001-0000-4000-8000-000000000002',
+    'online', ST_SetSRID(ST_MakePoint(85.1398, 25.6172), 4326)::geography,  75.00, now() - interval '50 seconds',
+    38750.00, 88.00, 4.10, 'sunita20@okaxis', 'Sunita Devi',   '2284', 'PUNB0004567', now() - interval '145 days');
 
 UPDATE drivers
    SET rejection_reason = 'Driving licence expired on ' || to_char(license_expiry, 'DD Mon YYYY')
@@ -156,6 +179,7 @@ UPDATE drivers SET created_at = now() - interval '6 days'  WHERE id = 'c0000001-
 UPDATE drivers SET created_at = now() - interval '11 days' WHERE id = 'c0000001-0000-4000-8000-000000000007';
 UPDATE drivers SET created_at = now() - interval '2 days'  WHERE id = 'c0000001-0000-4000-8000-000000000008';
 UPDATE drivers SET created_at = now() - interval '21 days' WHERE id = 'c0000001-0000-4000-8000-000000000009';
+
 
 -- -----------------------------------------------------------------------------
 -- Vehicles
@@ -172,7 +196,10 @@ INSERT INTO vehicles (id, driver_id, vehicle_type_id, registration_number, make,
 -- the queue should show as an incomplete application.
 ('d0000001-0000-4000-8000-000000000006', 'c0000001-0000-4000-8000-000000000006', 'a0000001-0000-4000-8000-000000000002', 'BR01PA9087', 'Bajaj',  'RE Compact',  'Yellow-Green', 2022, 'RC-BR01-990011', CURRENT_DATE + 2500, 'IC-77880033', CURRENT_DATE + 300, 'PMT-PAT-6620', CURRENT_DATE + 400, CURRENT_DATE + 500, CURRENT_DATE + 200, 'pending'),
 -- Insurance lapsed, PUC nearly due: the pair the console must flag.
-('d0000001-0000-4000-8000-000000000007', 'c0000001-0000-4000-8000-000000000007', 'a0000001-0000-4000-8000-000000000001', 'BR02BK5512', 'TVS',    'Jupiter',     'Grey',         2021, 'RC-BR02-220044', CURRENT_DATE + 1800, 'IC-55220088', CURRENT_DATE - 18,  NULL,           NULL,               CURRENT_DATE + 600, CURRENT_DATE + 21,  'pending');
+('d0000001-0000-4000-8000-000000000007', 'c0000001-0000-4000-8000-000000000007', 'a0000001-0000-4000-8000-000000000001', 'BR02BK5512', 'TVS',    'Jupiter',     'Grey',         2021, 'RC-BR02-220044', CURRENT_DATE + 1800, 'IC-55220088', CURRENT_DATE - 18,  NULL,           NULL,               CURRENT_DATE + 600, CURRENT_DATE + 21,  'pending'),
+-- Their autos.
+('d0000001-0000-4000-8000-000000000010', 'c0000001-0000-4000-8000-000000000010', 'a0000001-0000-4000-8000-000000000002', 'BR01PA3356', 'Bajaj',  'RE Compact',  'Yellow-Green', 2020, 'RC-BR01-445566', '2035-06-30', 'IC-33442211', '2027-06-30', 'PMT-PAT-5538', '2027-06-30', '2027-06-30', '2027-06-30', 'active'),
+('d0000001-0000-4000-8000-000000000011', 'c0000001-0000-4000-8000-000000000011', 'a0000001-0000-4000-8000-000000000002', 'BR01PA7741', 'Piaggio','Ape City',    'Yellow-Green', 2021, 'RC-BR01-889900', '2036-01-31', 'IC-99002233', '2027-01-31', 'PMT-PAT-7714', '2027-01-31', '2027-01-31', '2027-01-31', 'active');
 
 -- An applicant's vehicle is not yet their active one: the trigger that keeps
 -- availability honest treats active_vehicle_id as "this is what they drive",

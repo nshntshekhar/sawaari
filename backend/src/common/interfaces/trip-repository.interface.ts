@@ -22,6 +22,12 @@ export interface ITripRepository extends IDataSource<Trip, Uuid> {
   findActiveForDriver(driverId: Uuid): Promise<Trip | null>;
   /** The one live trip a rider may hold, or null. */
   findActiveForRider(riderId: Uuid): Promise<Trip | null>;
+  /**
+   * Trips still waiting for a driver. The dispatcher sweeps these so a ride
+   * booked while the process was down, or one whose last wave found nobody,
+   * is picked up again instead of waiting forever.
+   */
+  findAwaitingDispatch(): Promise<Trip[]>;
   findMany(query: TripQuery): Promise<Paginated<Trip>>;
   /**
    * The console's view: hydrated with rider, driver and vehicle type, and with
