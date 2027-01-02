@@ -111,17 +111,66 @@ Requires PostgreSQL 14+ with PostGIS 3.x.
 ```bash
 createdb sawaari
 psql -d sawaari -v ON_ERROR_STOP=1 -f database/schema.sql
-psql -d sawaari -v ON_ERROR_STOP=1 -f database/seed_data.sql
+psql -d sawaari -v ON_ERROR_STOP=1 -f database/reference_data.sql
+psql -d sawaari -v ON_ERROR_STOP=1 -f database/demo_data.sql
 ```
 
-The seed ends with an assertion block. A clean load prints:
+### Reference data and demo data are two different things
+
+The seed is split in two, because a production database needs one half and must
+never receive the other.
+
+| File | Holds | In production |
+|---|---|---|
+| `reference_data.sql` | `vehicle_types`, `fare_rules`, `commission_settings` | **Required.** Without it nobody can be quoted a fare. |
+| `demo_data.sql` | People, drivers, vehicles, trips, wallets, promo codes, surge windows, support rows, and five console accounts sharing the password `Sawaari@123` | **Never.** |
+
+The test for which half a row belongs in: it is reference data if a city
+Sawaari has never operated in would still need it on day one, *and* it refers
+to no person. That is why surge windows and promo codes are demo data despite
+looking like configuration — each row records the admin who created it, and
+both are things ops decides after launch through the console, not facts about
+the world.
+
+```bash
+npm run db:reference    # safe on a live database
+npm run db:demo         # scratch and development databases only
+npm run db:seed         # both, for local work
+npm run db:reset        # schema + both, from nothing
+```
+
+`demo_data.sql` refuses to load onto a database that already holds trips, or
+one with an operator account the demo did not create — so it cannot be
+double-loaded, and it cannot be dropped onto a real deployment by a mistyped
+`DATABASE_URL`.
+
+### The first operator
+
+`reference_data.sql` deliberately creates no admin accounts: a real deployment
+must not inherit a shared demo password. Make the first operator instead with
+
+```bash
+npm run db:admin -- -v name="Amit Ranjan" -v email=amit@yourdomain.in \
+                    -v phone=+919431000001 -v role=super_admin
+```
+
+It asks for the password at a prompt rather than taking it on the command line,
+requires at least twelve characters, refuses `Sawaari@123`, and hashes it with
+pgcrypto's `crypt()` inside the database. Two caveats worth knowing: psql has no
+hidden-input prompt, so the password shows on screen as you type, and it reaches
+the server inside an ordinary statement, so check `log_statement` on a managed
+database first.
+
+`demo_data.sql` ends with an assertion block. A clean load prints:
 
 ```
 NOTICE:  Seed verified: SWR-PAT001 = ₹90.00 total, ₹13.50 commission, ₹76.50 to the driver, OTP 3457.
 ```
 
 If those numbers ever change, the load **fails** rather than quietly leaving the
-app agreeing with figures the database no longer produces.
+app agreeing with figures the database no longer produces. `reference_data.sql`
+carries the same idea without any people in it: it prices a 3 km, 12 minute
+Patna auto ride through `fn_calculate_fare` and fails the load if it is not ₹90.
 
 Before a demo, refresh the drivers' GPS fixes:
 

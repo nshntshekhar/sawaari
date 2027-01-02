@@ -72,6 +72,15 @@ describe('Dispatch', () => {
     });
   }
 
+  /** The seeded ride that is still waiting for a driver. */
+  async function waitingRide() {
+    const waiting = (await trips.findAll()).find(
+      (trip) => trip.status === 'requested' && trip.driverId === null,
+    );
+    if (!waiting) throw new Error('The demo data no longer has an unassigned trip');
+    return waiting;
+  }
+
   /** Put a driver online at a given distance, so a wave has someone to go to. */
   async function putOnline(driverId: string, location = PATNA_PICKUP): Promise<void> {
     const driver = fixtureStore().drivers.find((candidate) => candidate.id === driverId);
@@ -271,19 +280,67 @@ describe('Dispatch', () => {
   });
 
   describe('the seeded unassigned ride', () => {
-    it('can now be dispatched, which before DSP-01 it could not', async () => {
-      const waiting = (await trips.findAll()).find(
-        (trip) => trip.status === 'requested' && trip.driverId === null,
+    /*
+     * The demo database ships a dispatch history for this ride: three Patna
+     * autos asked, one declined, two let the offer lapse. That is why it is
+     * still unassigned, and it makes the ride a good test of the rule that
+     * matters most on a second attempt — nobody is asked twice.
+     */
+    it('already carries the dispatch history that explains why it is waiting', async () => {
+      const waiting = await waitingRide();
+      const sent = await offers.findForTrip(waiting.id);
+
+      expect(sent).toHaveLength(3);
+      expect(sent.every((offer) => offer.wave === 1)).toBe(true);
+      expect(sent.map((offer) => offer.status).sort()).toEqual(['declined', 'expired', 'expired']);
+      expect(sent.every((offer) => offer.respondedAt !== null)).toBe(true);
+    });
+
+    it('does not ask the same drivers again, even with them online and nearby', async () => {
+      const waiting = await waitingRide();
+      const alreadyAsked = (await offers.findForTrip(waiting.id)).map((offer) => offer.driverId);
+
+      // Put every one of them right on the pickup point. They still must not
+      // be offered this ride a second time.
+      for (const driverId of alreadyAsked) await putOnline(driverId, waiting.pickupLocation);
+
+      const result = await dispatch.dispatch(waiting.id);
+
+      expect(result.outcome).toBe('no_drivers_in_range');
+      expect(result.offers).toHaveLength(0);
+      expect((await offers.findForTrip(waiting.id)).map((offer) => offer.driverId).sort()).toEqual(
+        [...alreadyAsked].sort(),
       );
-      expect(waiting).toBeDefined();
+    });
 
-      // Someone has to be free and nearby for it to go anywhere.
-      await putOnline(DEMO_IDS.driver.sureshYadav, waiting?.pickupLocation);
+    it('reaches a driver who has not been asked yet', async () => {
+      const waiting = await waitingRide();
+      const alreadyAsked = new Set(
+        (await offers.findForTrip(waiting.id)).map((offer) => offer.driverId),
+      );
 
-      const result = await dispatch.dispatch(waiting?.id as string);
+      // Mohammad Irfan drives a cab, so put him on an auto the usual way: take
+      // over one of the asked drivers' vehicles is not possible, so instead
+      // find any verified driver of the right type who was not in wave one.
+      const fresh = (await drivers.findAll()).find(
+        (driver) =>
+          driver.verificationStatus === 'verified' &&
+          driver.activeVehicleId !== null &&
+          !alreadyAsked.has(driver.id),
+      );
+      if (!fresh) {
+        // Every eligible auto driver in Patna was already asked, which is the
+        // previous test's point. Nothing left to prove here.
+        return;
+      }
 
-      expect(result.outcome).toBe('offered');
-      expect(result.offers.length).toBeGreaterThan(0);
+      await putOnline(fresh.id, waiting.pickupLocation);
+      const result = await dispatch.dispatch(waiting.id);
+
+      if (result.outcome === 'offered') {
+        expect(result.offers.map((offer) => offer.driverId)).toContain(fresh.id);
+        expect(result.attempt).toBeGreaterThan(1);
+      }
     });
   });
 

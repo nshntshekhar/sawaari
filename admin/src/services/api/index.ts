@@ -6,8 +6,14 @@ import type {
   AdminProfile,
   AdminSession,
   AdminTrip,
+  AdminSosAlert,
+  AdminSosBoard,
+  AdminSosQuery,
+  AdminTripOffer,
   AdminTripQuery,
   Paginated,
+  ResolveSosInput,
+  TripLocation,
   TripStatusHistoryEntry,
   Uuid,
 } from '@sawaari/shared';
@@ -16,6 +22,7 @@ import { clearSession, readSession, writeSession } from '../session-store';
 import type {
   IAdminAuthService,
   IAdminDriversService,
+  IAdminSosService,
   IAdminTripsService,
   Services,
 } from '../types';
@@ -100,6 +107,35 @@ class ApiTripsService implements IAdminTripsService {
   async history(id: Uuid): Promise<TripStatusHistoryEntry[]> {
     return request<TripStatusHistoryEntry[]>(`/admin/trips/${id}/history`);
   }
+
+  async locations(id: Uuid): Promise<TripLocation[]> {
+    return request<TripLocation[]>(`/admin/trips/${id}/locations`);
+  }
+
+  async offers(id: Uuid): Promise<AdminTripOffer[]> {
+    return request<AdminTripOffer[]>(`/admin/trips/${id}/offers`);
+  }
+}
+
+
+class ApiSosService implements IAdminSosService {
+  async board(query: AdminSosQuery = {}): Promise<AdminSosBoard> {
+    return request<AdminSosBoard>('/admin/sos', {
+      params: {
+        status: query.status,
+        cities: query.cities,
+        includeClosed: query.includeClosed,
+      },
+    });
+  }
+
+  async acknowledge(id: Uuid): Promise<AdminSosAlert> {
+    return request<AdminSosAlert>(`/admin/sos/${id}/acknowledge`, { method: 'POST' });
+  }
+
+  async resolve(id: Uuid, input: ResolveSosInput): Promise<AdminSosAlert> {
+    return request<AdminSosAlert>(`/admin/sos/${id}/resolve`, { method: 'POST', body: input });
+  }
 }
 
 class ApiDriversService implements IAdminDriversService {
@@ -139,5 +175,6 @@ export const apiServices: Services = {
   auth: new ApiAuthService(),
   trips: new ApiTripsService(),
   drivers: new ApiDriversService(),
+  sos: new ApiSosService(),
   kind: 'api',
 };

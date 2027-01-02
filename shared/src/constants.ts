@@ -1,5 +1,5 @@
 /**
- * Fixed identifiers seeded by database/seed_data.sql.
+ * Fixed identifiers seeded by database/demo_data.sql.
  *
  * The mock repositories on the backend and the mock services in the app both
  * build their fixtures from these, so switching USE_MOCK_DATA off does not
@@ -39,6 +39,12 @@ export const DEMO_IDS = {
     canonical: '90000001-0000-4000-8000-000000000001',
     /** Boring Road -> Patna Airport, in progress. */
     inProgress: '90000001-0000-4000-8000-000000000002',
+    /**
+     * Kurji More -> Patna Women's College, still waiting for a driver. Ships
+     * with a dispatch history — three autos asked, one declined, two let the
+     * offer lapse — which is why it is still unassigned.
+     */
+    unassigned: '90000001-0000-4000-8000-000000000003',
   },
   rideRequest: {
     searching: '15000001-0000-4000-8000-000000000001',

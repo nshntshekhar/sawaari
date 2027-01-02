@@ -3,8 +3,10 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   AdminLiveBoard,
   AdminTrip,
+  AdminTripOffer,
   JwtPayload,
   Paginated,
+  TripLocation,
   TripStatusHistoryEntry,
 } from '@sawaari/shared';
 import { ApiDataResponse } from '../../common/decorators/api-data-response.decorator';
@@ -66,5 +68,33 @@ export class AdminTripsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<TripStatusHistoryEntry[]> {
     return this.trips.history(caller, id);
+  }
+
+  @Get(':id/locations')
+  @ApiOperation({
+    summary: 'The driver’s recorded positions for a trip, oldest first',
+    description:
+      'The GPS trail the console draws over the route. Capped, because a long ride at one ping ' +
+      'every few seconds is thousands of rows and a map with thousands of points on it is not a map.',
+  })
+  async locations(
+    @CurrentUser() caller: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<TripLocation[]> {
+    return this.trips.locations(caller, id);
+  }
+
+  @Get(':id/offers')
+  @ApiOperation({
+    summary: 'The dispatch history: who was offered this ride, who declined, who took it',
+    description:
+      'One row per offer, oldest wave first, with the driver’s name and how long they took to ' +
+      'answer. Empty for a trip booked before dispatch existed, or one a driver accepted directly.',
+  })
+  async offers(
+    @CurrentUser() caller: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<AdminTripOffer[]> {
+    return this.trips.offers(caller, id);
   }
 }

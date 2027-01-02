@@ -17,7 +17,24 @@
 
 exports.shorthands = undefined;
 
-exports.up = (pgm) => {
+/**
+ * Already applied if the table is there — the same guard the baseline uses,
+ * and for the same reason. A developer who set their database up from
+ * schema.sql has trip_offers already, because schema.sql is the current
+ * definition and carries every migration that has landed. Without this, their
+ * first `npm run db:migrate` would stop here on "relation already exists",
+ * which looks like a broken migration rather than a database that is simply
+ * ahead of the history.
+ */
+const ALREADY_APPLIED = `SELECT to_regclass('public.trip_offers') IS NOT NULL AS present`;
+
+exports.up = async (pgm) => {
+  const { rows } = await pgm.db.query(ALREADY_APPLIED);
+  if (rows[0] && rows[0].present) {
+    console.log('  trip_offers: already present — recorded as applied, DDL not re-run');
+    return;
+  }
+
   pgm.sql(`
     CREATE TYPE offer_status AS ENUM ('offered', 'accepted', 'declined', 'expired', 'superseded');
 

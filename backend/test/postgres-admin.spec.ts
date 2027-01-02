@@ -18,7 +18,7 @@ import { MockTripRepository } from '../src/modules/trips/repositories/mock-trip.
  * The last block is the one that matters: the same query put to the Postgres
  * implementation and the mock has to come back the same, because the console
  * is written once and runs against both. Point PARITY_DATABASE_URL at a
- * database freshly loaded with schema.sql and seed_data.sql.
+ * database freshly loaded with schema.sql, reference_data.sql and demo_data.sql.
  */
 const DATABASE_URL = process.env.PARITY_DATABASE_URL ?? '';
 const describeIfDb = DATABASE_URL ? describe : describe.skip;

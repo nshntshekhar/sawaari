@@ -1,7 +1,7 @@
 import { ValidationPipe, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { LIVE_TRIP_STATUSES } from '@sawaari/shared';
+import { DEMO_IDS, LIVE_TRIP_STATUSES } from '@sawaari/shared';
 import { useTestEnv } from './test-env';
 
 useTestEnv();
@@ -232,6 +232,141 @@ describe('Admin console (e2e)', () => {
         .get('/api/v1/admin/trips/not-a-uuid')
         .set('Authorization', `Bearer ${token}`)
         .expect(400);
+    });
+  });
+
+  describe('trip detail: the GPS trail', () => {
+    it('returns the canonical ride’s trail, oldest first and inside the ride', async () => {
+      const token = tokens[SUPER_ADMIN] as string;
+      const { body } = await api()
+        .get(`/api/v1/admin/trips/${DEMO_IDS.trip.canonical}/locations`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+
+      const trail = body.data as Array<{
+        tripId: string;
+        recordedAt: string;
+        location: { longitude: number; latitude: number };
+      }>;
+
+      expect(trail.length).toBeGreaterThan(1);
+      expect(trail.every((point) => point.tripId === DEMO_IDS.trip.canonical)).toBe(true);
+
+      const times = trail.map((point) => Date.parse(point.recordedAt));
+      expect(times).toEqual([...times].sort((a, b) => a - b));
+
+      // A trail that wandered outside Patna would mean the points are being
+      // read longitude-for-latitude, which a map makes obvious and a test
+      // should not have to.
+      for (const point of trail) {
+        expect(point.location.longitude).toBeGreaterThan(84);
+        expect(point.location.longitude).toBeLessThan(86);
+        expect(point.location.latitude).toBeGreaterThan(25);
+        expect(point.location.latitude).toBeLessThan(26);
+      }
+    });
+
+    it('returns an empty trail rather than a 404 for a ride with no positions', async () => {
+      const token = tokens[SUPER_ADMIN] as string;
+      const { body } = await api()
+        .get(`/api/v1/admin/trips/${DEMO_IDS.trip.unassigned}/locations`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+
+      // Nobody has driven it yet, so there is nothing to draw — which is not
+      // the same as the trip not existing, and must not read as an error.
+      expect(body.data).toEqual([]);
+    });
+
+    it('404s for a trip that does not exist', async () => {
+      const token = tokens[SUPER_ADMIN] as string;
+      await api()
+        .get('/api/v1/admin/trips/00000000-0000-4000-8000-000000000000/locations')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(404);
+    });
+
+    it('refuses a rider’s token', async () => {
+      await api()
+        .get(`/api/v1/admin/trips/${DEMO_IDS.trip.canonical}/locations`)
+        .set('Authorization', `Bearer ${riderToken}`)
+        .expect(403);
+    });
+  });
+
+  describe('trip detail: the dispatch history', () => {
+    it('shows who was offered the ride nobody took', async () => {
+      const token = tokens[SUPER_ADMIN] as string;
+      const { body } = await api()
+        .get(`/api/v1/admin/trips/${DEMO_IDS.trip.unassigned}/offers`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+
+      const offers = body.data as Array<{
+        wave: number;
+        status: string;
+        driverName: string;
+        vehicleRegistration: string | null;
+        distanceMetres: number;
+        secondsToAnswer: number | null;
+      }>;
+
+      expect(offers).toHaveLength(3);
+      expect(offers.every((offer) => offer.wave === 1)).toBe(true);
+      expect(offers.map((offer) => offer.status).sort()).toEqual([
+        'declined',
+        'expired',
+        'expired',
+      ]);
+
+      // Nearest first, which is the order dispatch offered them in.
+      const distances = offers.map((offer) => offer.distanceMetres);
+      expect(distances).toEqual([...distances].sort((a, b) => a - b));
+
+      // The names are the point: ids alone do not answer "who was asked".
+      for (const offer of offers) {
+        expect(offer.driverName).not.toBe('');
+        expect(offer.driverName).not.toBe('Unknown driver');
+        expect(offer.vehicleRegistration).toMatch(/^BR\d{2}/);
+      }
+
+      const declined = offers.find((offer) => offer.status === 'declined');
+      expect(declined?.secondsToAnswer).toBeGreaterThan(0);
+    });
+
+    it('is empty for a trip whose driver was never offered it', async () => {
+      const token = tokens[SUPER_ADMIN] as string;
+      const { body } = await api()
+        .get(`/api/v1/admin/trips/${DEMO_IDS.trip.canonical}/offers`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+
+      expect(body.data).toEqual([]);
+    });
+
+    it('keeps a city-scoped operator out of another city’s trip', async () => {
+      const token = tokens[PATNA_OPS] as string;
+
+      // Find a trip outside Patna to ask about.
+      const all = await api()
+        .get('/api/v1/admin/trips?pageSize=100')
+        .set('Authorization', `Bearer ${tokens[SUPER_ADMIN] as string}`)
+        .expect(200);
+      const elsewhere = (all.body.data.items as Array<{ id: string; city: string }>).find(
+        (trip) => trip.city !== 'Patna',
+      );
+      expect(elsewhere).toBeDefined();
+
+      await api()
+        .get(`/api/v1/admin/trips/${elsewhere?.id}/offers`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(403);
+
+      // And the trail is not a way round the same scope.
+      await api()
+        .get(`/api/v1/admin/trips/${elsewhere?.id}/locations`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(403);
     });
   });
 });

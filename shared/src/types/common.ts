@@ -86,5 +86,8 @@ export const DOMAIN_ERROR_CODE = [
   'SAWAARI_OFFER_EXPIRED',
   /** Someone else accepted first. An ordinary outcome, not a failure. */
   'SAWAARI_OFFER_GONE',
+  'SAWAARI_SOS_INVALID_TRANSITION',
+  'SAWAARI_SOS_NO_REASON',
+  'SAWAARI_SOS_NO_OPERATOR',
 ] as const;
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODE)[number];

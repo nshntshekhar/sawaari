@@ -1,0 +1,266 @@
+/*
+ * The trip detail screen.
+ *
+ * Laid out as panels in a two-column grid rather than one long page, because
+ * an operator with a rider on the phone is scanning for one fact, not reading
+ * top to bottom. The map takes the full width on the row it is on: a route is
+ * unreadable in a half column.
+ */
+
+.trip-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.trip-detail__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--ink-200);
+}
+
+.trip-detail__crumb {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+
+.trip-detail__crumb a {
+  color: var(--ink-600);
+}
+
+.trip-detail__code {
+  margin: 0;
+  font-size: var(--text-xxl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.trip-detail__meta {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-600);
+  font-size: var(--text-sm);
+}
+
+.trip-detail__notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   Panels
+   --------------------------------------------------------------------------- */
+
+.trip-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+
+/* A route in a half-width column is a route nobody can read. */
+.panel--map {
+  grid-column: 1 / -1;
+}
+
+/* Five columns of dispatch history in half a column is a squeeze; and when it
+   is empty it is one sentence, which is fine full width too. */
+.panel--dispatch {
+  grid-column: 1 / -1;
+}
+
+.panel__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-500);
+}
+
+.panel__foot {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+
+/* ---------------------------------------------------------------------------
+   Key/value lists
+   --------------------------------------------------------------------------- */
+
+.keyvals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.keyvals > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.keyvals dt {
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+}
+
+.keyvals dd {
+  margin: 0;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* ---------------------------------------------------------------------------
+   Fare breakdown
+   --------------------------------------------------------------------------- */
+
+.fare {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.fare th,
+.fare td {
+  padding: var(--space-2) 0;
+  font-weight: var(--weight-regular);
+  text-align: left;
+  border-bottom: 1px solid var(--ink-100);
+}
+
+.fare td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The two lines an operator is actually looking for: what the rider paid and
+   what the driver kept. */
+.fare__total th,
+.fare__total td {
+  font-weight: var(--weight-semibold);
+  border-bottom: 2px solid var(--ink-300);
+}
+
+/* ---------------------------------------------------------------------------
+   Timeline
+   --------------------------------------------------------------------------- */
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+/* The connecting line, drawn behind the dots rather than as its own element. */
+.timeline__item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  top: 1.1rem;
+  bottom: calc(-1 * var(--space-4));
+  width: 1px;
+  background: var(--ink-200);
+}
+
+.timeline__dot {
+  position: relative;
+  z-index: 1;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.3rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--ink-400);
+}
+
+.timeline__dot--requested {
+  border-color: var(--warning);
+}
+.timeline__dot--accepted {
+  border-color: var(--info);
+}
+.timeline__dot--arrived {
+  border-color: var(--brand-600);
+}
+.timeline__dot--in_progress {
+  border-color: var(--success);
+}
+.timeline__dot--completed {
+  border-color: var(--success);
+  background: var(--success);
+}
+.timeline__dot--cancelled {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.timeline__label {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+.timeline__when {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline__note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-600);
+}
+
+/* ---------------------------------------------------------------------------
+   Dispatch table
+   --------------------------------------------------------------------------- */
+
+.table--compact th,
+.table--compact td {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   Narrow screens
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .trip-detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .keyvals > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

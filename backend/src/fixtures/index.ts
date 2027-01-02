@@ -2,7 +2,7 @@
  * The mock data source.
  *
  * These JSON files were generated directly from a database loaded with
- * database/schema.sql + database/seed_data.sql, so the fixtures and the real
+ * database/schema.sql + reference_data.sql + demo_data.sql, so the fixtures and the real
  * tables agree row for row — including the ₹90 fare and the ₹76.50 driver
  * earning, which the database's own trigger computed.
  *
@@ -24,6 +24,9 @@ import {
   RideRequest,
   SurgeRule,
   Trip,
+  TripLocation,
+  SosAlert,
+  TripOffer,
   User,
   Vehicle,
   VehicleType,
@@ -40,6 +43,9 @@ import paymentsJson from './payments.json';
 import promoCodesJson from './promo-codes.json';
 import ratingsJson from './ratings.json';
 import rideRequestsJson from './ride-requests.json';
+import tripLocationsJson from './trip-locations.json';
+import tripOffersJson from './trip-offers.json';
+import sosAlertsJson from './sos-alerts.json';
 import surgePricingJson from './surge-pricing.json';
 import tripsJson from './trips.json';
 import usersJson from './users.json';
@@ -81,6 +87,9 @@ const TIMESTAMP_KEYS = new Set([
   'cancelledAt',
   'otpVerifiedAt',
   'expiresAt',
+  'acknowledgedAt',
+  'offeredAt',
+  'respondedAt',
   'paidAt',
   'refundedAt',
   'locationUpdatedAt',
@@ -167,6 +176,9 @@ export function loadFixtures(): {
   promoCodes: PromoCode[];
   trips: Trip[];
   rideRequests: RideRequest[];
+  tripLocations: TripLocation[];
+  tripOffers: TripOffer[];
+  sosAlerts: SosAlert[];
   wallets: Wallet[];
   walletTransactions: WalletTransaction[];
   payments: Payment[];
@@ -185,6 +197,9 @@ export function loadFixtures(): {
     promoCodes: rebase<PromoCode>(promoCodesJson),
     trips: rebase<Trip>(tripsJson),
     rideRequests: rebase<RideRequest>(rideRequestsJson),
+    tripLocations: rebase<TripLocation>(tripLocationsJson),
+    tripOffers: rebase<TripOffer>(tripOffersJson),
+    sosAlerts: rebase<SosAlert>(sosAlertsJson),
     wallets: rebase<Wallet>(walletsJson),
     walletTransactions: rebase<WalletTransaction>(walletTransactionsJson),
     payments: rebase<Payment>(paymentsJson),

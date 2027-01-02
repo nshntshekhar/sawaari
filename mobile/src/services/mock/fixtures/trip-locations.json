@@ -1,0 +1,301 @@
+[
+  {
+    "location": {
+      "longitude": 85.1445,
+      "latitude": 25.6127
+    },
+    "id": 12,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 212,
+    "speedKmph": 0,
+    "accuracyM": 6,
+    "recordedAt": "2027-01-01T03:47:00.000Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1438,
+      "latitude": 25.6121
+    },
+    "id": 13,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 214,
+    "speedKmph": 14,
+    "accuracyM": 7,
+    "recordedAt": "2027-01-01T03:48:05.454Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1427,
+      "latitude": 25.6112
+    },
+    "id": 14,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 221,
+    "speedKmph": 23,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T03:49:10.909Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1415,
+      "latitude": 25.6101
+    },
+    "id": 15,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 226,
+    "speedKmph": 27,
+    "accuracyM": 6,
+    "recordedAt": "2027-01-01T03:50:16.363Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1402,
+      "latitude": 25.609
+    },
+    "id": 16,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 231,
+    "speedKmph": 25,
+    "accuracyM": 7,
+    "recordedAt": "2027-01-01T03:51:21.818Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1393,
+      "latitude": 25.6078
+    },
+    "id": 17,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 238,
+    "speedKmph": 18,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T03:52:27.272Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1388,
+      "latitude": 25.6064
+    },
+    "id": 18,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 247,
+    "speedKmph": 9,
+    "accuracyM": 6,
+    "recordedAt": "2027-01-01T03:53:32.727Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1385,
+      "latitude": 25.6052
+    },
+    "id": 19,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 242,
+    "speedKmph": 16,
+    "accuracyM": 7,
+    "recordedAt": "2027-01-01T03:54:38.181Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1381,
+      "latitude": 25.604
+    },
+    "id": 20,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 236,
+    "speedKmph": 22,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T03:55:43.636Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1376,
+      "latitude": 25.6029
+    },
+    "id": 21,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 230,
+    "speedKmph": 19,
+    "accuracyM": 6,
+    "recordedAt": "2027-01-01T03:56:49.090Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1372,
+      "latitude": 25.602
+    },
+    "id": 22,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 225,
+    "speedKmph": 11,
+    "accuracyM": 7,
+    "recordedAt": "2027-01-01T03:57:54.545Z"
+  },
+  {
+    "location": {
+      "longitude": 85.137,
+      "latitude": 25.6015
+    },
+    "id": 23,
+    "tripId": "90000001-0000-4000-8000-000000000001",
+    "driverId": "c0000001-0000-4000-8000-000000000001",
+    "bearing": 220,
+    "speedKmph": 0,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T03:59:00.000Z"
+  },
+  {
+    "location": {
+      "longitude": 85.112,
+      "latitude": 25.6197
+    },
+    "id": 1,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 24,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:04:30.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1095,
+      "latitude": 25.6169
+    },
+    "id": 2,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 27,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:05:00.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.107,
+      "latitude": 25.6141
+    },
+    "id": 3,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 30,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:05:30.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.1045,
+      "latitude": 25.6113
+    },
+    "id": 4,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 33,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:06:00.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.102,
+      "latitude": 25.6085
+    },
+    "id": 5,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 36,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:06:30.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.0995,
+      "latitude": 25.6057
+    },
+    "id": 6,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 24,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:07:00.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.097,
+      "latitude": 25.6029
+    },
+    "id": 7,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 27,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:07:30.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.0945,
+      "latitude": 25.6001
+    },
+    "id": 8,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 30,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:08:00.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.092,
+      "latitude": 25.5973
+    },
+    "id": 9,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 33,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:08:30.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.0895,
+      "latitude": 25.5945
+    },
+    "id": 10,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 36,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:09:00.492Z"
+  },
+  {
+    "location": {
+      "longitude": 85.087,
+      "latitude": 25.5917
+    },
+    "id": 11,
+    "tripId": "90000001-0000-4000-8000-000000000002",
+    "driverId": "c0000001-0000-4000-8000-000000000002",
+    "bearing": 218,
+    "speedKmph": 24,
+    "accuracyM": 8,
+    "recordedAt": "2027-01-01T16:09:30.492Z"
+  }
+]

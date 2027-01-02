@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIVE_TRIP_STATUSES } from '@sawaari/shared';
+import { DEMO_IDS, LIVE_TRIP_STATUSES } from '@sawaari/shared';
 import type { AdminDriver } from '@sawaari/shared';
 import { mockServices } from '../src/services/mock';
 import { resetMockStore } from '../src/services/mock/store';
@@ -238,6 +238,71 @@ describe('mock trip history', () => {
     await expect(
       mockServices.trips.findOne('00000000-0000-4000-8000-000000000000'),
     ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('mock trip detail', () => {
+  beforeEach(async () => {
+    await mockServices.auth.login(SUPER_ADMIN, PASSWORD);
+  });
+
+  it('returns the canonical ride’s GPS trail, oldest first and inside Patna', async () => {
+    const trail = await mockServices.trips.locations(DEMO_IDS.trip.canonical);
+
+    expect(trail.length).toBeGreaterThan(1);
+    expect(trail.every((point) => point.tripId === DEMO_IDS.trip.canonical)).toBe(true);
+
+    const times = trail.map((point) => Date.parse(point.recordedAt));
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+
+    for (const point of trail) {
+      expect(point.location.longitude).toBeGreaterThan(84);
+      expect(point.location.longitude).toBeLessThan(86);
+      expect(point.location.latitude).toBeGreaterThan(25);
+      expect(point.location.latitude).toBeLessThan(26);
+    }
+  });
+
+  it('returns an empty trail for a ride nobody has driven', async () => {
+    expect(await mockServices.trips.locations(DEMO_IDS.trip.unassigned)).toEqual([]);
+  });
+
+  it('shows who was offered the ride nobody took, with names and plates', async () => {
+    const offers = await mockServices.trips.offers(DEMO_IDS.trip.unassigned);
+
+    expect(offers).toHaveLength(3);
+    expect(offers.map((offer) => offer.status).sort()).toEqual(['declined', 'expired', 'expired']);
+
+    const distances = offers.map((offer) => offer.distanceMetres);
+    expect(distances).toEqual([...distances].sort((a, b) => a - b));
+
+    for (const offer of offers) {
+      expect(offer.driverName).not.toBe('Unknown driver');
+      expect(offer.vehicleRegistration).toMatch(/^BR\d{2}/);
+    }
+
+    expect(offers.find((offer) => offer.status === 'declined')?.secondsToAnswer).toBeGreaterThan(0);
+  });
+
+  it('has no dispatch history for a ride whose driver was assigned directly', async () => {
+    expect(await mockServices.trips.offers(DEMO_IDS.trip.canonical)).toEqual([]);
+  });
+
+  it('applies the city scope to the trail and the dispatch history alike', async () => {
+    const gaya = (await mockServices.trips.list({ pageSize: 100 })).items.find(
+      (trip) => trip.city !== 'Patna',
+    );
+    expect(gaya).toBeDefined();
+
+    await mockServices.auth.logout();
+    await mockServices.auth.login(PATNA_OPS, PASSWORD);
+
+    await expect(mockServices.trips.locations(gaya?.id as string)).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(mockServices.trips.offers(gaya?.id as string)).rejects.toMatchObject({
+      status: 403,
+    });
   });
 });
 

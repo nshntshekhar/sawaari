@@ -9,6 +9,7 @@ import {
   Trip,
   TripDetails,
   TripQuery,
+  TripLocation,
   TripStatus,
   TripStatusHistoryEntry,
   Uuid,
@@ -39,6 +40,13 @@ export interface ITripRepository extends IDataSource<Trip, Uuid> {
   /** One trip in the same hydrated shape findManyForAdmin returns. */
   findDetailsForAdmin(id: Uuid): Promise<AdminTrip | null>;
   findStatusHistory(tripId: Uuid): Promise<TripStatusHistoryEntry[]>;
+  /**
+   * The driver's recorded positions for a trip, oldest first — the GPS trail
+   * the console draws. Capped, because a long ride at one ping every four
+   * seconds is thousands of rows and nobody reads a map with thousands of
+   * points on it.
+   */
+  findLocations(tripId: Uuid, limit?: number): Promise<TripLocation[]>;
 
   create(input: CreateTripInput): Promise<Trip>;
   updateStatus(id: Uuid, status: TripStatus): Promise<Trip>;

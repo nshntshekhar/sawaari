@@ -6,8 +6,14 @@ import type {
   AdminProfile,
   AdminSession,
   AdminTrip,
+  AdminSosAlert,
+  AdminSosBoard,
+  AdminSosQuery,
+  AdminTripOffer,
   AdminTripQuery,
   Paginated,
+  ResolveSosInput,
+  TripLocation,
   TripStatusHistoryEntry,
   Uuid,
 } from '@sawaari/shared';
@@ -34,6 +40,10 @@ export interface IAdminTripsService {
   list(query: AdminTripQuery): Promise<Paginated<AdminTrip>>;
   findOne(id: Uuid): Promise<AdminTrip>;
   history(id: Uuid): Promise<TripStatusHistoryEntry[]>;
+  /** The driver's recorded positions, oldest first. Empty for a trip with no trail. */
+  locations(id: Uuid): Promise<TripLocation[]>;
+  /** Who was offered this ride, who declined, who took it. Empty before DSP-01. */
+  offers(id: Uuid): Promise<AdminTripOffer[]>;
 }
 
 export interface IAdminDriversService {
@@ -44,10 +54,18 @@ export interface IAdminDriversService {
   reject(id: Uuid, reason: string): Promise<AdminDriver>;
 }
 
+export interface IAdminSosService {
+  /** The inbox. Open alerts first, oldest-open first within them. */
+  board(query?: AdminSosQuery): Promise<AdminSosBoard>;
+  acknowledge(id: Uuid): Promise<AdminSosAlert>;
+  resolve(id: Uuid, input: ResolveSosInput): Promise<AdminSosAlert>;
+}
+
 export interface Services {
   auth: IAdminAuthService;
   trips: IAdminTripsService;
   drivers: IAdminDriversService;
+  sos: IAdminSosService;
   /** Which implementation is in play. Rendered in the header, never branched on. */
   readonly kind: 'mock' | 'api';
 }

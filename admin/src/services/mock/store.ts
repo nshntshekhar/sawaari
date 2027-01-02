@@ -1,13 +1,26 @@
-import type { AdminTrip, AdminUser, Driver, User, Vehicle, VehicleType } from '@sawaari/shared';
+import type {
+  AdminTrip,
+  AdminSosAlert,
+  AdminTripOffer,
+  AdminUser,
+  Driver,
+  TripLocation,
+  User,
+  Vehicle,
+  VehicleType,
+} from '@sawaari/shared';
 import adminUsersJson from './fixtures/admin-users.json';
 import driversJson from './fixtures/drivers.json';
 import tripsJson from './fixtures/trips.json';
+import tripLocationsJson from './fixtures/trip-locations.json';
+import sosAlertsJson from './fixtures/sos-alerts.json';
+import tripOffersJson from './fixtures/trip-offers.json';
 import vehicleTypesJson from './fixtures/vehicle-types.json';
 
 /**
  * The console's mock data source.
  *
- * These files are generated, not written: database/seed_data.sql loads into a
+ * These files are generated, not written: the seed files load into a
  * real Postgres, backend/tools/generate-fixtures.js reads it back, and
  * admin/tools/generate-fixtures.mjs hydrates the console's view of it. So the
  * ₹90 trip here is the ₹90 the database's own trigger computed.
@@ -70,6 +83,11 @@ const TIMESTAMP_KEYS = new Set([
   'cancelledAt',
   'otpVerifiedAt',
   'locationUpdatedAt',
+  'offeredAt',
+  'acknowledgedAt',
+  'resolvedAt',
+  'respondedAt',
+  'expiresAt',
   'driverLocationUpdatedAt',
   'lastActiveAt',
   'lastLoginAt',
@@ -116,6 +134,9 @@ export interface MockStore {
   trips: AdminTrip[];
   drivers: MockDriverApplication[];
   vehicleTypes: VehicleType[];
+  tripLocations: TripLocation[];
+  tripOffers: AdminTripOffer[];
+  sosAlerts: AdminSosAlert[];
 }
 
 let store: MockStore | null = null;
@@ -127,6 +148,9 @@ export function mockStore(): MockStore {
     trips: rebase<AdminTrip>(tripsJson),
     drivers: rebase<MockDriverApplication>(driversJson),
     vehicleTypes: vehicleTypesJson as VehicleType[],
+    tripLocations: rebase<TripLocation>(tripLocationsJson),
+    tripOffers: rebase<AdminTripOffer>(tripOffersJson),
+    sosAlerts: rebase<AdminSosAlert>(sosAlertsJson),
   };
   return store;
 }

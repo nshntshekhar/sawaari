@@ -43,17 +43,28 @@ describeIfDatabase('Dispatch rules in Postgres', () => {
     const tripId = rows[0]?.id as string;
     expect(tripId).toBeDefined();
 
+    /*
+     * Not just any free driver: one who has not already been offered this ride.
+     * The demo data ships a dispatch history for the waiting trip, and
+     * uq_trip_offers_driver_trip allows a driver one offer per trip however
+     * many waves it takes — so picking a driver from that history would fail
+     * on the insert rather than on the rule each case is actually testing.
+     */
     const { rows: drivers } = await pool.query<{ id: string; active_vehicle_id: string }>(
       `SELECT d.id, d.active_vehicle_id
          FROM drivers d
         WHERE d.verification_status = 'verified'
-          AND d.availability = 'online'
           AND d.active_vehicle_id IS NOT NULL
           AND NOT EXISTS (
             SELECT 1 FROM trips t
              WHERE t.driver_id = d.id AND trip_status_is_live(t.status)
           )
+          AND NOT EXISTS (
+            SELECT 1 FROM trip_offers o
+             WHERE o.driver_id = d.id AND o.trip_id = $1
+          )
         LIMIT 1`,
+      [tripId],
     );
     const driver = drivers[0];
     expect(driver).toBeDefined();
@@ -146,10 +157,13 @@ describeIfDatabase('Dispatch rules in Postgres', () => {
     const { tripId, driverId, vehicleId } = await waitingTrip();
 
     const { rows: others } = await pool.query<{ id: string; active_vehicle_id: string }>(
-      `SELECT id, active_vehicle_id FROM drivers
-        WHERE verification_status = 'verified' AND id <> $1 AND active_vehicle_id IS NOT NULL
+      `SELECT d.id, d.active_vehicle_id FROM drivers d
+        WHERE d.verification_status = 'verified' AND d.id <> $1 AND d.active_vehicle_id IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM trip_offers o WHERE o.driver_id = d.id AND o.trip_id = $2
+          )
         LIMIT 1`,
-      [driverId],
+      [driverId, tripId],
     );
     const second = others[0];
     expect(second).toBeDefined();

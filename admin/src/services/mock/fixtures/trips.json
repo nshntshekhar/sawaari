@@ -12,8 +12,8 @@
       "longitude": 85.1372,
       "latitude": 25.6015
     },
-    "id": "79fb88a0-4b27-4562-a612-47c767e8d996",
-    "tripCode": "SWR-AYJVNT",
+    "id": "f86ae263-e223-434a-846e-8dbc82451d97",
+    "tripCode": "SWR-8JB3U7",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000002",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -24,13 +24,13 @@
     "dropAddress": "Patna Junction, Patna",
     "actualDropAddress": "Patna Junction, Patna",
     "status": "completed",
-    "otp": "6249",
-    "otpVerifiedAt": "2026-12-30T01:54:00.000Z",
-    "requestedAt": "2026-12-30T01:50:00.000Z",
-    "acceptedAt": "2026-12-30T01:50:35.000Z",
-    "arrivedAt": "2026-12-30T01:53:00.000Z",
-    "startedAt": "2026-12-30T01:54:00.000Z",
-    "completedAt": "2026-12-30T02:12:00.000Z",
+    "otp": "4017",
+    "otpVerifiedAt": "2027-01-01T01:54:00.000Z",
+    "requestedAt": "2027-01-01T01:50:00.000Z",
+    "acceptedAt": "2027-01-01T01:50:35.000Z",
+    "arrivedAt": "2027-01-01T01:53:00.000Z",
+    "startedAt": "2027-01-01T01:54:00.000Z",
+    "completedAt": "2027-01-01T02:12:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -58,8 +58,8 @@
     "driverEarning": 106.25,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000002",
       "fullName": "Priya Singh",
@@ -74,7 +74,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -93,8 +93,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -123,7 +123,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -138,8 +138,8 @@
       "longitude": 85.112,
       "latitude": 25.6197
     },
-    "id": "e08bbfa7-9231-4b5f-94fa-0ed90b4a3543",
-    "tripCode": "SWR-U2VS7Z",
+    "id": "a5b5880b-865d-4edb-bd30-e8aefb617f32",
+    "tripCode": "SWR-VQUGRC",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000003",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -150,13 +150,13 @@
     "dropAddress": "Boring Road Chauraha, Patna",
     "actualDropAddress": "Boring Road Chauraha, Patna",
     "status": "completed",
-    "otp": "3451",
-    "otpVerifiedAt": "2026-12-30T02:39:00.000Z",
-    "requestedAt": "2026-12-30T02:35:00.000Z",
-    "acceptedAt": "2026-12-30T02:35:35.000Z",
-    "arrivedAt": "2026-12-30T02:38:00.000Z",
-    "startedAt": "2026-12-30T02:39:00.000Z",
-    "completedAt": "2026-12-30T02:54:00.000Z",
+    "otp": "9742",
+    "otpVerifiedAt": "2027-01-01T02:39:00.000Z",
+    "requestedAt": "2027-01-01T02:35:00.000Z",
+    "acceptedAt": "2027-01-01T02:35:35.000Z",
+    "arrivedAt": "2027-01-01T02:38:00.000Z",
+    "startedAt": "2027-01-01T02:39:00.000Z",
+    "completedAt": "2027-01-01T02:54:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -184,8 +184,8 @@
     "driverEarning": 90.95,
     "paymentMethod": "upi",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000003",
       "fullName": "Anjali Verma",
@@ -200,7 +200,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -219,8 +219,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -249,7 +249,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -264,8 +264,8 @@
       "longitude": 85.098,
       "latitude": 25.6115
     },
-    "id": "539233bd-fe7f-4f94-8d7f-b2342d01bdc7",
-    "tripCode": "SWR-83RGSU",
+    "id": "975b2081-8179-4f88-a995-21e88c82e55d",
+    "tripCode": "SWR-NT76W3",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000001",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -276,13 +276,13 @@
     "dropAddress": "Patna Zoo, Bailey Road",
     "actualDropAddress": "Patna Zoo, Bailey Road",
     "status": "completed",
-    "otp": "4449",
-    "otpVerifiedAt": "2026-12-30T03:24:00.000Z",
-    "requestedAt": "2026-12-30T03:20:00.000Z",
-    "acceptedAt": "2026-12-30T03:20:35.000Z",
-    "arrivedAt": "2026-12-30T03:23:00.000Z",
-    "startedAt": "2026-12-30T03:24:00.000Z",
-    "completedAt": "2026-12-30T03:35:00.000Z",
+    "otp": "8989",
+    "otpVerifiedAt": "2027-01-01T03:24:00.000Z",
+    "requestedAt": "2027-01-01T03:20:00.000Z",
+    "acceptedAt": "2027-01-01T03:20:35.000Z",
+    "arrivedAt": "2027-01-01T03:23:00.000Z",
+    "startedAt": "2027-01-01T03:24:00.000Z",
+    "completedAt": "2027-01-01T03:35:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -310,8 +310,8 @@
     "driverEarning": 67.15,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000001",
       "fullName": "Rahul Kumar",
@@ -326,7 +326,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -345,8 +345,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -375,7 +375,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -403,12 +403,12 @@
     "actualDropAddress": "Patna Junction, Patna",
     "status": "completed",
     "otp": "3457",
-    "otpVerifiedAt": "2026-12-30T03:47:00.000Z",
-    "requestedAt": "2026-12-30T03:42:00.000Z",
-    "acceptedAt": "2026-12-30T03:42:40.000Z",
-    "arrivedAt": "2026-12-30T03:46:00.000Z",
-    "startedAt": "2026-12-30T03:47:00.000Z",
-    "completedAt": "2026-12-30T03:59:00.000Z",
+    "otpVerifiedAt": "2027-01-01T03:47:00.000Z",
+    "requestedAt": "2027-01-01T03:42:00.000Z",
+    "acceptedAt": "2027-01-01T03:42:40.000Z",
+    "arrivedAt": "2027-01-01T03:46:00.000Z",
+    "startedAt": "2027-01-01T03:47:00.000Z",
+    "completedAt": "2027-01-01T03:59:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -436,8 +436,8 @@
     "driverEarning": 76.5,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000001",
       "fullName": "Rahul Kumar",
@@ -452,7 +452,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -471,8 +471,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -501,7 +501,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -516,8 +516,8 @@
       "longitude": 85.1445,
       "latitude": 25.6127
     },
-    "id": "82e5a964-b226-469c-b768-0aee8ae82f05",
-    "tripCode": "SWR-GRQX3P",
+    "id": "f98c5e19-9633-4df0-b53a-b993b17fa8d4",
+    "tripCode": "SWR-QXFFAP",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000002",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -528,13 +528,13 @@
     "dropAddress": "Gandhi Maidan, Patna",
     "actualDropAddress": "Gandhi Maidan, Patna",
     "status": "completed",
-    "otp": "2639",
-    "otpVerifiedAt": "2026-12-30T04:39:00.000Z",
-    "requestedAt": "2026-12-30T04:35:00.000Z",
-    "acceptedAt": "2026-12-30T04:35:35.000Z",
-    "arrivedAt": "2026-12-30T04:38:00.000Z",
-    "startedAt": "2026-12-30T04:39:00.000Z",
-    "completedAt": "2026-12-30T04:52:00.000Z",
+    "otp": "2066",
+    "otpVerifiedAt": "2027-01-01T04:39:00.000Z",
+    "requestedAt": "2027-01-01T04:35:00.000Z",
+    "acceptedAt": "2027-01-01T04:35:35.000Z",
+    "arrivedAt": "2027-01-01T04:38:00.000Z",
+    "startedAt": "2027-01-01T04:39:00.000Z",
+    "completedAt": "2027-01-01T04:52:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -562,8 +562,8 @@
     "driverEarning": 76.5,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000002",
       "fullName": "Priya Singh",
@@ -578,7 +578,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -597,8 +597,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -627,7 +627,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -642,8 +642,8 @@
       "longitude": 85.14,
       "latitude": 25.618
     },
-    "id": "31c73de1-0ca6-4668-b844-31b0bdd1ae00",
-    "tripCode": "SWR-PAYMS5",
+    "id": "fcc37223-b143-49f5-95cd-8dde3db206f7",
+    "tripCode": "SWR-B2QLSG",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000003",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -654,13 +654,13 @@
     "dropAddress": "Patna Womens College",
     "actualDropAddress": "Patna Womens College",
     "status": "completed",
-    "otp": "1072",
-    "otpVerifiedAt": "2026-12-30T05:29:00.000Z",
-    "requestedAt": "2026-12-30T05:25:00.000Z",
-    "acceptedAt": "2026-12-30T05:25:35.000Z",
-    "arrivedAt": "2026-12-30T05:28:00.000Z",
-    "startedAt": "2026-12-30T05:29:00.000Z",
-    "completedAt": "2026-12-30T05:43:00.000Z",
+    "otp": "2975",
+    "otpVerifiedAt": "2027-01-01T05:29:00.000Z",
+    "requestedAt": "2027-01-01T05:25:00.000Z",
+    "acceptedAt": "2027-01-01T05:25:35.000Z",
+    "arrivedAt": "2027-01-01T05:28:00.000Z",
+    "startedAt": "2027-01-01T05:29:00.000Z",
+    "completedAt": "2027-01-01T05:43:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -688,8 +688,8 @@
     "driverEarning": 83.3,
     "paymentMethod": "upi",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000003",
       "fullName": "Anjali Verma",
@@ -704,7 +704,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -723,8 +723,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -753,7 +753,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -768,8 +768,8 @@
       "longitude": 85.16,
       "latitude": 25.5867
     },
-    "id": "15b27751-5bed-427a-9c0d-479a21881b03",
-    "tripCode": "SWR-L7H36E",
+    "id": "0a308dac-1eb5-400d-926d-0d5e1f9e97db",
+    "tripCode": "SWR-P52EJB",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000001",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -780,13 +780,13 @@
     "dropAddress": "Kankarbagh Colony More, Patna",
     "actualDropAddress": "Kankarbagh Colony More, Patna",
     "status": "completed",
-    "otp": "0042",
-    "otpVerifiedAt": "2026-12-30T06:14:00.000Z",
-    "requestedAt": "2026-12-30T06:10:00.000Z",
-    "acceptedAt": "2026-12-30T06:10:35.000Z",
-    "arrivedAt": "2026-12-30T06:13:00.000Z",
-    "startedAt": "2026-12-30T06:14:00.000Z",
-    "completedAt": "2026-12-30T06:38:00.000Z",
+    "otp": "8569",
+    "otpVerifiedAt": "2027-01-01T06:14:00.000Z",
+    "requestedAt": "2027-01-01T06:10:00.000Z",
+    "acceptedAt": "2027-01-01T06:10:35.000Z",
+    "arrivedAt": "2027-01-01T06:13:00.000Z",
+    "startedAt": "2027-01-01T06:14:00.000Z",
+    "completedAt": "2027-01-01T06:38:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -814,8 +814,8 @@
     "driverEarning": 144.5,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000001",
       "fullName": "Rahul Kumar",
@@ -830,7 +830,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -849,8 +849,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -879,7 +879,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -894,8 +894,8 @@
       "longitude": 85.047,
       "latitude": 25.635
     },
-    "id": "c0b3b908-7a02-4956-9784-0e2f12fc9e58",
-    "tripCode": "SWR-X9L2L2",
+    "id": "9ebfd99b-6c28-4343-9cfa-724546650a3c",
+    "tripCode": "SWR-UGAEP6",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000002",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -906,13 +906,13 @@
     "dropAddress": "Danapur Cantonment, Patna",
     "actualDropAddress": "Danapur Cantonment, Patna",
     "status": "completed",
-    "otp": "4251",
-    "otpVerifiedAt": "2026-12-30T07:44:00.000Z",
-    "requestedAt": "2026-12-30T07:40:00.000Z",
-    "acceptedAt": "2026-12-30T07:40:35.000Z",
-    "arrivedAt": "2026-12-30T07:43:00.000Z",
-    "startedAt": "2026-12-30T07:44:00.000Z",
-    "completedAt": "2026-12-30T08:16:00.000Z",
+    "otp": "2528",
+    "otpVerifiedAt": "2027-01-01T07:44:00.000Z",
+    "requestedAt": "2027-01-01T07:40:00.000Z",
+    "acceptedAt": "2027-01-01T07:40:35.000Z",
+    "arrivedAt": "2027-01-01T07:43:00.000Z",
+    "startedAt": "2027-01-01T07:44:00.000Z",
+    "completedAt": "2027-01-01T08:16:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -940,8 +940,8 @@
     "driverEarning": 202.3,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000002",
       "fullName": "Priya Singh",
@@ -956,7 +956,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -975,8 +975,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -1005,7 +1005,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -1020,8 +1020,8 @@
       "longitude": 85.058,
       "latitude": 25.628
     },
-    "id": "cb73606a-075e-4242-a4cf-3b5294c28c01",
-    "tripCode": "SWR-6RRAZX",
+    "id": "b479fa03-1ca6-4706-a03e-71ceb3337054",
+    "tripCode": "SWR-AYY85M",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000003",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1032,13 +1032,13 @@
     "dropAddress": "Saguna More, Patna",
     "actualDropAddress": "Saguna More, Patna",
     "status": "completed",
-    "otp": "3431",
-    "otpVerifiedAt": "2026-12-30T08:59:00.000Z",
-    "requestedAt": "2026-12-30T08:55:00.000Z",
-    "acceptedAt": "2026-12-30T08:55:35.000Z",
-    "arrivedAt": "2026-12-30T08:58:00.000Z",
-    "startedAt": "2026-12-30T08:59:00.000Z",
-    "completedAt": "2026-12-30T09:07:00.000Z",
+    "otp": "0425",
+    "otpVerifiedAt": "2027-01-01T08:59:00.000Z",
+    "requestedAt": "2027-01-01T08:55:00.000Z",
+    "acceptedAt": "2027-01-01T08:55:35.000Z",
+    "arrivedAt": "2027-01-01T08:58:00.000Z",
+    "startedAt": "2027-01-01T08:59:00.000Z",
+    "completedAt": "2027-01-01T09:07:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -1066,8 +1066,8 @@
     "driverEarning": 52.7,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000003",
       "fullName": "Anjali Verma",
@@ -1082,7 +1082,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1101,8 +1101,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -1131,7 +1131,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -1146,8 +1146,8 @@
       "longitude": 85.1,
       "latitude": 25.6135
     },
-    "id": "970a4d6a-81e2-4f8d-9f8e-eb1156e7ea70",
-    "tripCode": "SWR-GWBYDD",
+    "id": "bcb84d7d-84a8-49b9-9449-5905ecf50ce8",
+    "tripCode": "SWR-KNWQXE",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000001",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1158,13 +1158,13 @@
     "dropAddress": "Bailey Road Sachivalaya",
     "actualDropAddress": "Bailey Road Sachivalaya",
     "status": "completed",
-    "otp": "8995",
-    "otpVerifiedAt": "2026-12-30T10:04:00.000Z",
-    "requestedAt": "2026-12-30T10:00:00.000Z",
-    "acceptedAt": "2026-12-30T10:00:35.000Z",
-    "arrivedAt": "2026-12-30T10:03:00.000Z",
-    "startedAt": "2026-12-30T10:04:00.000Z",
-    "completedAt": "2026-12-30T10:24:00.000Z",
+    "otp": "6992",
+    "otpVerifiedAt": "2027-01-01T10:04:00.000Z",
+    "requestedAt": "2027-01-01T10:00:00.000Z",
+    "acceptedAt": "2027-01-01T10:00:35.000Z",
+    "arrivedAt": "2027-01-01T10:03:00.000Z",
+    "startedAt": "2027-01-01T10:04:00.000Z",
+    "completedAt": "2027-01-01T10:24:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -1192,8 +1192,8 @@
     "driverEarning": 116.45,
     "paymentMethod": "upi",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000001",
       "fullName": "Rahul Kumar",
@@ -1208,7 +1208,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1227,8 +1227,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -1257,7 +1257,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -1272,8 +1272,8 @@
       "longitude": 85.133,
       "latitude": 25.6155
     },
-    "id": "da035c4d-4140-4f8b-8359-77228334ea40",
-    "tripCode": "SWR-G559NE",
+    "id": "f100fde0-b51d-4c36-a65b-12306a4018c4",
+    "tripCode": "SWR-XJAETQ",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000002",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1284,13 +1284,13 @@
     "dropAddress": "Patna Museum",
     "actualDropAddress": "Patna Museum",
     "status": "completed",
-    "otp": "2021",
-    "otpVerifiedAt": "2026-12-30T11:14:00.000Z",
-    "requestedAt": "2026-12-30T11:10:00.000Z",
-    "acceptedAt": "2026-12-30T11:10:35.000Z",
-    "arrivedAt": "2026-12-30T11:13:00.000Z",
-    "startedAt": "2026-12-30T11:14:00.000Z",
-    "completedAt": "2026-12-30T11:28:00.000Z",
+    "otp": "1841",
+    "otpVerifiedAt": "2027-01-01T11:14:00.000Z",
+    "requestedAt": "2027-01-01T11:10:00.000Z",
+    "acceptedAt": "2027-01-01T11:10:35.000Z",
+    "arrivedAt": "2027-01-01T11:13:00.000Z",
+    "startedAt": "2027-01-01T11:14:00.000Z",
+    "completedAt": "2027-01-01T11:28:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -1318,8 +1318,8 @@
     "driverEarning": 80.75,
     "paymentMethod": "cash",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000002",
       "fullName": "Priya Singh",
@@ -1334,7 +1334,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1353,8 +1353,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -1383,7 +1383,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -1398,8 +1398,8 @@
       "longitude": 85.158,
       "latitude": 25.606
     },
-    "id": "f5a4259f-171e-4b2b-9e4f-e32559f3587d",
-    "tripCode": "SWR-6NJ3FR",
+    "id": "a57d20cf-0c61-4390-88b5-fde7baab02f0",
+    "tripCode": "SWR-ZKG7QD",
     "rideRequestId": null,
     "riderId": "b0000001-0000-4000-8000-000000000003",
     "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1410,13 +1410,13 @@
     "dropAddress": "Rajendra Nagar Terminal, Patna",
     "actualDropAddress": "Rajendra Nagar Terminal, Patna",
     "status": "completed",
-    "otp": "1270",
-    "otpVerifiedAt": "2026-12-30T12:09:00.000Z",
-    "requestedAt": "2026-12-30T12:05:00.000Z",
-    "acceptedAt": "2026-12-30T12:05:35.000Z",
-    "arrivedAt": "2026-12-30T12:08:00.000Z",
-    "startedAt": "2026-12-30T12:09:00.000Z",
-    "completedAt": "2026-12-30T12:25:00.000Z",
+    "otp": "9859",
+    "otpVerifiedAt": "2027-01-01T12:09:00.000Z",
+    "requestedAt": "2027-01-01T12:05:00.000Z",
+    "acceptedAt": "2027-01-01T12:05:35.000Z",
+    "arrivedAt": "2027-01-01T12:08:00.000Z",
+    "startedAt": "2027-01-01T12:09:00.000Z",
+    "completedAt": "2027-01-01T12:25:00.000Z",
     "cancelledAt": null,
     "cancelledByType": null,
     "cancelledById": null,
@@ -1444,8 +1444,8 @@
     "driverEarning": 90.1,
     "paymentMethod": "wallet",
     "paymentStatus": "success",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000003",
       "fullName": "Anjali Verma",
@@ -1460,7 +1460,7 @@
       "phone": "+919835501234",
       "profilePhotoUrl": null,
       "ratingAverage": 5,
-      "totalTrips": 12,
+      "totalTrips": 0,
       "vehicle": {
         "id": "d0000001-0000-4000-8000-000000000001",
         "driverId": "c0000001-0000-4000-8000-000000000001",
@@ -1479,8 +1479,8 @@
         "fitnessExpiry": "2027-03-31",
         "pucExpiry": "2027-03-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -1509,7 +1509,7 @@
       "longitude": 85.141,
       "latitude": 25.615
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:49.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:10.406Z"
   },
   {
     "pickupLocation": {
@@ -1534,11 +1534,11 @@
     "actualDropAddress": null,
     "status": "in_progress",
     "otp": "8210",
-    "otpVerifiedAt": "2026-12-30T14:06:10.012Z",
-    "requestedAt": "2026-12-30T14:01:10.012Z",
-    "acceptedAt": "2026-12-30T14:02:10.012Z",
-    "arrivedAt": "2026-12-30T14:05:10.012Z",
-    "startedAt": "2026-12-30T14:06:10.012Z",
+    "otpVerifiedAt": "2027-01-01T16:04:30.492Z",
+    "requestedAt": "2027-01-01T15:59:30.492Z",
+    "acceptedAt": "2027-01-01T16:00:30.492Z",
+    "arrivedAt": "2027-01-01T16:03:30.492Z",
+    "startedAt": "2027-01-01T16:04:30.492Z",
     "completedAt": null,
     "cancelledAt": null,
     "cancelledByType": null,
@@ -1567,8 +1567,8 @@
     "driverEarning": 0,
     "paymentMethod": "upi",
     "paymentStatus": "pending",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000003",
       "fullName": "Anjali Verma",
@@ -1602,8 +1602,8 @@
         "fitnessExpiry": "2027-01-31",
         "pucExpiry": "2027-01-31",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000003",
           "code": "cab_mini",
@@ -1632,7 +1632,7 @@
       "longitude": 85.105,
       "latitude": 25.612
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:54.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:15.406Z"
   },
   {
     "pickupLocation": {
@@ -1658,9 +1658,9 @@
     "status": "arrived",
     "otp": "6628",
     "otpVerifiedAt": null,
-    "requestedAt": "2026-12-30T14:03:10.012Z",
-    "acceptedAt": "2026-12-30T14:04:10.012Z",
-    "arrivedAt": "2026-12-30T14:11:30.012Z",
+    "requestedAt": "2027-01-01T16:01:30.492Z",
+    "acceptedAt": "2027-01-01T16:02:30.492Z",
+    "arrivedAt": "2027-01-01T16:09:50.492Z",
     "startedAt": null,
     "completedAt": null,
     "cancelledAt": null,
@@ -1690,8 +1690,8 @@
     "driverEarning": 0,
     "paymentMethod": "cash",
     "paymentStatus": "pending",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000005",
       "fullName": "Sunita Devi",
@@ -1725,8 +1725,8 @@
         "fitnessExpiry": "2027-11-30",
         "pucExpiry": "2027-11-30",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000004",
           "code": "cab_sedan",
@@ -1755,7 +1755,7 @@
       "longitude": 85.388,
       "latitude": 26.121
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:10:39.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:09:00.406Z"
   },
   {
     "pickupLocation": {
@@ -1781,8 +1781,8 @@
     "status": "accepted",
     "otp": "7043",
     "otpVerifiedAt": null,
-    "requestedAt": "2026-12-30T14:08:10.012Z",
-    "acceptedAt": "2026-12-30T14:09:10.012Z",
+    "requestedAt": "2027-01-01T16:06:30.492Z",
+    "acceptedAt": "2027-01-01T16:07:30.492Z",
     "arrivedAt": null,
     "startedAt": null,
     "completedAt": null,
@@ -1813,8 +1813,8 @@
     "driverEarning": 0,
     "paymentMethod": "upi",
     "paymentStatus": "pending",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000004",
       "fullName": "Vikash Ranjan",
@@ -1848,8 +1848,8 @@
         "fitnessExpiry": "2027-09-30",
         "pucExpiry": "2027-09-30",
         "status": "active",
-        "createdAt": "2026-12-30T14:12:09.892Z",
-        "updatedAt": "2026-12-30T14:12:09.892Z",
+        "createdAt": "2027-01-01T16:10:30.406Z",
+        "updatedAt": "2027-01-01T16:10:30.406Z",
         "vehicleType": {
           "id": "a0000001-0000-4000-8000-000000000002",
           "code": "auto",
@@ -1878,7 +1878,7 @@
       "longitude": 84.9971,
       "latitude": 24.7918
     },
-    "driverLocationUpdatedAt": "2026-12-30T14:11:44.892Z"
+    "driverLocationUpdatedAt": "2027-01-01T16:10:05.406Z"
   },
   {
     "pickupLocation": {
@@ -1904,7 +1904,7 @@
     "status": "requested",
     "otp": "5192",
     "otpVerifiedAt": null,
-    "requestedAt": "2026-12-30T14:11:00.012Z",
+    "requestedAt": "2027-01-01T16:09:20.492Z",
     "acceptedAt": null,
     "arrivedAt": null,
     "startedAt": null,
@@ -1936,8 +1936,8 @@
     "driverEarning": 0,
     "paymentMethod": "cash",
     "paymentStatus": "pending",
-    "createdAt": "2026-12-30T14:12:10.012Z",
-    "updatedAt": "2026-12-30T14:12:10.012Z",
+    "createdAt": "2027-01-01T16:10:30.492Z",
+    "updatedAt": "2027-01-01T16:10:30.492Z",
     "rider": {
       "id": "b0000001-0000-4000-8000-000000000006",
       "fullName": "Manish Kumar",

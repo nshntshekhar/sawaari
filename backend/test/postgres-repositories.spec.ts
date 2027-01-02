@@ -15,7 +15,7 @@ import { PostgresWalletRepository } from '../src/modules/wallet/repositories/pos
  * The Postgres implementations, against a real database.
  *
  * Point PARITY_DATABASE_URL at a database freshly loaded with schema.sql and
- * seed_data.sql. The suite writes trips, so give it a scratch database rather
+ * the seed files. The suite writes trips, so give it a scratch database rather
  * than anything you care about.
  */
 const DATABASE_URL = process.env.PARITY_DATABASE_URL ?? '';

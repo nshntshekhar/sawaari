@@ -5,6 +5,7 @@ import { IAdminRepository } from '../../common/interfaces';
 import { repositoryProvider } from '../../common/providers/repository.provider';
 import { AppConfigModule } from '../../config/config.module';
 import { AppConfig } from '../../config/configuration';
+import { DispatchModule } from '../dispatch/dispatch.module';
 import { DriversModule } from '../drivers/drivers.module';
 import { TripsModule } from '../trips/trips.module';
 import { AdminAuthController } from './admin-auth.controller';
@@ -28,6 +29,8 @@ import { PostgresAdminRepository } from './repositories/postgres-admin.repositor
     AppConfigModule,
     TripsModule,
     DriversModule,
+    // For the trip detail screen's dispatch history: who was offered the ride.
+    DispatchModule,
     JwtModule.registerAsync({
       imports: [AppConfigModule],
       inject: [AppConfig],

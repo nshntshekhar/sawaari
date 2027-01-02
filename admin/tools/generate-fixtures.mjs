@@ -1,7 +1,7 @@
 /**
  * Builds the console's mock fixtures from the backend's.
  *
- * The chain is: database/schema.sql + seed_data.sql -> a live Postgres ->
+ * The chain is: database/schema.sql + reference_data.sql + demo_data.sql -> a live Postgres ->
  * backend/tools/generate-fixtures.js -> backend/src/fixtures/*.json -> this
  * script -> admin/src/services/mock/fixtures/*.json.
  *
@@ -27,6 +27,9 @@ const drivers = read('drivers.json');
 const vehicles = read('vehicles.json');
 const vehicleTypes = read('vehicle-types.json');
 const trips = read('trips.json');
+const tripLocations = read('trip-locations.json');
+const tripOffers = read('trip-offers.json');
+const sosAlerts = read('sos-alerts.json');
 
 const byId = (rows) => new Map(rows.map((row) => [row.id, row]));
 const userById = byId(users);
@@ -96,4 +99,69 @@ const driverApplications = drivers.map((driver) => ({
 write('admin-users.json', admins);
 write('trips.json', adminTrips);
 write('drivers.json', driverApplications);
+/*
+ * Offers carry the driver's name and plate across, because the API resolves
+ * them before the console ever sees an offer. Resolving them here too is what
+ * keeps the mock dispatch panel identical to the real one rather than merely
+ * similar.
+ */
+const adminTripOffers = tripOffers.map((offer) => {
+  const profile = driverProfile(offer.driverId);
+  const secondsToAnswer =
+    offer.respondedAt === null
+      ? null
+      : Math.max(0, Math.round((Date.parse(offer.respondedAt) - Date.parse(offer.offeredAt)) / 1000));
+  return {
+    ...offer,
+    driverName: profile?.fullName ?? 'Unknown driver',
+    driverPhone: profile?.phone ?? '',
+    vehicleRegistration: profile?.vehicle?.registrationNumber ?? null,
+    secondsToAnswer,
+  };
+});
+
 write('vehicle-types.json', vehicleTypes);
+write('trip-locations.json', tripLocations);
+write('trip-offers.json', adminTripOffers);
+
+/*
+ * Alerts go across hydrated, the same as offers: the API resolves the names,
+ * the phone numbers and the ride before the console sees one, so the mock has
+ * to hand over the same shape or the inbox would be a screenful of ids.
+ */
+const tripByIdAll = byId(trips);
+const adminSosAlerts = sosAlerts.map((alert) => {
+  const trip = alert.tripId ? tripByIdAll.get(alert.tripId) : null;
+  const riderUser = (id) => (id ? userById.get(id) ?? null : null);
+  const driverUser = (id) => {
+    const driver = id ? driverById.get(id) : null;
+    return driver ? userById.get(driver.userId) ?? null : null;
+  };
+
+  const raisedBy =
+    alert.raisedByType === 'rider' ? riderUser(alert.raisedById) : driverUser(alert.raisedById);
+  const counterpart =
+    alert.raisedByType === 'rider' ? driverUser(trip?.driverId) : riderUser(trip?.riderId);
+  const vehicle = trip?.vehicleId ? vehicleById.get(trip.vehicleId) : null;
+  const acknowledgedBy = alert.acknowledgedByAdminId
+    ? admins.find((a) => a.id === alert.acknowledgedByAdminId) ?? null
+    : null;
+
+  const closedAt = alert.resolvedAt ? Date.parse(alert.resolvedAt) : Date.now();
+
+  return {
+    ...alert,
+    raisedByName: raisedBy?.fullName ?? 'Unknown',
+    raisedByPhone: raisedBy?.phone ?? '',
+    tripCode: trip?.tripCode ?? null,
+    city: trip?.city ?? null,
+    tripStatus: trip?.status ?? null,
+    counterpartName: counterpart?.fullName ?? null,
+    counterpartPhone: counterpart?.phone ?? null,
+    vehicleRegistration: vehicle?.registrationNumber ?? null,
+    acknowledgedByName: acknowledgedBy?.fullName ?? null,
+    secondsOpen: Math.max(0, Math.round((closedAt - Date.parse(alert.createdAt)) / 1000)),
+  };
+});
+
+write('sos-alerts.json', adminSosAlerts);

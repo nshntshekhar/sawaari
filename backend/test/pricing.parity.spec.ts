@@ -25,7 +25,7 @@ import { MockVehicleRepository } from '../src/modules/vehicles/repositories/mock
  * number and get charged another. Anything that drifts shows up here.
  *
  * Opt in by pointing DATABASE_URL at a database loaded with schema.sql and
- * seed_data.sql; the suite skips itself otherwise so CI without Postgres still
+ * the seed files; the suite skips itself otherwise so CI without Postgres still
  * runs green.
  *
  *   DATABASE_URL=postgres://sawaari@localhost:5432/sawaari npm test

@@ -2,8 +2,10 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type {
   AdminLiveBoard,
   AdminTrip,
+  AdminTripOffer,
   AdminTripQuery,
   Paginated,
+  TripLocation,
   TripStatusHistoryEntry,
   Uuid,
 } from '@sawaari/shared';
@@ -24,6 +26,8 @@ export const tripKeys = {
   list: (query: AdminTripQuery) => ['trips', 'list', query] as const,
   detail: (id: Uuid) => ['trips', 'detail', id] as const,
   history: (id: Uuid) => ['trips', 'history', id] as const,
+  locations: (id: Uuid) => ['trips', 'locations', id] as const,
+  offers: (id: Uuid) => ['trips', 'offers', id] as const,
 };
 
 /**
@@ -69,5 +73,36 @@ export function useTripHistory(id: Uuid | undefined): UseQueryResult<TripStatusH
     queryKey: tripKeys.history(id ?? 'none'),
     queryFn: () => services.trips.history(id as Uuid),
     enabled: Boolean(id),
+  });
+}
+
+/**
+ * The GPS trail. Refetched on an interval only while the trip is still moving:
+ * a finished trip's trail cannot change, and polling it would be pure noise.
+ */
+export function useTripLocations(
+  id: Uuid | undefined,
+  options?: { live?: boolean },
+): UseQueryResult<TripLocation[]> {
+  return useQuery({
+    queryKey: tripKeys.locations(id ?? 'none'),
+    queryFn: () => services.trips.locations(id as Uuid),
+    enabled: Boolean(id),
+    refetchInterval: options?.live ? env.liveRefreshMs : false,
+    refetchIntervalInBackground: false,
+  });
+}
+
+/** Who was offered this ride. Also only worth polling while it is still waiting. */
+export function useTripOffers(
+  id: Uuid | undefined,
+  options?: { live?: boolean },
+): UseQueryResult<AdminTripOffer[]> {
+  return useQuery({
+    queryKey: tripKeys.offers(id ?? 'none'),
+    queryFn: () => services.trips.offers(id as Uuid),
+    enabled: Boolean(id),
+    refetchInterval: options?.live ? env.liveRefreshMs : false,
+    refetchIntervalInBackground: false,
   });
 }

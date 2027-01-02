@@ -25,6 +25,7 @@ import { TripsModule } from './modules/trips/trips.module';
 import { UsersModule } from './modules/users/users.module';
 import { VehiclesModule } from './modules/vehicles/vehicles.module';
 import { DispatchModule } from './modules/dispatch/dispatch.module';
+import { SosModule } from './modules/sos/sos.module';
 import { WalletModule } from './modules/wallet/wallet.module';
 
 @Module({
@@ -105,6 +106,7 @@ import { WalletModule } from './modules/wallet/wallet.module';
     RatingsModule,
     WalletModule,
     DispatchModule,
+    SosModule,
     AdminModule,
   ],
   providers: [

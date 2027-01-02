@@ -18,6 +18,14 @@ import {
   type AdminTripQuery,
   type AdminUser,
   type Paginated,
+  type AdminSosAlert,
+  type AdminSosBoard,
+  type AdminSosQuery,
+  type AdminTripOffer,
+  type ResolveSosInput,
+  type SosStatus,
+  MIN_SOS_RESOLUTION_LENGTH,
+  type TripLocation,
   type TripStatusHistoryEntry,
   type Uuid,
 } from '@sawaari/shared';
@@ -25,6 +33,7 @@ import { clearSession, readSession, writeSession } from '../session-store';
 import type {
   IAdminAuthService,
   IAdminDriversService,
+  IAdminSosService,
   IAdminTripsService,
   Services,
 } from '../types';
@@ -41,7 +50,7 @@ import { mockStore, type MockDriverApplication } from './store';
  * bug reach production looking green.
  */
 
-/** Every seeded console account shares this password; see seed_data.sql. */
+/** Every demo console account shares this password; see demo_data.sql. */
 const DEMO_PASSWORD = 'Sawaari@123';
 
 /** Matches the backend's JWT_ACCESS_EXPIRES_IN default of 15m. */
@@ -227,6 +236,22 @@ class MockTripsService implements IAdminTripsService {
       );
     }
     return entries;
+  }
+
+  async locations(id: Uuid): Promise<TripLocation[]> {
+    await sleep(LATENCY_MS / 2);
+    const trip = await this.findOne(id);
+    return mockStore()
+      .tripLocations.filter((point) => point.tripId === trip.id)
+      .sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
+  }
+
+  async offers(id: Uuid): Promise<AdminTripOffer[]> {
+    await sleep(LATENCY_MS / 2);
+    const trip = await this.findOne(id);
+    return mockStore()
+      .tripOffers.filter((offer) => offer.tripId === trip.id)
+      .sort((a, b) => a.wave - b.wave || a.distanceMetres - b.distanceMetres);
   }
 }
 
@@ -505,9 +530,161 @@ function toAdminDriver(row: MockDriverApplication): AdminDriver {
   };
 }
 
+
+/**
+ * The inbox, with the rules the database enforces.
+ *
+ * Reproduced rather than trusted to the screen, for the same reason every
+ * other mock here does it: an alert that can be closed without being picked
+ * up, or closed with no reason, would pass in fixtures mode and fail against
+ * the API — and this is the one screen where that matters most.
+ */
+class MockSosService implements IAdminSosService {
+  async board(query: AdminSosQuery = {}): Promise<AdminSosBoard> {
+    await sleep(LATENCY_MS / 2);
+    const admin = currentAdmin();
+
+    const statuses: SosStatus[] = query.status
+      ? (Array.isArray(query.status) ? query.status : [query.status])
+      : query.includeClosed
+        ? []
+        : ['raised', 'acknowledged'];
+
+    // An alert raised outside a ride has no city. It goes to every operator
+    // rather than none — the same call the API makes.
+    const visible = mockStore().sosAlerts.filter(
+      (alert) => alert.city === null || adminCanSeeCity(admin.cityScope, alert.city),
+    );
+
+    const alerts = visible
+      .filter((alert) => statuses.length === 0 || statuses.includes(alert.status))
+      .map((alert) => ({ ...alert, secondsOpen: secondsOpen(alert) }))
+      .sort(byUrgency);
+
+    const count = (status: SosStatus): number =>
+      visible.filter((alert) => alert.status === status).length;
+
+    return {
+      alerts,
+      counts: {
+        raised: count('raised'),
+        acknowledged: count('acknowledged'),
+        resolved: count('resolved'),
+        falseAlarm: count('false_alarm'),
+        open: count('raised') + count('acknowledged'),
+      },
+      cities: visibleCities(admin),
+    };
+  }
+
+  async acknowledge(id: Uuid): Promise<AdminSosAlert> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    this.requireWrite(admin);
+    const alert = this.require(id, admin);
+
+    if (alert.status !== 'raised') {
+      throw new ServiceError(
+        409,
+        alert.status === 'acknowledged'
+          ? 'Another operator has already picked this alert up.'
+          : `This alert is already ${alert.status.replace('_', ' ')}.`,
+        'SAWAARI_SOS_INVALID_TRANSITION',
+      );
+    }
+
+    alert.status = 'acknowledged';
+    alert.acknowledgedByAdminId = admin.id;
+    alert.acknowledgedByName = admin.fullName;
+    alert.acknowledgedAt = new Date().toISOString();
+    alert.updatedAt = alert.acknowledgedAt;
+    return { ...alert, secondsOpen: secondsOpen(alert) };
+  }
+
+  async resolve(id: Uuid, input: ResolveSosInput): Promise<AdminSosAlert> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    this.requireWrite(admin);
+    const alert = this.require(id, admin);
+
+    if (alert.status !== 'acknowledged') {
+      throw new ServiceError(
+        409,
+        alert.status === 'raised'
+          ? 'Acknowledge this alert before closing it — somebody has to have looked at it.'
+          : `This alert is already ${alert.status.replace('_', ' ')}.`,
+        'SAWAARI_SOS_INVALID_TRANSITION',
+      );
+    }
+    if (input.resolutionNote.trim().length < MIN_SOS_RESOLUTION_LENGTH) {
+      throw new ServiceError(
+        400,
+        `Say what it turned out to be, in at least ${MIN_SOS_RESOLUTION_LENGTH} characters.`,
+        'SAWAARI_SOS_NO_REASON',
+      );
+    }
+
+    alert.status = input.falseAlarm ? 'false_alarm' : 'resolved';
+    alert.resolutionNote = input.resolutionNote.trim();
+    alert.resolvedAt = new Date().toISOString();
+    alert.updatedAt = alert.resolvedAt;
+    return { ...alert, secondsOpen: secondsOpen(alert) };
+  }
+
+  /**
+   * The API puts this on the controller as a permission guard, so it fires
+   * before anything is read. The mock has to refuse in the same order, or a
+   * read-only operator learns the state of an alert they may not act on —
+   * and, worse, the demo teaches them they can answer one.
+   */
+  private requireWrite(admin: AdminUser): void {
+    if (!permissionsForRole(admin.role).includes('sos.write')) {
+      throw new ServiceError(
+        403,
+        'Your account can read alerts but not answer them.',
+        'SAWAARI_FORBIDDEN',
+      );
+    }
+  }
+
+  private require(id: Uuid, admin: AdminUser): AdminSosAlert {
+    const alert = mockStore().sosAlerts.find((candidate) => candidate.id === id);
+    if (!alert) throw new ServiceError(404, `SOS alert ${id} was not found`, 'SAWAARI_NOT_FOUND');
+    if (alert.city !== null) assertCityVisible(admin, alert.city);
+    return alert;
+  }
+}
+
+/** Live alerts keep counting; closed ones are frozen at how long they took. */
+const secondsOpen = (alert: AdminSosAlert): number =>
+  Math.max(
+    0,
+    Math.round(
+      ((alert.resolvedAt ? Date.parse(alert.resolvedAt) : Date.now()) -
+        Date.parse(alert.createdAt)) /
+        1000,
+    ),
+  );
+
+/**
+ * Nobody on it, then somebody on it, then done — oldest first within each. An
+ * alert still waiting for anybody outranks one another operator has already
+ * picked up. The same order the API applies.
+ */
+function byUrgency(a: AdminSosAlert, b: AdminSosAlert): number {
+  const rank = (status: SosStatus): number =>
+    status === 'raised' ? 0 : status === 'acknowledged' ? 1 : 2;
+  const ra = rank(a.status);
+  const rb = rank(b.status);
+  if (ra !== rb) return ra - rb;
+  if (ra === 2) return b.createdAt.localeCompare(a.createdAt);
+  return a.createdAt.localeCompare(b.createdAt);
+}
+
 export const mockServices: Services = {
   auth: new MockAuthService(),
   trips: new MockTripsService(),
   drivers: new MockDriversService(),
+  sos: new MockSosService(),
   kind: 'mock',
 };

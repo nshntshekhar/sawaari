@@ -10,6 +10,7 @@ import {
   Trip,
   TripDetails,
   TripQuery,
+  TripLocation,
   TripStatus,
   TripStatusHistoryEntry,
   Uuid,
@@ -91,6 +92,9 @@ const DETAIL_JOINS = `
   LEFT JOIN users du ON du.id = d.user_id
   LEFT JOIN vehicles v ON v.id = t.vehicle_id
   LEFT JOIN vehicle_types vvt ON vvt.id = v.vehicle_type_id`;
+
+/** Matches the mock; see ITripRepository.findLocations for why there is one. */
+const DEFAULT_LOCATION_LIMIT = 500;
 
 /**
  * The trips table as it really is.
@@ -294,13 +298,47 @@ export class PostgresTripRepository implements ITripRepository {
     };
   }
 
+  async findLocations(tripId: Uuid, limit = DEFAULT_LOCATION_LIMIT): Promise<TripLocation[]> {
+    /*
+     * Oldest first, so the console can draw the polyline in order. The limit is
+     * a guard rather than paging: a ride pinging every four seconds for an hour
+     * is nine hundred rows, and a map with nine hundred points on it is not a
+     * map anybody reads. If a trail ever needs to be complete, that is an
+     * export, not a screen.
+     */
+    const rows = await this.db.query<Row>(
+      `SELECT l.id, l.trip_id, l.driver_id, ${selectPoint('l.location', 'location')},
+              l.bearing, l.speed_kmph, l.accuracy_m, l.recorded_at
+         FROM trip_locations l
+        WHERE l.trip_id = $1
+        ORDER BY l.recorded_at, l.id
+        LIMIT $2`,
+      [tripId, limit],
+    );
+    return rows.map((row) => ({
+      id: toInt(row.id),
+      tripId: String(row.trip_id),
+      driverId: String(row.driver_id),
+      location: {
+        longitude: Number(row.location_lon),
+        latitude: Number(row.location_lat),
+      },
+      bearing: row.bearing === null ? null : Number(row.bearing),
+      speedKmph: row.speed_kmph === null ? null : Number(row.speed_kmph),
+      accuracyM: row.accuracy_m === null ? null : Number(row.accuracy_m),
+      recordedAt: toIsoRequired(row.recorded_at),
+    }));
+  }
+
   async findStatusHistory(tripId: Uuid): Promise<TripStatusHistoryEntry[]> {
     const rows = await this.db.query<Row>(
       `SELECT h.id, h.trip_id, h.from_status, h.to_status, h.changed_by_type, h.changed_by_id,
               ${selectPoint('h.location', 'location')}, h.note, h.created_at
          FROM trip_status_history h
         WHERE h.trip_id = $1
-        ORDER BY h.id`,
+        -- Chronological, not insertion order: the demo writes a trip's history
+        -- after the fact, and a timeline sorted by id would show it backwards.
+        ORDER BY h.created_at, h.id`,
       [tripId],
     );
     return rows.map((row) => ({

@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useMemo } from 'react';
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
 import type { LatLngBoundsExpression, LatLngExpression } from 'leaflet';
-import type { AdminTrip } from '@sawaari/shared';
+import type { AdminTrip, TripLocation } from '@sawaari/shared';
 import { env } from '../config/env';
-import { formatAge } from '../lib/time';
+import { formatAge, formatIstTime } from '../lib/time';
 import { statusLabel } from './StatusPill';
 import 'leaflet/dist/leaflet.css';
 import './trip-map.css';
@@ -38,16 +38,42 @@ const STATUS_COLOUR: Record<string, string> = {
 
 const INK_500 = '#6b7c75';
 
+/** The route actually driven, distinct from the intended straight line. */
+const TRAIL_COLOUR = '#2f6fed'; // --info
+
 interface TripMapProps {
   trips: readonly AdminTrip[];
   selectedTripId?: string | null;
   onSelect?: (tripId: string) => void;
+  /**
+   * The driver's recorded positions, drawn as the route actually taken. The
+   * straight pickup-to-drop line is what was intended; this is what happened,
+   * which is the whole reason an operator opens a finished trip.
+   */
+  trail?: readonly TripLocation[];
+  /**
+   * How far the initial fit may zoom in. The live board keeps this low so a
+   * city's worth of trips stays on screen; one trip on its own detail page
+   * wants to fill the canvas.
+   */
+  fitMaxZoom?: number;
 }
 
-export function TripMap({ trips, selectedTripId, onSelect }: TripMapProps): JSX.Element {
+export function TripMap({
+  trips,
+  selectedTripId,
+  onSelect,
+  trail,
+  fitMaxZoom = 15,
+}: TripMapProps): JSX.Element {
+  const trailPoints = useMemo<LatLngExpression[]>(
+    () => (trail ?? []).map((point) => [point.location.latitude, point.location.longitude]),
+    [trail],
+  );
+
   const points = useMemo(
-    () =>
-      trips.flatMap((trip) => {
+    () => [
+      ...trips.flatMap((trip) => {
         const coords: LatLngExpression[] = [
           [trip.pickupLocation.latitude, trip.pickupLocation.longitude],
           [trip.dropLocation.latitude, trip.dropLocation.longitude],
@@ -57,7 +83,9 @@ export function TripMap({ trips, selectedTripId, onSelect }: TripMapProps): JSX.
         }
         return coords;
       }),
-    [trips],
+      ...trailPoints,
+    ],
+    [trips, trailPoints],
   );
 
   return (
@@ -71,7 +99,39 @@ export function TripMap({ trips, selectedTripId, onSelect }: TripMapProps): JSX.
         attributionControl={false}
       >
         <TileLayer url={env.mapTileUrl} attribution={env.mapAttribution} maxZoom={19} />
-        <FitToTrips points={points} />
+        <FitToTrips points={points} maxZoom={fitMaxZoom} />
+
+        {trailPoints.length > 1 ? (
+          <Polyline
+            positions={trailPoints}
+            pathOptions={{ color: TRAIL_COLOUR, weight: 4, opacity: 0.85 }}
+          />
+        ) : null}
+
+        {/*
+          * One dot per recorded position, small enough not to swamp the line.
+          * Each carries its own time and speed, because "where was the driver
+          * at 09:23" is the question these rows exist to answer.
+          */}
+        {(trail ?? []).map((point) => (
+          <CircleMarker
+            key={point.id}
+            center={[point.location.latitude, point.location.longitude]}
+            radius={3}
+            pathOptions={{
+              color: TRAIL_COLOUR,
+              fillColor: '#fff',
+              fillOpacity: 1,
+              weight: 1.5,
+            }}
+          >
+            <Popup>
+              {formatIstTime(point.recordedAt)}
+              <br />
+              {point.speedKmph === null ? 'Speed not reported' : `${point.speedKmph} km/h`}
+            </Popup>
+          </CircleMarker>
+        ))}
 
         {trips.map((trip) => {
           const selected = trip.id === selectedTripId;
@@ -151,7 +211,13 @@ export function TripMap({ trips, selectedTripId, onSelect }: TripMapProps): JSX.
 }
 
 /** Keeps every trip in view as the board changes. */
-function FitToTrips({ points }: { points: readonly LatLngExpression[] }): null {
+function FitToTrips({
+  points,
+  maxZoom,
+}: {
+  points: readonly LatLngExpression[];
+  maxZoom: number;
+}): null {
   const map = useMap();
 
   useEffect(() => {
@@ -160,8 +226,8 @@ function FitToTrips({ points }: { points: readonly LatLngExpression[] }): null {
       map.setView(points[0] as LatLngExpression, 14);
       return;
     }
-    map.fitBounds(points as LatLngBoundsExpression, { padding: [36, 36], maxZoom: 15 });
-  }, [map, points]);
+    map.fitBounds(points as LatLngBoundsExpression, { padding: [36, 36], maxZoom });
+  }, [map, points, maxZoom]);
 
   return null;
 }

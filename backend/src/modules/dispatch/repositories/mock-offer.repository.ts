@@ -4,7 +4,11 @@ import { TripOffer, TripOfferWithTrip, Uuid } from '@sawaari/shared';
 import { DomainError } from '../../../common/errors/domain.error';
 import { TRIP_REPOSITORY } from '../../../common/constants/tokens';
 import { CreateOfferInput, IOfferRepository, ITripRepository } from '../../../common/interfaces';
+import { fixtureStore } from '../../../fixtures';
 import { secondsUntil } from './postgres-offer.repository';
+
+/** A fresh copy, so one test's offers cannot leak into the next. */
+const seededOffers = (): TripOffer[] => fixtureStore().tripOffers.map((offer) => ({ ...offer }));
 
 /**
  * trip_offers in memory, with the rules the schema enforces.
@@ -16,13 +20,20 @@ import { secondsUntil } from './postgres-offer.repository';
  */
 @Injectable()
 export class MockOfferRepository implements IOfferRepository {
-  private offers: TripOffer[] = [];
+  /*
+   * Seeded from the fixtures rather than starting empty. The demo database has
+   * a dispatch history for the unassigned ride — three drivers asked, one
+   * declined, two let it lapse — and a mock that began with nothing would show
+   * the console an empty dispatch panel where the API shows three rows. A mock
+   * that is quieter than the real thing is as misleading as one that is kinder.
+   */
+  private offers: TripOffer[] = seededOffers();
 
   constructor(@Inject(TRIP_REPOSITORY) private readonly trips: ITripRepository) {}
 
-  /** Test helper: forget every offer. */
+  /** Test helper: back to the seeded offers, forgetting anything dispatch added. */
   reset(): void {
-    this.offers = [];
+    this.offers = seededOffers();
   }
 
   async findById(id: Uuid): Promise<TripOffer | null> {

@@ -1,6 +1,6 @@
 /**
  * Regenerates backend/src/fixtures/*.json from a database loaded with
- * database/schema.sql + database/seed_data.sql.
+ * database/schema.sql + reference_data.sql + demo_data.sql.
  *
  * The fixtures are not hand-written on purpose: money in them is whatever the
  * schema's own triggers computed, so the mock data source can never drift away
@@ -40,12 +40,12 @@ const numericFields = new Set([
   'multiplier','estimatedDistanceKm','estimatedFare','surgeMultiplier','distanceKm','distanceFare','timeFare',
   'waitingCharge','nightSurcharge','surgeAmount','discountAmount','totalFare','commissionAmount','gstOnCommission',
   'driverEarning','balance','amount','balanceBefore','balanceAfter','tipAmount','refundAmount','currentBearing',
-  'speedKmph','accuracyM',
+  'speedKmph','accuracyM','bearing','distanceMetres',
 ]);
 const intFields = new Set([
   'ratingCount','totalTrips','seatCapacity','displayOrder','manufactureYear','freeWaitingMinutes',
   'cancellationGraceSeconds','usageLimitTotal','usageLimitPerUser','timesUsed','estimatedDurationMinutes',
-  'durationMinutes','waitingMinutes','searchRadiusMetres','driversNotified','dispatchAttempts','dayOfWeek','score','id',
+  'durationMinutes','waitingMinutes','searchRadiusMetres','driversNotified','dispatchAttempts','dayOfWeek','score','id','wave',
 ]);
 const dateOnly = new Set(['licenseExpiry','dateOfBirth','rcExpiry','insuranceExpiry','permitExpiry','fitnessExpiry','pucExpiry']);
 
@@ -206,6 +206,34 @@ const write = (name, rows) => {
            created_at AS "createdAt", updated_at AS "updatedAt"
     FROM ride_requests ORDER BY created_at`))
     .map((r) => clean(r, [{ base: 'pickup', field: 'pickupLocation' }, { base: 'drop', field: 'dropLocation' }])));
+
+  /*
+   * Capped the same way the repositories cap it. The demo rides are short, so
+   * every point fits; the limit is here so that a fixture file cannot quietly
+   * become a megabyte of GPS if somebody seeds a long ride later.
+   */
+  write('trip-locations.json', (await q(`
+    SELECT id::int AS id, trip_id AS "tripId", driver_id AS "driverId", ${P('location', 'location')},
+           bearing, speed_kmph AS "speedKmph", accuracy_m AS "accuracyM",
+           recorded_at AS "recordedAt"
+    FROM trip_locations ORDER BY trip_id, recorded_at, id LIMIT 2000`))
+    .map((r) => clean(r, [{ base: 'location', field: 'location' }])));
+
+  write('trip-offers.json', (await q(`
+    SELECT id, trip_id AS "tripId", ride_request_id AS "rideRequestId", driver_id AS "driverId",
+           vehicle_id AS "vehicleId", wave, distance_metres AS "distanceMetres", status,
+           offered_at AS "offeredAt", expires_at AS "expiresAt", responded_at AS "respondedAt",
+           created_at AS "createdAt", updated_at AS "updatedAt"
+    FROM trip_offers ORDER BY trip_id, wave, distance_metres`)).map((r) => clean(r)));
+
+  write('sos-alerts.json', (await q(`
+    SELECT id, trip_id AS "tripId", raised_by_type AS "raisedByType", raised_by_id AS "raisedById",
+           ${P('location', 'location')}, status, note,
+           acknowledged_by_admin_id AS "acknowledgedByAdminId", acknowledged_at AS "acknowledgedAt",
+           resolved_at AS "resolvedAt", resolution_note AS "resolutionNote",
+           created_at AS "createdAt", updated_at AS "updatedAt"
+    FROM sos_alerts ORDER BY created_at`))
+    .map((r) => clean(r, [{ base: 'location', field: 'location' }])));
 
   write('wallets.json', (await q(`
     SELECT id, owner_type AS "ownerType", owner_id AS "ownerId", balance, currency,

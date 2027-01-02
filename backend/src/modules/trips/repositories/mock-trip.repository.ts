@@ -14,6 +14,7 @@ import {
   Trip,
   TripDetails,
   TripQuery,
+  TripLocation,
   TripStatus,
   TripStatusHistoryEntry,
   Uuid,
@@ -24,6 +25,9 @@ import { fixtureStore } from '../../../fixtures';
 import { PricingService } from '../../pricing/pricing.service';
 
 const TRIP_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+/** Matches the Postgres implementation; see the interface for why there is one. */
+const DEFAULT_LOCATION_LIMIT = 500;
 
 /**
  * The in-memory stand-in for the trips table AND for its triggers.
@@ -220,6 +224,13 @@ export class MockTripRepository implements ITripRepository {
 
   async findStatusHistory(tripId: Uuid): Promise<TripStatusHistoryEntry[]> {
     return this.history.filter((entry) => entry.tripId === tripId);
+  }
+
+  async findLocations(tripId: Uuid, limit = DEFAULT_LOCATION_LIMIT): Promise<TripLocation[]> {
+    return this.store.tripLocations
+      .filter((point) => point.tripId === tripId)
+      .sort((a, b) => a.recordedAt.localeCompare(b.recordedAt))
+      .slice(0, limit);
   }
 
   // -- writes --------------------------------------------------------------

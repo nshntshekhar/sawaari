@@ -3,17 +3,29 @@ import {
   AdminLiveBoard,
   AdminTrip,
   AdminTripCounts,
+  AdminTripOffer,
   AdminTripQuery,
   JwtPayload,
   LIVE_TRIP_STATUSES,
   Paginated,
+  TripLocation,
   TripStatusHistoryEntry,
   Uuid,
   adminCanSeeCity,
 } from '@sawaari/shared';
-import { ADMIN_REPOSITORY, TRIP_REPOSITORY } from '../../common/constants/tokens';
+import {
+  ADMIN_REPOSITORY,
+  DRIVER_REPOSITORY,
+  OFFER_REPOSITORY,
+  TRIP_REPOSITORY,
+} from '../../common/constants/tokens';
 import { DomainError } from '../../common/errors/domain.error';
-import { IAdminRepository, ITripRepository } from '../../common/interfaces';
+import {
+  IAdminRepository,
+  IDriverRepository,
+  IOfferRepository,
+  ITripRepository,
+} from '../../common/interfaces';
 
 /** A live board page should never silently truncate; ops needs all of them. */
 const LIVE_PAGE_SIZE = 200;
@@ -31,6 +43,8 @@ export class AdminTripsService {
   constructor(
     @Inject(TRIP_REPOSITORY) private readonly trips: ITripRepository,
     @Inject(ADMIN_REPOSITORY) private readonly admins: IAdminRepository,
+    @Inject(OFFER_REPOSITORY) private readonly tripOffers: IOfferRepository,
+    @Inject(DRIVER_REPOSITORY) private readonly drivers: IDriverRepository,
   ) {}
 
   async list(caller: JwtPayload, query: AdminTripQuery): Promise<Paginated<AdminTrip>> {
@@ -71,6 +85,58 @@ export class AdminTripsService {
     return this.trips.findStatusHistory(id);
   }
 
+  async locations(caller: JwtPayload, id: Uuid): Promise<TripLocation[]> {
+    await this.assertVisibleTrip(caller, id);
+    return this.trips.findLocations(id);
+  }
+
+  /**
+   * The dispatch history: who was offered this ride, who declined, who took it.
+   *
+   * Names are resolved here rather than joined in the offer repository, so the
+   * dispatch tables stay unaware that a console exists. A trip has at most
+   * MAX_DISPATCH_ATTEMPTS * OFFER_WAVE_SIZE offers — twelve — so looking the
+   * drivers up one at a time costs nothing and keeps both implementations of
+   * the offer repository identical.
+   */
+  async offers(caller: JwtPayload, id: Uuid): Promise<AdminTripOffer[]> {
+    await this.assertVisibleTrip(caller, id);
+
+    const offers = await this.tripOffers.findForTrip(id);
+    const names = new Map<Uuid, Awaited<ReturnType<IDriverRepository['findProfile']>>>();
+
+    for (const offer of offers) {
+      if (!names.has(offer.driverId)) {
+        names.set(offer.driverId, await this.drivers.findProfile(offer.driverId));
+      }
+    }
+
+    return offers
+      .map((offer) => {
+        const profile = names.get(offer.driverId) ?? null;
+        return {
+          ...offer,
+          driverName: profile?.fullName ?? 'Unknown driver',
+          driverPhone: profile?.phone ?? '',
+          vehicleRegistration: profile?.vehicle?.registrationNumber ?? null,
+          secondsToAnswer: secondsBetween(offer.offeredAt, offer.respondedAt),
+        };
+      })
+      .sort((a, b) => a.wave - b.wave || a.distanceMetres - b.distanceMetres);
+  }
+
+  /**
+   * A trip the caller is allowed to see: 404 if there is no such trip, 403 if
+   * it is outside their city scope — the same pair `detail` and `history`
+   * already return, so the trail and the dispatch history cannot be a way
+   * round the scope.
+   */
+  private async assertVisibleTrip(caller: JwtPayload, id: Uuid): Promise<void> {
+    const trip = await this.trips.findById(id);
+    if (!trip) throw DomainError.notFound('Trip', id);
+    this.assertCityVisible(caller, trip.city);
+  }
+
   /** Every city this admin may look at. */
   async visibleCities(caller: JwtPayload): Promise<string[]> {
     const scope = caller.cityScope;
@@ -98,6 +164,12 @@ export class AdminTripsService {
       throw DomainError.forbidden(`Your account does not cover ${city}.`);
     }
   }
+}
+
+/** Whole seconds between two instants, or null if the second never happened. */
+function secondsBetween(from: string, to: string | null): number | null {
+  if (to === null) return null;
+  return Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 1000));
 }
 
 function countByStatus(trips: readonly AdminTrip[]): AdminTripCounts {

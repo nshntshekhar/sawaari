@@ -15,7 +15,7 @@ const PATNA_OPS = 'kavita.sharma@sawaari.in';
 const SUPPORT_AGENT = 'deepak.kumar@sawaari.in';
 const READ_ONLY = 'rakesh.prasad@sawaari.in';
 
-/** The seeded applicants; see the "Applicants" block in seed_data.sql. */
+/** The seeded applicants; see the "Applicants" block in demo_data.sql. */
 const CLEAN_APPLICATION = 'Santosh Mahto'; // everything in date
 const EXPIRED_INSURANCE = 'Rekha Kumari'; // insurance lapsed 18 days ago
 const INCOMPLETE = 'Imran Ansari'; // no Aadhaar, no vehicle

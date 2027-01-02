@@ -28,7 +28,7 @@ baseline migration runs, and it has to keep meaning "the beginning" for every
 database, however old.
 
 **`database/schema.sql` stays the readable, current definition.** It is still
-hand-written, still commented, and still what the README, the seed and the
+hand-written, still commented, and still what the README, the seed files and the
 fixture generator point at. So a schema change is two edits:
 
 1. change `database/schema.sql`, as you always would;
@@ -43,6 +43,13 @@ nothing has to be remembered.
 cannot deploy on a Friday. The baseline is the single exception, and it says so
 loudly rather than silently dropping the schema.
 
+**Reference data is not a migration.** `database/reference_data.sql` is the
+production half of the seed — vehicle types, fare rules, commission settings.
+It is loaded once when a database is created, and changed afterwards by
+inserting a new effective-dated row, not by editing one. A migration that adds
+a *column* to `fare_rules` belongs here; a migration that changes Patna's
+per-kilometre rate does not.
+
 **Business rules belong in triggers, not in the API alone** — the same
 convention `schema.sql` already follows. A migration that adds a table usually
 adds its triggers in the same file.
@@ -53,6 +60,7 @@ adds its triggers in the same file.
 |---|---|
 | `1735516800000_baseline.js` | Runs `database/baseline/schema.baseline.sql` — the whole schema as it stood when migrations were introduced. On a database that already has a `trips` table it records itself as applied without re-running any DDL, so an existing deployment adopts migrations without being rebuilt. Its `down` throws on purpose. |
 | `1735603200000_trip_offers.js` | Adds the `offer_status` enum and the `trip_offers` table with its indexes and triggers — the dispatch rules the database enforces on its own. Reversible. |
+| `1735689600000_sos_alert_rules.js` | Adds no columns: it adds `fn_sos_alerts_validate` and its trigger, plus the `updated_at` and audit triggers `sos_alerts` was missing. The rules — an alarm is born `raised`, cannot be closed before somebody picks it up, cannot be closed without an account of what happened, and cannot be taken off the operator who answered it — now hold against psql as well as against the API. Reversible. |
 
 ## Adopting an existing database
 

@@ -1,8 +1,16 @@
 import type { GeoPoint, IsoDate, IsoDateTime, Uuid } from './common';
-import type { AdminRole, DriverAvailability, DriverVerificationStatus } from './enums';
+import type {
+  AdminRole,
+  DriverAvailability,
+  DriverVerificationStatus,
+  SosStatus,
+  TripStatus,
+} from './enums';
 import type { AuthTokens } from './auth';
 import type { AdminUser } from './support';
 import type { TripDetails, TripQuery } from './trip';
+import type { SosAlert } from './support';
+import type { TripOffer } from './dispatch';
 
 // ---------------------------------------------------------------------------
 // Sign-in
@@ -127,6 +135,22 @@ export const adminCanSeeCity = (cityScope: string[] | null | undefined, city: st
 export interface AdminTrip extends TripDetails {
   driverLocation: GeoPoint | null;
   driverLocationUpdatedAt: IsoDateTime | null;
+}
+
+/**
+ * One dispatch offer as the console shows it.
+ *
+ * The offer itself carries only ids; an operator reading "why did this ride
+ * take four minutes to get a driver" needs the names. Resolved by the API, not
+ * by a join in the offer repository, so the dispatch tables stay unaware of the
+ * console.
+ */
+export interface AdminTripOffer extends TripOffer {
+  driverName: string;
+  driverPhone: string;
+  vehicleRegistration: string | null;
+  /** Seconds between the offer going out and the driver answering it. */
+  secondsToAnswer: number | null;
 }
 
 export interface AdminTripQuery extends TripQuery {
@@ -313,6 +337,74 @@ export interface AdminDriverBoard {
   total: number;
   totalPages: number;
 }
+
+// ---------------------------------------------------------------------------
+// SOS
+// ---------------------------------------------------------------------------
+
+/**
+ * A panic-button alert as the inbox shows it.
+ *
+ * The alert row itself holds ids and a status. An operator answering one needs
+ * to know who is in trouble, where, and which ride they are on — so the names,
+ * the phone numbers and the trip are resolved by the API before the console
+ * ever sees it. The phone numbers are the point: the first thing an operator
+ * does is call somebody.
+ */
+export interface AdminSosAlert extends SosAlert {
+  /** 'Priya Singh' — the rider or driver who pressed the button. */
+  raisedByName: string;
+  raisedByPhone: string;
+  tripCode: string | null;
+  /** Null for an alert raised outside a ride. */
+  city: string | null;
+  tripStatus: TripStatus | null;
+  /** The other party on the ride, if there is one. */
+  counterpartName: string | null;
+  counterpartPhone: string | null;
+  vehicleRegistration: string | null;
+  /** Who acknowledged it, resolved for display. */
+  acknowledgedByName: string | null;
+  /** Seconds the alert has been open, or how long it took to close. */
+  secondsOpen: number;
+}
+
+/** Counters for the inbox header. Open is the only one that matters at 2am. */
+export interface AdminSosCounts {
+  raised: number;
+  acknowledged: number;
+  resolved: number;
+  falseAlarm: number;
+  /** raised + acknowledged — the ones still needing somebody. */
+  open: number;
+}
+
+export interface AdminSosBoard {
+  alerts: AdminSosAlert[];
+  counts: AdminSosCounts;
+  cities: string[];
+}
+
+export interface AdminSosQuery {
+  status?: SosStatus | SosStatus[];
+  cities?: string[];
+  /** Include closed alerts. The inbox defaults to open ones only. */
+  includeClosed?: boolean;
+}
+
+export interface ResolveSosInput {
+  /**
+   * What it turned out to be. Written into the permanent record and read back
+   * long afterwards, which is why the minimum length is enforced in the
+   * database and not only here.
+   */
+  resolutionNote: string;
+  /** True closes it as a false alarm rather than a genuine incident. */
+  falseAlarm?: boolean;
+}
+
+/** Matches fn_sos_alerts_validate. Both sides refuse a shorter reason. */
+export const MIN_SOS_RESOLUTION_LENGTH = 10;
 
 export interface RejectDriverInput {
   /** Shown to the driver, so it has to say what to fix. */

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { AdminTrip } from '@sawaari/shared';
 import { useLiveTrips } from '../hooks/useTrips';
 import { StatusPill } from '../components/StatusPill';
@@ -144,7 +145,17 @@ export function LiveTripsPage(): JSX.Element {
                       onClick={() => setSelectedTripId(trip.id)}
                     >
                       <td>
-                        <span className="mono">{trip.tripCode}</span>
+                        {/* Clicking the row selects the trip on the map, which
+                            is what an operator watching the board wants.
+                            Opening the full trip is a deliberate act, so it
+                            lives on the code and does not also re-select. */}
+                        <Link
+                          className="mono"
+                          to={`/trips/${trip.id}`}
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {trip.tripCode}
+                        </Link>
                         <div className="cell-sub">{trip.city}</div>
                       </td>
                       <td>

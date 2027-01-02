@@ -18,10 +18,13 @@ export interface SosAlert {
   location: GeoPoint | null;
   status: SosStatus;
   note: string | null;
+  /** Which operator picked it up. Never null once status has left 'raised'. */
+  acknowledgedByAdminId: Uuid | null;
   acknowledgedAt: IsoDateTime | null;
   resolvedAt: IsoDateTime | null;
   resolutionNote: string | null;
   createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
 }
 
 export interface RaiseSosInput {

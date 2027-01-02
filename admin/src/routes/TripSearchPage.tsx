@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { TRIP_STATUS, formatInr } from '@sawaari/shared';
 import type { AdminTripQuery, TripStatus } from '@sawaari/shared';
 import { useLiveTrips, useTripSearch } from '../hooks/useTrips';
@@ -141,7 +142,12 @@ export function TripSearchPage(): JSX.Element {
                   {data.items.map((trip) => (
                     <tr key={trip.id}>
                       <td>
-                        <span className="mono">{trip.tripCode}</span>
+                        {/* The code is the handle an operator has from a rider
+                            on the phone, so it is the thing that opens the
+                            trip rather than a separate "view" column. */}
+                        <Link className="mono" to={`/trips/${trip.id}`}>
+                          {trip.tripCode}
+                        </Link>
                         <div className="cell-sub">{trip.city}</div>
                       </td>
                       <td>{formatDateTime(trip.requestedAt)}</td>

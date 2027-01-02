@@ -44,6 +44,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     group: 'Operations',
     permissions: ['sos.read'],
     tracker: 'OPS-07',
+    ready: true,
     description: 'Acknowledge and resolve panic-button alerts.',
   },
   {

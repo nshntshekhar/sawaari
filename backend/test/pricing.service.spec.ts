@@ -55,7 +55,7 @@ describe('PricingService', () => {
 
   describe('the canonical ride', () => {
     // This is the assertion that keeps the app, the mockup and the database
-    // telling the same story. seed_data.sql asserts the same numbers in SQL.
+    // telling the same story. demo_data.sql asserts the same numbers in SQL.
     it('prices Gandhi Maidan -> Patna Junction at ₹90, split 40 / 32 / 18', async () => {
       const fare = await pricing.calculateFare({
         city: CANONICAL_TRIP.city,

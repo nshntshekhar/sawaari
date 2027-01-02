@@ -15,6 +15,14 @@ const timeFormatter = new Intl.DateTimeFormat('en-IN', {
   hour12: false,
 });
 
+const secondsFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: IST,
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
 const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
   timeZone: IST,
   day: '2-digit',
@@ -37,6 +45,12 @@ export const formatDate = (isoDate: string): string =>
 
 /** '14:32' */
 export const formatTime = (iso: string): string => timeFormatter.format(new Date(iso));
+
+/**
+ * '14:32:08'. GPS fixes on a trail can be seconds apart, and "which of these
+ * two dots came first" is not answerable to the minute.
+ */
+export const formatIstTime = (iso: string): string => secondsFormatter.format(new Date(iso));
 
 /** '06 Sep, 14:32' */
 export const formatDateTime = (iso: string): string => dateTimeFormatter.format(new Date(iso));

@@ -21,7 +21,7 @@ const COLUMNS = `
  *
  * The password hash never crosses into Node. pgcrypto's `crypt(candidate,
  * password_hash)` re-derives the bcrypt hash using the stored salt and
- * compares inside the database, which is also how seed_data.sql wrote it.
+ * compares inside the database, which is also how demo_data.sql wrote it.
  */
 @Injectable()
 export class PostgresAdminRepository implements IAdminRepository {

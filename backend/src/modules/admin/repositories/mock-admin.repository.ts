@@ -6,7 +6,7 @@ import { fixtureStore } from '../../../fixtures';
 /**
  * The one password every seeded console account shares.
  *
- * database/seed_data.sql writes `crypt('Sawaari@123', gen_salt('bf'))` for all
+ * database/demo_data.sql writes `crypt('Sawaari@123', gen_salt('bf'))` for all
  * five demo admins, so the mock can compare against the plaintext and stay
  * truthful to the real thing: the same five emails, the same password, the
  * same roles and city scopes. Real hashes are only ever compared inside

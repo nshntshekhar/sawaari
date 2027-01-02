@@ -33,7 +33,7 @@ esbuild, and `npm install` again.
 
 Out of the box it reads JSON fixtures and needs nothing else running. Sign in
 with any of the five demo accounts the login page lists; the password is
-`Sawaari@123`, the one `database/seed_data.sql` writes.
+`Sawaari@123`, the one `database/demo_data.sql` writes.
 
 ### Against the real API
 
@@ -83,7 +83,7 @@ bug reach production looking green. `test/mock-services.spec.ts` and
 ### Fixtures are generated, never written
 
 ```
-schema.sql + seed_data.sql
+schema.sql + reference_data.sql + demo_data.sql
   -> a real Postgres
   -> backend/tools/generate-fixtures.js   -> backend/src/fixtures/*.json
   -> admin/tools/generate-fixtures.mjs    -> admin/src/services/mock/fixtures/*.json
@@ -156,6 +156,44 @@ and the endpoint refuses. Decisions are written in a transaction with
 `app.actor_type` and `app.actor_id` set, so the schema's audit trigger records
 which operator put a driver on the road.
 
+## The SOS inbox
+
+A rider or driver holding the panic button is the one thing in this console
+that is not about logistics, so the screen is built around the two minutes
+after it goes off rather than around the record it leaves behind.
+
+**Order is by who needs somebody, not by when it arrived.** Alerts nobody has
+picked up come first, then the ones an operator already holds, oldest first
+inside each group. An alarm that has been waiting eleven minutes with nobody
+on it outranks one that arrived a moment ago and already has a name against
+it.
+
+**Both phone numbers are on the card**, as `tel:` links. The first thing an
+operator does with an alarm is telephone somebody, and making them open the
+trip to find the driver's number costs time in the only place it matters.
+
+**Closed alerts stay on the page.** An inbox that empties itself hides the
+thing you want twenty minutes later, when somebody asks what happened. The
+tickbox only controls whether they are listed; the counters always describe
+the whole board.
+
+Two writes, both recorded:
+
+| Action | Permission | What the database insists on |
+|---|---|---|
+| Pick it up | `sos.write` | Nobody else has it already; the operator's id is stored, not just a status |
+| Close it | `sos.write` | It was picked up first, and there is an account of what happened of at least 10 characters |
+
+Those rules live in `fn_sos_alerts_validate`, not only in the service, so they
+hold against psql too — see `backend/test/postgres-sos.spec.ts`. Both writes
+run in a transaction with `app.actor_type` and `app.actor_id` set, so the
+audit log names the operator, and the mock repository reproduces every refusal
+in memory so the demo cannot teach a workflow the real system forbids.
+
+The one thing the screen deliberately does not do is let an operator reopen a
+closed alarm or take one off a colleague. If the first operator got it wrong,
+that is a second alert and a conversation, not a silent overwrite.
+
 ## Known gaps
 
 - **Document images.** The schema stores numbers and expiry dates:
@@ -163,12 +201,13 @@ which operator put a driver on the road.
   `vehicles` has none. So the verification queue checks references and dates,
   not scans. Reviewing uploaded images needs a documents table and somewhere
   to put the files — MOB-04, and a migration.
-- **Trip detail (OPS-04) does not exist**, so trip codes are text, not links.
-  The API endpoint (`GET /admin/trips/:id`) and the history endpoint are built
-  and tested; only the screen is missing.
 - **Polling, not push.** The board re-fetches every ten seconds
   (`VITE_LIVE_REFRESH_MS`). The WebSocket gateway is RT-01.
-- **Verification is the only write.** Cancelling and adjusting a trip are
+- **No alerting.** The SOS inbox is a screen somebody has to be looking at.
+  Nothing rings a phone, sends an SMS or escalates an alarm that has been
+  waiting twenty minutes. That is the single largest gap in OPS-07 and it
+  needs a channel decision before it can be built.
+- **Writes are verification and SOS.** Cancelling and adjusting a trip are
   OPS-09, suspending a driver is OPS-06, and a button that looks like it works
   but does not is worse than no button.
 - **Map tiles are OpenStreetMap's own**, which is fine for development and not

@@ -142,7 +142,7 @@ export type AdminRole = (typeof ADMIN_ROLE)[number];
 export const AUDIT_ACTION = ['insert', 'update', 'delete', 'login', 'logout', 'export'] as const;
 export type AuditAction = (typeof AUDIT_ACTION)[number];
 
-/** Vehicle type codes seeded by database/seed_data.sql. */
+/** Vehicle type codes seeded by database/reference_data.sql. */
 export const VEHICLE_TYPE_CODE = ['bike', 'auto', 'cab_mini', 'cab_sedan', 'suv'] as const;
 export type VehicleTypeCode = (typeof VEHICLE_TYPE_CODE)[number];
 

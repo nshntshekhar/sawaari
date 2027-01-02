@@ -1,0 +1,241 @@
+/*
+ * The SOS inbox.
+ *
+ * Cards rather than a table: an alarm is read one at a time, and the things
+ * an operator needs — a name, a phone number, a map — do not sit comfortably
+ * in columns. The one still waiting for somebody is given a red edge, because
+ * at 2am the screen has to say which one first from across a room.
+ */
+
+.sos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.sos__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sos__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-600);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Counters
+   -------------------------------------------------------------------------- */
+
+.sos__counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sos__count {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sos__count-value {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.sos__count-label {
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+
+.sos__count--danger .sos__count-value {
+  color: var(--danger);
+}
+.sos__count--warning .sos__count-value {
+  color: var(--accent-700);
+}
+.sos__count--success .sos__count-value {
+  color: var(--success);
+}
+
+.sos__notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Cards
+   -------------------------------------------------------------------------- */
+
+.sos__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sos__card {
+  padding: var(--space-4);
+  /* The colour is carried on an edge rather than a fill: a whole red card is
+     hard to read, and every card being coloured would mean none of them is. */
+  border-left: 4px solid var(--ink-300);
+}
+
+.sos__card--raised {
+  border-left-color: var(--danger);
+}
+.sos__card--acknowledged {
+  border-left-color: var(--warning);
+}
+.sos__card--resolved {
+  border-left-color: var(--success);
+}
+
+.sos__list--closed .sos__card {
+  opacity: 0.75;
+}
+
+.sos__card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sos__who {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.sos__when {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-600);
+}
+
+/* What the person actually said. Given room, because it is the only thing on
+   the card written by somebody in trouble. */
+.sos__note {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--ink-100);
+  font-size: var(--text-md);
+}
+
+.sos__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  align-items: start;
+}
+
+.sos__facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.sos__facts > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.sos__facts dt {
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+}
+
+.sos__facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+/* The component's own floor is 320px, sized for a route. One point needs far
+   less, and a tall empty map next to six short lines of facts just pushes the
+   next alarm off the screen. */
+.sos__map .trip-map {
+  height: auto;
+  min-height: 0;
+}
+
+.sos__map .trip-map__canvas {
+  height: 220px;
+  min-height: 0;
+  flex: none;
+}
+
+.sos__outcome {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--ink-100);
+  font-size: var(--text-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Actions
+   -------------------------------------------------------------------------- */
+
+.sos__actions {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--ink-200);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sos__actions--close {
+  gap: var(--space-3);
+}
+
+.sos__textarea {
+  resize: vertical;
+  min-height: 3rem;
+}
+
+.sos__buttons {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.sos__closed-heading {
+  margin: var(--space-4) 0 0;
+}
+
+@media (max-width: 1100px) {
+  .sos__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sos__counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sos__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
