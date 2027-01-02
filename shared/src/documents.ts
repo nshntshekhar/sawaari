@@ -36,6 +36,7 @@ export function buildDocuments(
     // 'expiring' is the nearest thing to "captured but not checked yet": worth
     // an operator's attention, not a reason to refuse on its own.
     status: driver.aadhaarLast4 ? (driver.aadhaarVerified ? 'valid' : 'expiring') : 'missing',
+    statusLabel: driver.aadhaarLast4 && !driver.aadhaarVerified ? 'Not checked' : undefined,
     daysToExpiry: null,
     photoUrl: null,
   });

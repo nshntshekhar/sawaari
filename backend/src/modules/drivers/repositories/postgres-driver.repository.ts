@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import type { PoolClient } from 'pg';
 import {
   AdminDriver,
   AdminDriverQuery,
   AdminDriverVehicle,
   AdminVerificationCounts,
+  CreateDriverInput,
   Driver,
   DriverAvailability,
   DriverLocationUpdate,
@@ -12,10 +14,13 @@ import {
   GeoPoint,
   NearbyDriver,
   Paginated,
+  UpdateDriverInput,
   Uuid,
-  buildDocuments,
   Vehicle,
+  VehicleInput,
   VehicleType,
+  buildDocuments,
+  normaliseRegistrationNumber,
 } from '@sawaari/shared';
 import { DatabaseService } from '../../../database/database.service';
 import {
@@ -39,6 +44,7 @@ type Row = Record<string, unknown>;
 const COLUMNS = `
   id, user_id, license_number, license_expiry, aadhaar_last4, aadhaar_verified, date_of_birth,
   address_line, city, district, state, pincode, verification_status, verified_at, rejection_reason,
+  suspension_reason, suspended_at,
   availability, active_vehicle_id, ${selectPoint('current_location', 'current')},
   current_bearing, location_updated_at, rating_average, rating_count, total_trips, total_earnings,
   acceptance_rate, cancellation_rate, upi_id, bank_account_name, bank_account_last4, bank_ifsc,
@@ -55,12 +61,14 @@ const ADMIN_COLUMNS = `
   d.aadhaar_last4, d.aadhaar_verified, d.date_of_birth, d.address_line, d.city, d.district,
   d.state, d.pincode, d.verification_status, d.verified_at, d.verified_by_admin_id,
   d.rejection_reason, d.availability, d.active_vehicle_id,
+  d.suspension_reason, d.suspended_at, d.suspended_by_admin_id,
   ${selectPoint('d.current_location', 'current')},
   d.current_bearing, d.location_updated_at, d.rating_average, d.rating_count, d.total_trips,
   d.total_earnings, d.acceptance_rate, d.cancellation_rate, d.upi_id, d.bank_account_name,
   d.bank_account_last4, d.bank_ifsc, d.onboarded_at, d.created_at, d.updated_at,
   u.full_name, u.phone, u.email::text AS email, u.profile_photo_url,
   va.full_name AS verified_by_admin_name,
+  sa.full_name AS suspended_by_admin_name,
   COALESCE((
     SELECT jsonb_agg(jsonb_build_object(
              'id', v.id, 'driverId', v.driver_id, 'vehicleTypeId', v.vehicle_type_id,
@@ -84,7 +92,86 @@ const ADMIN_COLUMNS = `
 const ADMIN_JOINS = `
        FROM drivers d
        JOIN users u ON u.id = d.user_id
-  LEFT JOIN admin_users va ON va.id = d.verified_by_admin_id`;
+  LEFT JOIN admin_users va ON va.id = d.verified_by_admin_id
+  LEFT JOIN admin_users sa ON sa.id = d.suspended_by_admin_id`;
+
+/**
+ * Build a `SET` clause from a partial input.
+ *
+ * `undefined` means "not sent, leave it alone"; `null` means "sent, clear
+ * it". Without that distinction a PATCH that omits a field would wipe it,
+ * which on a driver record means quietly deleting somebody's bank details.
+ */
+function assignments(fields: Record<string, unknown>): {
+  fragments: string[];
+  values: unknown[];
+} {
+  const fragments: string[] = [];
+  const values: unknown[] = [];
+  for (const [column, value] of Object.entries(fields)) {
+    if (value === undefined) continue;
+    values.push(value);
+    // $1 is always the id the caller passes first.
+    fragments.push(`${column} = $${values.length + 1}`);
+  }
+  return { fragments, values };
+}
+
+const trimmed = (value: string | undefined): string | undefined =>
+  value === undefined ? undefined : value.trim();
+
+/** Present-and-null stays null; absent stays absent; a blank string clears. */
+function nullableTrimmed<T extends object, K extends keyof T>(
+  input: T,
+  key: K,
+): string | null | undefined {
+  if (!(key in input)) return undefined;
+  const value = input[key] as unknown;
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const text = String(value).trim();
+  return text.length > 0 ? text : null;
+}
+
+function nullable<T extends object, K extends keyof T>(input: T, key: K): unknown {
+  if (!(key in input)) return undefined;
+  return input[key] ?? null;
+}
+
+/** One vehicle row, with the plate stored the way the schema's check reads it. */
+async function insertVehicle(
+  client: PoolClient,
+  driverId: Uuid,
+  input: VehicleInput,
+): Promise<Uuid> {
+  const { rows } = await client.query<{ id: string }>(
+    `INSERT INTO vehicles (
+       driver_id, vehicle_type_id, registration_number, make, model, colour,
+       manufacture_year, rc_number, rc_expiry, insurance_policy_number,
+       insurance_expiry, permit_number, permit_expiry, fitness_expiry, puc_expiry,
+       status
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'active')
+     RETURNING id`,
+    [
+      driverId,
+      input.vehicleTypeId,
+      normaliseRegistrationNumber(input.registrationNumber),
+      input.make?.trim() || null,
+      input.model?.trim() || null,
+      input.colour?.trim() || null,
+      input.manufactureYear ?? null,
+      input.rcNumber?.trim() || null,
+      input.rcExpiry || null,
+      input.insurancePolicyNumber?.trim() || null,
+      input.insuranceExpiry || null,
+      input.permitNumber?.trim() || null,
+      input.permitExpiry || null,
+      input.fitnessExpiry || null,
+      input.pucExpiry || null,
+    ],
+  );
+  return rows[0]?.id as Uuid;
+}
 
 @Injectable()
 export class PostgresDriverRepository implements IDriverRepository {
@@ -208,6 +295,8 @@ export class PostgresDriverRepository implements IDriverRepository {
       verificationStatus: row.verification_status as Driver['verificationStatus'],
       verifiedAt: toIso(row.verified_at),
       rejectionReason: toText(row.rejection_reason),
+      suspensionReason: toText(row.suspension_reason),
+      suspendedAt: toIso(row.suspended_at),
       availability: row.availability as Driver['availability'],
       activeVehicleId: toText(row.active_vehicle_id),
       currentLocation: toGeoPoint(row, 'current'),
@@ -412,7 +501,16 @@ export class PostgresDriverRepository implements IDriverRepository {
         const current = rows[0];
         if (!current) throw DomainError.notFound('Driver', id);
 
-        if (current.availability === 'on_trip') {
+        // The trips table, not drivers.availability. The column is a cache
+        // the trip trigger maintains, and OPS-06 found it can lag — a driver
+        // on a live ride reading 'online' walked straight through this.
+        const live = await client.query(
+          `SELECT 1 FROM trips
+            WHERE driver_id = $1 AND status IN ('accepted', 'arrived', 'in_progress')
+            LIMIT 1`,
+          [id],
+        );
+        if (live.rows.length > 0 || current.availability === 'on_trip') {
           throw DomainError.forbidden(
             'This driver is on a trip. Wait for it to finish before changing their verification.',
           );
@@ -431,6 +529,321 @@ export class PostgresDriverRepository implements IDriverRepository {
     );
   }
 
+  // -- OPS-06: creating, editing and suspending ------------------------------
+
+  async createWithVehicle(input: CreateDriverInput, actor: AdminActor): Promise<AdminDriver> {
+    const id = await this.db.transaction<Uuid>(
+      async (client) => {
+        // The person first. Sawaari has no signup, so this row is also the
+        // only thing that will ever let this driver sign in.
+        const user = await client.query<{ id: string }>(
+          `INSERT INTO users (full_name, phone, email, city, home_address)
+           VALUES ($1, $2, $3, $4, $5)
+           RETURNING id`,
+          [
+            input.fullName.trim(),
+            input.phone.trim(),
+            input.email?.trim() || null,
+            input.city.trim(),
+            input.addressLine?.trim() || null,
+          ],
+        );
+        const userId = user.rows[0]?.id as string;
+
+        const driver = await client.query<{ id: string }>(
+          `INSERT INTO drivers (
+             user_id, license_number, license_expiry, aadhaar_last4, date_of_birth,
+             address_line, city, district, state, pincode,
+             upi_id, bank_account_name, bank_account_last4, bank_ifsc,
+             verification_status
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,COALESCE($9,'Bihar'),$10,$11,$12,$13,$14,
+                     'documents_submitted')
+           RETURNING id`,
+          [
+            userId,
+            input.licenseNumber.trim().toUpperCase(),
+            input.licenseExpiry,
+            input.aadhaarLast4 || null,
+            input.dateOfBirth || null,
+            input.addressLine?.trim() || null,
+            input.city.trim(),
+            input.district?.trim() || null,
+            input.state?.trim() || null,
+            input.pincode || null,
+            input.upiId?.trim() || null,
+            input.bankAccountName?.trim() || null,
+            input.bankAccountLast4 || null,
+            input.bankIfsc?.trim().toUpperCase() || null,
+          ],
+        );
+        const driverId = driver.rows[0]?.id as string;
+
+        const vehicleId = await insertVehicle(client, driverId, input.vehicle);
+
+        // The vehicle is theirs and it is active, so fn_drivers_validate is
+        // satisfied. Setting it now means the verification queue sees a
+        // complete application rather than a driver with nothing to drive.
+        await client.query(`UPDATE drivers SET active_vehicle_id = $2 WHERE id = $1`, [
+          driverId,
+          vehicleId,
+        ]);
+
+        return driverId;
+      },
+      { actorType: 'admin', actorId: actor.adminId },
+    );
+
+    return this.requireAdminDriver(id);
+  }
+
+  async updateForAdmin(
+    id: Uuid,
+    input: UpdateDriverInput,
+    actor: AdminActor,
+  ): Promise<AdminDriver> {
+    await this.db.transaction(
+      async (client) => {
+        const { rows } = await client.query<{ user_id: string }>(
+          `SELECT user_id FROM drivers WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+          [id],
+        );
+        const userId = rows[0]?.user_id;
+        if (!userId) throw DomainError.notFound('Driver', id);
+
+        // The name, phone and email live on users; everything else on drivers.
+        // An operator editing "the driver" should not have to know that.
+        const userSet = assignments({
+          full_name: trimmed(input.fullName),
+          phone: trimmed(input.phone),
+          email: nullableTrimmed(input, 'email'),
+          city: trimmed(input.city),
+        });
+        if (userSet.fragments.length > 0) {
+          await client.query(
+            `UPDATE users SET ${userSet.fragments.join(', ')} WHERE id = $1`,
+            [userId, ...userSet.values],
+          );
+        }
+
+        const driverSet = assignments({
+          license_number: input.licenseNumber?.trim().toUpperCase(),
+          license_expiry: input.licenseExpiry,
+          aadhaar_last4: nullableTrimmed(input, 'aadhaarLast4'),
+          aadhaar_verified: input.aadhaarVerified,
+          date_of_birth: nullable(input, 'dateOfBirth'),
+          address_line: nullableTrimmed(input, 'addressLine'),
+          city: trimmed(input.city),
+          district: nullableTrimmed(input, 'district'),
+          state: trimmed(input.state),
+          pincode: nullableTrimmed(input, 'pincode'),
+          upi_id: nullableTrimmed(input, 'upiId'),
+          bank_account_name: nullableTrimmed(input, 'bankAccountName'),
+          bank_account_last4: nullableTrimmed(input, 'bankAccountLast4'),
+          bank_ifsc: input.bankIfsc === undefined ? undefined : input.bankIfsc?.trim().toUpperCase() ?? null,
+          active_vehicle_id: nullable(input, 'activeVehicleId'),
+        });
+        if (driverSet.fragments.length > 0) {
+          await client.query(
+            `UPDATE drivers SET ${driverSet.fragments.join(', ')} WHERE id = $1`,
+            [id, ...driverSet.values],
+          );
+        }
+      },
+      { actorType: 'admin', actorId: actor.adminId },
+    );
+
+    return this.requireAdminDriver(id);
+  }
+
+  async suspend(id: Uuid, reason: string, actor: AdminActor): Promise<AdminDriver> {
+    await this.db.transaction(
+      async (client) => {
+        // FOR UPDATE, so a driver who accepts a ride between the console
+        // rendering and the operator clicking is caught here rather than
+        // suspended out from under the rider.
+        const { rows } = await client.query<{ verification_status: string }>(
+          `SELECT verification_status::text AS verification_status
+             FROM drivers WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+          [id],
+        );
+        const current = rows[0];
+        if (!current) throw DomainError.notFound('Driver', id);
+        if (current.verification_status === 'suspended') {
+          throw new DomainError(
+            'SAWAARI_DRIVER_INVALID_TRANSITION',
+            'This driver is already suspended.',
+            HttpStatus.CONFLICT,
+          );
+        }
+
+        // Asked of the trips table, not of drivers.availability.
+        // fn_drivers_validate asks the same question, and the two must not be
+        // able to disagree — availability is a cache of this, maintained by a
+        // trigger, and a cache is exactly the wrong thing to make a safety
+        // decision from when somebody is sitting in the vehicle.
+        const live = await client.query<{ trip_code: string }>(
+          `SELECT trip_code FROM trips
+            WHERE driver_id = $1 AND status IN ('accepted', 'arrived', 'in_progress')
+            LIMIT 1`,
+          [id],
+        );
+        const trip = live.rows[0];
+        if (trip) {
+          throw new DomainError(
+            'SAWAARI_DRIVER_ON_TRIP',
+            `This driver is on trip ${trip.trip_code}. End that ride before suspending them — ` +
+              'a rider is in the vehicle.',
+            HttpStatus.CONFLICT,
+          );
+        }
+
+        await client.query(
+          `UPDATE drivers
+              SET verification_status   = 'suspended',
+                  suspension_reason     = $2,
+                  suspended_by_admin_id = $3,
+                  suspended_at          = clock_timestamp()
+            WHERE id = $1 AND deleted_at IS NULL`,
+          [id, reason, actor.adminId],
+        );
+      },
+      { actorType: 'admin', actorId: actor.adminId },
+    );
+
+    return this.requireAdminDriver(id);
+  }
+
+  async reinstate(id: Uuid, actor: AdminActor): Promise<AdminDriver> {
+    await this.db.transaction(
+      async (client) => {
+        const { rows } = await client.query<{ verification_status: string }>(
+          `SELECT verification_status::text AS verification_status
+             FROM drivers WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+          [id],
+        );
+        const current = rows[0];
+        if (!current) throw DomainError.notFound('Driver', id);
+        if (current.verification_status !== 'suspended') {
+          throw new DomainError(
+            'SAWAARI_DRIVER_INVALID_TRANSITION',
+            `This driver is ${current.verification_status}, not suspended.`,
+            HttpStatus.CONFLICT,
+          );
+        }
+
+        // The trigger clears the suspension reason; nothing here has to
+        // remember to, which is the point of it living in the schema.
+        await client.query(
+          `UPDATE drivers
+              SET verification_status = 'verified',
+                  verified_at = COALESCE(verified_at, now()),
+                  verified_by_admin_id = $2
+            WHERE id = $1 AND deleted_at IS NULL`,
+          [id, actor.adminId],
+        );
+      },
+      { actorType: 'admin', actorId: actor.adminId },
+    );
+
+    return this.requireAdminDriver(id);
+  }
+
+  async addVehicle(driverId: Uuid, input: VehicleInput, actor: AdminActor): Promise<AdminDriver> {
+    await this.db.transaction(
+      async (client) => {
+        await this.requireDriverRow(client, driverId);
+        await insertVehicle(client, driverId, input);
+      },
+      { actorType: 'admin', actorId: actor.adminId },
+    );
+    return this.requireAdminDriver(driverId);
+  }
+
+  async updateVehicle(
+    driverId: Uuid,
+    vehicleId: Uuid,
+    input: Partial<VehicleInput>,
+    actor: AdminActor,
+  ): Promise<AdminDriver> {
+    await this.db.transaction(
+      async (client) => {
+        await this.requireVehicleRow(client, driverId, vehicleId);
+
+        const set = assignments({
+          vehicle_type_id: input.vehicleTypeId,
+          registration_number:
+            input.registrationNumber === undefined
+              ? undefined
+              : normaliseRegistrationNumber(input.registrationNumber),
+          make: nullableTrimmed(input, 'make'),
+          model: nullableTrimmed(input, 'model'),
+          colour: nullableTrimmed(input, 'colour'),
+          manufacture_year: nullable(input, 'manufactureYear'),
+          rc_number: nullableTrimmed(input, 'rcNumber'),
+          rc_expiry: nullable(input, 'rcExpiry'),
+          insurance_policy_number: nullableTrimmed(input, 'insurancePolicyNumber'),
+          insurance_expiry: nullable(input, 'insuranceExpiry'),
+          permit_number: nullableTrimmed(input, 'permitNumber'),
+          permit_expiry: nullable(input, 'permitExpiry'),
+          fitness_expiry: nullable(input, 'fitnessExpiry'),
+          puc_expiry: nullable(input, 'pucExpiry'),
+        });
+        if (set.fragments.length === 0) return;
+
+        await client.query(
+          `UPDATE vehicles SET ${set.fragments.join(', ')} WHERE id = $1`,
+          [vehicleId, ...set.values],
+        );
+      },
+      { actorType: 'admin', actorId: actor.adminId },
+    );
+    return this.requireAdminDriver(driverId);
+  }
+
+  async retireVehicle(driverId: Uuid, vehicleId: Uuid, actor: AdminActor): Promise<AdminDriver> {
+    await this.db.transaction(
+      async (client) => {
+        await this.requireVehicleRow(client, driverId, vehicleId);
+        // fn_vehicles_validate refuses this while it is the driver's active
+        // vehicle, which is the rule we want: choose another one first.
+        await client.query(`UPDATE vehicles SET status = 'inactive' WHERE id = $1`, [vehicleId]);
+      },
+      { actorType: 'admin', actorId: actor.adminId },
+    );
+    return this.requireAdminDriver(driverId);
+  }
+
+  private async requireAdminDriver(id: Uuid): Promise<AdminDriver> {
+    const driver = await this.findOneForAdmin(id);
+    if (!driver) throw DomainError.notFound('Driver', id);
+    return driver;
+  }
+
+  private async requireDriverRow(client: PoolClient, driverId: Uuid): Promise<void> {
+    const { rows } = await client.query(
+      `SELECT 1 FROM drivers WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+      [driverId],
+    );
+    if (rows.length === 0) throw DomainError.notFound('Driver', driverId);
+  }
+
+  private async requireVehicleRow(
+    client: PoolClient,
+    driverId: Uuid,
+    vehicleId: Uuid,
+  ): Promise<void> {
+    const { rows } = await client.query(
+      `SELECT 1 FROM vehicles
+        WHERE id = $1 AND driver_id = $2 AND deleted_at IS NULL
+          FOR UPDATE`,
+      [vehicleId, driverId],
+    );
+    // Not found rather than forbidden: from the console this id came from
+    // this driver's own record, so a miss means it is gone, not that the
+    // operator is reaching for somebody else's vehicle.
+    if (rows.length === 0) throw DomainError.notFound('Vehicle', vehicleId);
+  }
+
   private toAdminDriver(row: Row): AdminDriver {
     const vehicles = (row.vehicles ?? []) as Vehicle[];
     const vehicleTypes = (row.vehicle_types ?? []) as VehicleType[];
@@ -444,10 +857,19 @@ export class PostgresDriverRepository implements IDriverRepository {
       model: vehicle.model,
       colour: vehicle.colour,
       manufactureYear: vehicle.manufactureYear,
+      vehicleTypeId: vehicle.vehicleTypeId,
       vehicleTypeName:
         vehicleTypes.find((type) => type.id === vehicle.vehicleTypeId)?.name ?? 'Unknown',
       status: vehicle.status,
       isActive: vehicle.id === driver.activeVehicleId,
+      rcNumber: vehicle.rcNumber,
+      rcExpiry: vehicle.rcExpiry,
+      insurancePolicyNumber: vehicle.insurancePolicyNumber,
+      insuranceExpiry: vehicle.insuranceExpiry,
+      permitNumber: vehicle.permitNumber,
+      permitExpiry: vehicle.permitExpiry,
+      fitnessExpiry: vehicle.fitnessExpiry,
+      pucExpiry: vehicle.pucExpiry,
     }));
 
     return {
@@ -470,6 +892,11 @@ export class PostgresDriverRepository implements IDriverRepository {
       verifiedByAdminName: toText(row.verified_by_admin_name),
       rejectionReason: driver.rejectionReason,
       availability: driver.availability,
+
+      suspensionReason: toText(row.suspension_reason),
+      suspendedAt: toIso(row.suspended_at),
+      suspendedByAdminId: toText(row.suspended_by_admin_id),
+      suspendedByAdminName: toText(row.suspended_by_admin_name),
 
       licenseNumber: driver.licenseNumber,
       licenseExpiry: driver.licenseExpiry,

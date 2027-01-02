@@ -11,11 +11,11 @@
     "status": "false_alarm",
     "note": "SOS button pressed accidentally in pocket.",
     "acknowledgedByAdminId": "20000001-0000-4000-8000-000000000003",
-    "acknowledgedAt": "2026-12-12T16:12:30.492Z",
-    "resolvedAt": "2026-12-12T16:19:30.492Z",
+    "acknowledgedAt": "2026-12-13T06:18:40.025Z",
+    "resolvedAt": "2026-12-13T06:25:40.025Z",
     "resolutionNote": "Rider confirmed on call that it was accidental.",
-    "createdAt": "2026-12-12T16:10:30.492Z",
-    "updatedAt": "2027-01-01T16:10:30.492Z",
+    "createdAt": "2026-12-13T06:16:40.025Z",
+    "updatedAt": "2027-01-02T06:16:40.025Z",
     "raisedByName": "Priya Singh",
     "raisedByPhone": "+918294567123",
     "tripCode": null,
@@ -39,11 +39,11 @@
     "status": "acknowledged",
     "note": "Passenger became aggressive about the fare at the drop point.",
     "acknowledgedByAdminId": "20000001-0000-4000-8000-000000000003",
-    "acknowledgedAt": "2027-01-01T16:04:30.492Z",
+    "acknowledgedAt": "2027-01-02T06:10:40.025Z",
     "resolvedAt": null,
     "resolutionNote": null,
-    "createdAt": "2027-01-01T16:01:30.492Z",
-    "updatedAt": "2027-01-01T16:10:30.492Z",
+    "createdAt": "2027-01-02T06:07:40.025Z",
+    "updatedAt": "2027-01-02T06:16:40.025Z",
     "raisedByName": "Mohammad Irfan",
     "raisedByPhone": "+919973302211",
     "tripCode": "SWR-PAT002",
@@ -53,7 +53,7 @@
     "counterpartPhone": "+917739812004",
     "vehicleRegistration": "BR01CX8890",
     "acknowledgedByName": "Deepak Kumar",
-    "secondsOpen": 540
+    "secondsOpen": 552
   },
   {
     "location": {
@@ -70,8 +70,8 @@
     "acknowledgedAt": null,
     "resolvedAt": null,
     "resolutionNote": null,
-    "createdAt": "2027-01-01T16:08:30.492Z",
-    "updatedAt": "2027-01-01T16:10:30.492Z",
+    "createdAt": "2027-01-02T06:14:40.025Z",
+    "updatedAt": "2027-01-02T06:16:40.025Z",
     "raisedByName": "Sunita Devi",
     "raisedByPhone": "+919162778899",
     "tripCode": "SWR-MUZ001",
@@ -81,6 +81,6 @@
     "counterpartPhone": "+916206889900",
     "vehicleRegistration": "BR06CA3321",
     "acknowledgedByName": null,
-    "secondsOpen": 120
+    "secondsOpen": 132
   }
 ]

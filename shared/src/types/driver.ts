@@ -21,6 +21,9 @@ export interface Driver {
   verificationStatus: DriverVerificationStatus;
   verifiedAt: IsoDateTime | null;
   rejectionReason: string | null;
+  /** Why they are off the road, cleared by fn_drivers_validate on reinstate. */
+  suspensionReason: string | null;
+  suspendedAt: IsoDateTime | null;
   availability: DriverAvailability;
   activeVehicleId: Uuid | null;
   currentLocation: GeoPoint | null;

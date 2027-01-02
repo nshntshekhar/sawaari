@@ -11,11 +11,15 @@ import type {
   AdminSosQuery,
   AdminTripOffer,
   AdminTripQuery,
+  CreateDriverInput,
   Paginated,
   ResolveSosInput,
   TripLocation,
   TripStatusHistoryEntry,
+  UpdateDriverInput,
   Uuid,
+  VehicleInput,
+  VehicleType,
 } from '@sawaari/shared';
 import { request } from './client';
 import { clearSession, readSession, writeSession } from '../session-store';
@@ -168,6 +172,53 @@ class ApiDriversService implements IAdminDriversService {
       method: 'POST',
       body: { reason },
     });
+  }
+
+  // -- OPS-06 ---------------------------------------------------------------
+
+  async create(input: CreateDriverInput): Promise<AdminDriver> {
+    return request<AdminDriver>('/admin/drivers', { method: 'POST', body: input });
+  }
+
+  async update(id: Uuid, input: UpdateDriverInput): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}`, { method: 'PATCH', body: input });
+  }
+
+  async suspend(id: Uuid, reason: string): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}/suspend`, {
+      method: 'POST',
+      body: { reason },
+    });
+  }
+
+  async reinstate(id: Uuid): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}/reinstate`, { method: 'POST' });
+  }
+
+  async addVehicle(id: Uuid, input: VehicleInput): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}/vehicles`, { method: 'POST', body: input });
+  }
+
+  async updateVehicle(
+    id: Uuid,
+    vehicleId: Uuid,
+    input: Partial<VehicleInput>,
+  ): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}/vehicles/${vehicleId}`, {
+      method: 'PATCH',
+      body: input,
+    });
+  }
+
+  async retireVehicle(id: Uuid, vehicleId: Uuid): Promise<AdminDriver> {
+    return request<AdminDriver>(`/admin/drivers/${id}/vehicles/${vehicleId}/retire`, {
+      method: 'POST',
+    });
+  }
+
+  async vehicleTypes(): Promise<VehicleType[]> {
+    // Public on the API, because the rider Home screen renders before sign-in.
+    return request<VehicleType[]>('/vehicle-types');
   }
 }
 

@@ -61,6 +61,7 @@ adds its triggers in the same file.
 | `1735516800000_baseline.js` | Runs `database/baseline/schema.baseline.sql` — the whole schema as it stood when migrations were introduced. On a database that already has a `trips` table it records itself as applied without re-running any DDL, so an existing deployment adopts migrations without being rebuilt. Its `down` throws on purpose. |
 | `1735603200000_trip_offers.js` | Adds the `offer_status` enum and the `trip_offers` table with its indexes and triggers — the dispatch rules the database enforces on its own. Reversible. |
 | `1735689600000_sos_alert_rules.js` | Adds no columns: it adds `fn_sos_alerts_validate` and its trigger, plus the `updated_at` and audit triggers `sos_alerts` was missing. The rules — an alarm is born `raised`, cannot be closed before somebody picks it up, cannot be closed without an account of what happened, and cannot be taken off the operator who answered it — now hold against psql as well as against the API. Reversible. |
+| `1735776000000_driver_lifecycle.js` | Adds `suspension_reason`, `suspended_at` and `suspended_by_admin_id` to `drivers`, plus `fn_drivers_validate` and `fn_vehicles_validate`. Four holes OPS-06 put in reach: a driver's active vehicle could be somebody else's (so the rider is shown a plate that will never arrive), a driver could be suspended with a rider in the car, a non-verified driver could sit at `online`, and there was nowhere to record why anyone was suspended. Reversible. |
 
 ## Adopting an existing database
 

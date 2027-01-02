@@ -567,6 +567,26 @@ INSERT INTO trips (
 ALTER TABLE trips ENABLE TRIGGER trg_trips_50_after_change;
 
 -- -----------------------------------------------------------------------------
+-- The availability the trigger would have set.
+--
+-- trg_trips_50_after_change does two things: it writes the status history, and
+-- it flips a driver to 'on_trip' when they pick up a ride. Turning it off to
+-- write a believable chronology by hand also skipped the second half, which
+-- left the seeded drivers on live rides still reading 'online'. That is not a
+-- cosmetic lie: the console's "this driver is on a trip" guards read this
+-- column, so a demo database would let an operator suspend somebody with a
+-- rider in the car and only the table trigger would stop them.
+-- -----------------------------------------------------------------------------
+UPDATE drivers d
+   SET availability = 'on_trip'
+ WHERE EXISTS (
+     SELECT 1 FROM trips t
+      WHERE t.driver_id = d.id
+        AND t.status IN ('accepted', 'arrived', 'in_progress')
+ )
+   AND d.availability <> 'on_trip';
+
+-- -----------------------------------------------------------------------------
 -- The status history the trigger would have written, had these trips been
 -- lived rather than inserted.
 --

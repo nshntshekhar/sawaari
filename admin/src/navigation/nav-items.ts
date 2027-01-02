@@ -69,6 +69,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Drivers & vehicles',
     group: 'Fleet',
     permissions: ['drivers.read'],
+    ready: true,
     tracker: 'OPS-06',
     description: 'Driver and vehicle records: create, edit, suspend.',
   },

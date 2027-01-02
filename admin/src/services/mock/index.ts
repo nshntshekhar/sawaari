@@ -1,10 +1,18 @@
 import {
   LIVE_TRIP_STATUSES,
   MAX_REJECTION_REASON_LENGTH,
+  MAX_SUSPENSION_REASON_LENGTH,
   MIN_REJECTION_REASON_LENGTH,
+  MIN_SUSPENSION_REASON_LENGTH,
   adminCanSeeCity,
   buildDocuments,
+  normaliseRegistrationNumber,
   permissionsForRole,
+  type CreateDriverInput,
+  type UpdateDriverInput,
+  type Vehicle,
+  type VehicleInput,
+  type VehicleType,
   type AdminDriver,
   type AdminDriverBoard,
   type AdminDriverQuery,
@@ -409,10 +417,428 @@ class MockDriversService implements IAdminDriversService {
 
     return toAdminDriver(row);
   }
+
+  // -- OPS-06: creating, editing and taking off the road --------------------
+  //
+  // Every refusal here is one the API makes too, and most of them are made a
+  // third time by fn_drivers_validate. Repeated so a demo on fixtures cannot
+  // teach an operator a workflow the real database forbids.
+
+  async create(input: CreateDriverInput): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    requireWrite(admin);
+    assertCityVisible(admin, input.city);
+
+    const phone = input.phone.trim();
+    if (mockStore().drivers.some((row) => row.user?.phone === phone)) {
+      throw new ServiceError(
+        409,
+        'That phone number already belongs to an account.',
+        'SAWAARI_PHONE_IN_USE',
+      );
+    }
+    const licence = input.licenseNumber.trim().toUpperCase();
+    if (mockStore().drivers.some((row) => row.driver.licenseNumber.toUpperCase() === licence)) {
+      throw new ServiceError(
+        409,
+        'That licence number is already registered to a driver.',
+        'SAWAARI_LICENCE_IN_USE',
+      );
+    }
+    assertPlateFree(input.vehicle.registrationNumber);
+
+    const now = new Date().toISOString();
+    const driverId = newId();
+    const userId = newId();
+    const vehicle = buildVehicle(driverId, input.vehicle, now);
+
+    const row: MockDriverApplication = {
+      driver: {
+        id: driverId,
+        userId,
+        licenseNumber: licence,
+        licenseExpiry: input.licenseExpiry,
+        aadhaarLast4: input.aadhaarLast4 ?? null,
+        aadhaarVerified: false,
+        dateOfBirth: input.dateOfBirth ?? null,
+        addressLine: input.addressLine ?? null,
+        city: input.city.trim(),
+        district: input.district ?? null,
+        state: input.state ?? 'Bihar',
+        pincode: input.pincode ?? null,
+        // Never verified. Typing the form and deciding somebody is fit to
+        // drive are two jobs, and the second belongs to the queue.
+        verificationStatus: 'documents_submitted',
+        verifiedAt: null,
+        rejectionReason: null,
+        suspensionReason: null,
+        suspendedAt: null,
+        availability: 'offline',
+        activeVehicleId: vehicle.id,
+        currentLocation: null,
+        currentBearing: null,
+        locationUpdatedAt: null,
+        ratingAverage: 5,
+        ratingCount: 0,
+        totalTrips: 0,
+        totalEarnings: 0,
+        acceptanceRate: 100,
+        cancellationRate: 0,
+        bankAccountName: input.bankAccountName ?? null,
+        bankAccountLast4: input.bankAccountLast4 ?? null,
+        bankIfsc: input.bankIfsc ?? null,
+        upiId: input.upiId ?? null,
+        onboardedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      user: {
+        id: userId,
+        fullName: input.fullName.trim(),
+        phone,
+        email: input.email ?? null,
+        profilePhotoUrl: null,
+        preferredLanguage: 'en',
+        city: input.city.trim(),
+        homeAddress: input.addressLine ?? null,
+        homeLocation: null,
+        workAddress: null,
+        workLocation: null,
+        defaultPaymentMethod: 'cash',
+        referralCode: null,
+        referredByUserId: null,
+        ratingAverage: 5,
+        ratingCount: 0,
+        totalTrips: 0,
+        status: 'active',
+        phoneVerifiedAt: null,
+        emailVerifiedAt: null,
+        lastActiveAt: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      vehicles: [vehicle],
+    };
+
+    mockStore().drivers.push(row);
+    return toAdminDriver(row);
+  }
+
+  async update(id: Uuid, input: UpdateDriverInput): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    requireWrite(admin);
+    const row = requireApplication(admin, id);
+    if (input.city !== undefined) assertCityVisible(admin, input.city);
+
+    const { driver, user } = row;
+
+    if (input.phone !== undefined) {
+      const phone = input.phone.trim();
+      if (
+        mockStore().drivers.some(
+          (other) => other.driver.id !== id && other.user?.phone === phone,
+        )
+      ) {
+        throw new ServiceError(
+          409,
+          'That phone number already belongs to an account.',
+          'SAWAARI_PHONE_IN_USE',
+        );
+      }
+      if (user) user.phone = phone;
+    }
+    if (input.licenseNumber !== undefined) {
+      const licence = input.licenseNumber.trim().toUpperCase();
+      if (
+        mockStore().drivers.some(
+          (other) => other.driver.id !== id && other.driver.licenseNumber.toUpperCase() === licence,
+        )
+      ) {
+        throw new ServiceError(
+          409,
+          'That licence number is already registered to a driver.',
+          'SAWAARI_LICENCE_IN_USE',
+        );
+      }
+      driver.licenseNumber = licence;
+    }
+    if (input.activeVehicleId !== undefined) {
+      assertOwnActiveVehicle(row, input.activeVehicleId);
+      driver.activeVehicleId = input.activeVehicleId;
+    }
+
+    if (input.fullName !== undefined && user) user.fullName = input.fullName.trim();
+    if (input.email !== undefined && user) user.email = input.email;
+    if (input.city !== undefined) {
+      driver.city = input.city.trim();
+      if (user) user.city = input.city.trim();
+    }
+    if (input.licenseExpiry !== undefined) driver.licenseExpiry = input.licenseExpiry;
+    if (input.aadhaarLast4 !== undefined) driver.aadhaarLast4 = input.aadhaarLast4;
+    if (input.aadhaarVerified !== undefined) driver.aadhaarVerified = input.aadhaarVerified;
+    if (input.dateOfBirth !== undefined) driver.dateOfBirth = input.dateOfBirth;
+    if (input.addressLine !== undefined) driver.addressLine = input.addressLine;
+    if (input.district !== undefined) driver.district = input.district;
+    if (input.state !== undefined) driver.state = input.state;
+    if (input.pincode !== undefined) driver.pincode = input.pincode;
+    if (input.upiId !== undefined) driver.upiId = input.upiId;
+    if (input.bankAccountName !== undefined) driver.bankAccountName = input.bankAccountName;
+    if (input.bankAccountLast4 !== undefined) driver.bankAccountLast4 = input.bankAccountLast4;
+    if (input.bankIfsc !== undefined) driver.bankIfsc = input.bankIfsc;
+
+    driver.updatedAt = new Date().toISOString();
+    return toAdminDriver(row);
+  }
+
+  async suspend(id: Uuid, reason: string): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    requireWrite(admin);
+    const row = requireApplication(admin, id);
+    const { driver } = row;
+
+    if (driver.verificationStatus === 'suspended') {
+      throw new ServiceError(
+        409,
+        'This driver is already suspended.',
+        'SAWAARI_DRIVER_INVALID_TRANSITION',
+      );
+    }
+    if (driver.verificationStatus !== 'verified') {
+      throw new ServiceError(
+        409,
+        `A ${driver.verificationStatus.replace('_', ' ')} driver is not on the road, so there is ` +
+          'nothing to suspend. Reject them instead.',
+        'SAWAARI_DRIVER_INVALID_TRANSITION',
+      );
+    }
+    // A rider is in the vehicle. Asked of the trips, not of availability —
+    // the column is a cache the trip trigger maintains and it can lag.
+    if (driver.availability === 'on_trip' || hasLiveTrip(id)) {
+      throw new ServiceError(
+        409,
+        'This driver is on a trip. End that ride before suspending them — a rider is in the ' +
+          'vehicle.',
+        'SAWAARI_DRIVER_ON_TRIP',
+      );
+    }
+    const trimmed = reason.trim();
+    if (trimmed.length < MIN_SUSPENSION_REASON_LENGTH) {
+      throw new ServiceError(
+        400,
+        `A suspension reason must be at least ${MIN_SUSPENSION_REASON_LENGTH} characters — it is ` +
+          'kept permanently and read back long afterwards.',
+        'SAWAARI_DRIVER_NO_REASON',
+      );
+    }
+
+    driver.verificationStatus = 'suspended';
+    driver.suspensionReason = trimmed.slice(0, MAX_SUSPENSION_REASON_LENGTH);
+    driver.suspendedAt = new Date().toISOString();
+    driver.availability = 'offline';
+    driver.updatedAt = driver.suspendedAt;
+    suspendedBy.set(id, admin.id);
+
+    return toAdminDriver(row);
+  }
+
+  async reinstate(id: Uuid): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    requireWrite(admin);
+    const row = requireApplication(admin, id);
+    const { driver } = row;
+
+    if (driver.verificationStatus !== 'suspended') {
+      throw new ServiceError(
+        409,
+        `This driver is ${driver.verificationStatus.replace('_', ' ')}, not suspended.`,
+        'SAWAARI_DRIVER_INVALID_TRANSITION',
+      );
+    }
+
+    driver.verificationStatus = 'verified';
+    driver.verifiedAt ??= new Date().toISOString();
+    // The reason goes with the suspension: nobody carries a stale accusation.
+    driver.suspensionReason = null;
+    driver.suspendedAt = null;
+    driver.updatedAt = new Date().toISOString();
+    suspendedBy.delete(id);
+    decidedBy.set(id, admin.id);
+
+    return toAdminDriver(row);
+  }
+
+  async addVehicle(id: Uuid, input: VehicleInput): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    requireWrite(admin);
+    const row = requireApplication(admin, id);
+    assertPlateFree(input.registrationNumber);
+
+    row.vehicles.push(buildVehicle(id, input, new Date().toISOString()));
+    return toAdminDriver(row);
+  }
+
+  async updateVehicle(
+    id: Uuid,
+    vehicleId: Uuid,
+    input: Partial<VehicleInput>,
+  ): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    requireWrite(admin);
+    const row = requireApplication(admin, id);
+    const vehicle = row.vehicles.find((candidate) => candidate.id === vehicleId);
+    if (!vehicle) throw new ServiceError(404, `Vehicle ${vehicleId} was not found`, 'SAWAARI_NOT_FOUND');
+
+    if (input.registrationNumber !== undefined) {
+      assertPlateFree(input.registrationNumber, vehicleId);
+      vehicle.registrationNumber = normaliseRegistrationNumber(input.registrationNumber);
+    }
+    if (input.vehicleTypeId !== undefined) vehicle.vehicleTypeId = input.vehicleTypeId;
+    if (input.make !== undefined) vehicle.make = input.make;
+    if (input.model !== undefined) vehicle.model = input.model;
+    if (input.colour !== undefined) vehicle.colour = input.colour;
+    if (input.manufactureYear !== undefined) vehicle.manufactureYear = input.manufactureYear;
+    if (input.rcNumber !== undefined) vehicle.rcNumber = input.rcNumber;
+    if (input.rcExpiry !== undefined) vehicle.rcExpiry = input.rcExpiry;
+    if (input.insurancePolicyNumber !== undefined) {
+      vehicle.insurancePolicyNumber = input.insurancePolicyNumber;
+    }
+    if (input.insuranceExpiry !== undefined) vehicle.insuranceExpiry = input.insuranceExpiry;
+    if (input.permitNumber !== undefined) vehicle.permitNumber = input.permitNumber;
+    if (input.permitExpiry !== undefined) vehicle.permitExpiry = input.permitExpiry;
+    if (input.fitnessExpiry !== undefined) vehicle.fitnessExpiry = input.fitnessExpiry;
+    if (input.pucExpiry !== undefined) vehicle.pucExpiry = input.pucExpiry;
+    vehicle.updatedAt = new Date().toISOString();
+
+    return toAdminDriver(row);
+  }
+
+  async retireVehicle(id: Uuid, vehicleId: Uuid): Promise<AdminDriver> {
+    await sleep(LATENCY_MS);
+    const admin = currentAdmin();
+    requireWrite(admin);
+    const row = requireApplication(admin, id);
+    const vehicle = row.vehicles.find((candidate) => candidate.id === vehicleId);
+    if (!vehicle) throw new ServiceError(404, `Vehicle ${vehicleId} was not found`, 'SAWAARI_NOT_FOUND');
+
+    if (row.driver.activeVehicleId === vehicleId) {
+      throw new ServiceError(
+        409,
+        'This is the driver\'s active vehicle. Make another one active first.',
+        'SAWAARI_VEHICLE_IN_USE',
+      );
+    }
+
+    vehicle.status = 'inactive';
+    vehicle.updatedAt = new Date().toISOString();
+    return toAdminDriver(row);
+  }
+
+  async vehicleTypes(): Promise<VehicleType[]> {
+    await sleep(LATENCY_MS / 4);
+    return [...mockStore().vehicleTypes];
+  }
+}
+
+/** A uuid without pulling in a dependency; crypto is there in every browser. */
+function newId(): Uuid {
+  return crypto.randomUUID();
+}
+
+/**
+ * The API checks `drivers.write` with a guard on the controller, before it
+ * reads anything. Same order here, so a read-only operator is turned away
+ * rather than told the state of a record they may not act on.
+ */
+function requireWrite(admin: AdminUser): void {
+  if (!permissionsForRole(admin.role).includes('drivers.write')) {
+    throw new ServiceError(
+      403,
+      'Your account can read driver records but not change them.',
+      'SAWAARI_FORBIDDEN',
+    );
+  }
+}
+
+function assertPlateFree(registration: string, exceptId?: Uuid): void {
+  const plate = normaliseRegistrationNumber(registration);
+  const clash = mockStore().drivers.some((row) =>
+    row.vehicles.some(
+      (vehicle) =>
+        vehicle.id !== exceptId &&
+        normaliseRegistrationNumber(vehicle.registrationNumber) === plate,
+    ),
+  );
+  if (clash) {
+    throw new ServiceError(
+      409,
+      'That registration number is already on another vehicle.',
+      'SAWAARI_REGISTRATION_IN_USE',
+    );
+  }
+}
+
+/** The hole fn_drivers_validate closes: an active vehicle someone else owns. */
+function assertOwnActiveVehicle(row: MockDriverApplication, vehicleId: Uuid | null): void {
+  if (vehicleId === null) return;
+  const vehicle = row.vehicles.find((candidate) => candidate.id === vehicleId);
+  if (!vehicle) {
+    throw new ServiceError(
+      400,
+      'That vehicle does not belong to this driver.',
+      'SAWAARI_VEHICLE_NOT_OWNED',
+    );
+  }
+  if (vehicle.status !== 'active') {
+    throw new ServiceError(
+      409,
+      `That vehicle is ${vehicle.status}, so it cannot be the active one.`,
+      'SAWAARI_VEHICLE_NOT_ACTIVE',
+    );
+  }
+}
+
+function hasLiveTrip(driverId: Uuid): boolean {
+  return mockStore().trips.some(
+    (trip) =>
+      trip.driverId === driverId &&
+      (trip.status === 'accepted' || trip.status === 'arrived' || trip.status === 'in_progress'),
+  );
+}
+
+function buildVehicle(driverId: Uuid, input: VehicleInput, now: string): Vehicle {
+  return {
+    id: newId(),
+    driverId,
+    vehicleTypeId: input.vehicleTypeId,
+    registrationNumber: normaliseRegistrationNumber(input.registrationNumber),
+    make: input.make ?? null,
+    model: input.model ?? null,
+    colour: input.colour ?? null,
+    manufactureYear: input.manufactureYear ?? null,
+    rcNumber: input.rcNumber ?? null,
+    rcExpiry: input.rcExpiry ?? null,
+    insurancePolicyNumber: input.insurancePolicyNumber ?? null,
+    insuranceExpiry: input.insuranceExpiry ?? null,
+    permitNumber: input.permitNumber ?? null,
+    permitExpiry: input.permitExpiry ?? null,
+    fitnessExpiry: input.fitnessExpiry ?? null,
+    pucExpiry: input.pucExpiry ?? null,
+    status: 'active',
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
 /** Who last decided each driver, for the length of a mock session. */
 const decidedBy = new Map<Uuid, Uuid>();
+/** And who suspended them — a column in Postgres, a map here. */
+const suspendedBy = new Map<Uuid, Uuid>();
 
 function requireApplication(admin: AdminUser, id: Uuid): MockDriverApplication {
   const row = mockStore().drivers.find((candidate) => candidate.driver.id === id);
@@ -474,6 +900,10 @@ function toAdminDriver(row: MockDriverApplication): AdminDriver {
   const decidedByAdmin = decidedByAdminId
     ? mockStore().admins.find((admin) => admin.id === decidedByAdminId)
     : undefined;
+  const suspendedByAdminId = suspendedBy.get(driver.id) ?? null;
+  const suspendedByAdmin = suspendedByAdminId
+    ? mockStore().admins.find((admin) => admin.id === suspendedByAdminId)
+    : undefined;
 
   return {
     id: driver.id,
@@ -496,6 +926,11 @@ function toAdminDriver(row: MockDriverApplication): AdminDriver {
     rejectionReason: driver.rejectionReason,
     availability: driver.availability,
 
+    suspensionReason: driver.suspensionReason,
+    suspendedAt: driver.suspendedAt,
+    suspendedByAdminId: suspendedByAdminId,
+    suspendedByAdminName: suspendedByAdmin?.fullName ?? null,
+
     licenseNumber: driver.licenseNumber,
     licenseExpiry: driver.licenseExpiry,
     licensePhotoUrl: null,
@@ -517,10 +952,19 @@ function toAdminDriver(row: MockDriverApplication): AdminDriver {
       model: vehicle.model,
       colour: vehicle.colour,
       manufactureYear: vehicle.manufactureYear,
+      vehicleTypeId: vehicle.vehicleTypeId,
       vehicleTypeName:
         mockStore().vehicleTypes.find((type) => type.id === vehicle.vehicleTypeId)?.name ??
         'Unknown',
       status: vehicle.status,
+      rcNumber: vehicle.rcNumber,
+      rcExpiry: vehicle.rcExpiry,
+      insurancePolicyNumber: vehicle.insurancePolicyNumber,
+      insuranceExpiry: vehicle.insuranceExpiry,
+      permitNumber: vehicle.permitNumber,
+      permitExpiry: vehicle.permitExpiry,
+      fitnessExpiry: vehicle.fitnessExpiry,
+      pucExpiry: vehicle.pucExpiry,
       isActive: vehicle.id === driver.activeVehicleId,
     })),
     documents,

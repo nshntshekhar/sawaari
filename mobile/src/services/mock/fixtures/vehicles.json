@@ -17,8 +17,8 @@
     "fitnessExpiry": "2027-03-31",
     "pucExpiry": "2027-03-31",
     "status": "active",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000002",
@@ -38,8 +38,8 @@
     "fitnessExpiry": "2027-01-31",
     "pucExpiry": "2027-01-31",
     "status": "active",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000003",
@@ -59,8 +59,8 @@
     "fitnessExpiry": "2027-05-31",
     "pucExpiry": "2027-05-31",
     "status": "active",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000004",
@@ -80,8 +80,8 @@
     "fitnessExpiry": "2027-09-30",
     "pucExpiry": "2027-09-30",
     "status": "active",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000005",
@@ -101,8 +101,8 @@
     "fitnessExpiry": "2027-11-30",
     "pucExpiry": "2027-11-30",
     "status": "active",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000006",
@@ -114,16 +114,16 @@
     "colour": "Yellow-Green",
     "manufactureYear": 2022,
     "rcNumber": "RC-BR01-990011",
-    "rcExpiry": "2033-11-05",
+    "rcExpiry": "2033-11-06",
     "insurancePolicyNumber": "IC-77880033",
-    "insuranceExpiry": "2027-10-28",
+    "insuranceExpiry": "2027-10-29",
     "permitNumber": "PMT-PAT-6620",
-    "permitExpiry": "2028-02-05",
-    "fitnessExpiry": "2028-05-15",
-    "pucExpiry": "2027-07-20",
+    "permitExpiry": "2028-02-06",
+    "fitnessExpiry": "2028-05-16",
+    "pucExpiry": "2027-07-21",
     "status": "pending",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000007",
@@ -135,16 +135,16 @@
     "colour": "Grey",
     "manufactureYear": 2021,
     "rcNumber": "RC-BR02-220044",
-    "rcExpiry": "2031-12-06",
+    "rcExpiry": "2031-12-07",
     "insurancePolicyNumber": "IC-55220088",
-    "insuranceExpiry": "2026-12-14",
+    "insuranceExpiry": "2026-12-15",
     "permitNumber": null,
     "permitExpiry": null,
-    "fitnessExpiry": "2028-08-23",
-    "pucExpiry": "2027-01-22",
+    "fitnessExpiry": "2028-08-24",
+    "pucExpiry": "2027-01-23",
     "status": "pending",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000010",
@@ -164,8 +164,8 @@
     "fitnessExpiry": "2027-06-30",
     "pucExpiry": "2027-06-30",
     "status": "active",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   },
   {
     "id": "d0000001-0000-4000-8000-000000000011",
@@ -185,7 +185,7 @@
     "fitnessExpiry": "2027-01-31",
     "pucExpiry": "2027-01-31",
     "status": "active",
-    "createdAt": "2027-01-01T16:10:30.406Z",
-    "updatedAt": "2027-01-01T16:10:30.406Z"
+    "createdAt": "2027-01-02T06:16:39.927Z",
+    "updatedAt": "2027-01-02T06:16:39.927Z"
   }
 ]

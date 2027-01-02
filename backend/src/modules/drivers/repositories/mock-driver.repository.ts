@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   AdminDriver,
   AdminDriverQuery,
   AdminVerificationCounts,
+  CreateDriverInput,
   Driver,
   DriverAvailability,
   DriverLocationUpdate,
@@ -10,10 +12,15 @@ import {
   DriverVerificationStatus,
   GeoPoint,
   NearbyDriver,
+  MIN_SUSPENSION_REASON_LENGTH,
   Paginated,
+  UpdateDriverInput,
   Uuid,
-  buildDocuments,
+  Vehicle,
+  VehicleInput,
   VehicleWithType,
+  buildDocuments,
+  normaliseRegistrationNumber,
 } from '@sawaari/shared';
 import { DomainError } from '../../../common/errors/domain.error';
 import { AdminActor, IDriverRepository } from '../../../common/interfaces';
@@ -217,12 +224,407 @@ export class MockDriverRepository implements IDriverRepository {
     return admin;
   }
 
+  // -- OPS-06: creating, editing and suspending ------------------------------
+  //
+  // Every refusal below is also enforced by fn_drivers_validate and
+  // fn_vehicles_validate. They are repeated here so the fixtures demo cannot
+  // teach an operator a workflow the real database forbids.
+
+  async createWithVehicle(input: CreateDriverInput, _actor: AdminActor): Promise<AdminDriver> {
+    const phone = input.phone.trim();
+    if (this.store.users.some((user) => user.phone === phone)) {
+      throw new DomainError(
+        'SAWAARI_PHONE_IN_USE',
+        'That phone number already belongs to an account.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    const licence = input.licenseNumber.trim().toUpperCase();
+    if (this.store.drivers.some((driver) => driver.licenseNumber.toUpperCase() === licence)) {
+      throw new DomainError(
+        'SAWAARI_LICENCE_IN_USE',
+        'That licence number is already registered to a driver.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    this.assertPlateFree(input.vehicle.registrationNumber);
+
+    const now = new Date().toISOString();
+    const userId = randomUUID();
+    const driverId = randomUUID();
+
+    this.store.users.push({
+      id: userId,
+      fullName: input.fullName.trim(),
+      phone,
+      email: input.email?.trim() || null,
+      profilePhotoUrl: null,
+      preferredLanguage: 'en',
+      city: input.city.trim(),
+      homeAddress: input.addressLine?.trim() || null,
+      homeLocation: null,
+      workAddress: null,
+      workLocation: null,
+      defaultPaymentMethod: 'cash',
+      referralCode: null,
+      referredByUserId: null,
+      ratingAverage: 5,
+      ratingCount: 0,
+      totalTrips: 0,
+      status: 'active',
+      phoneVerifiedAt: null,
+      emailVerifiedAt: null,
+      lastActiveAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    this.store.drivers.push({
+      id: driverId,
+      userId,
+      licenseNumber: licence,
+      licenseExpiry: input.licenseExpiry,
+      aadhaarLast4: input.aadhaarLast4 || null,
+      aadhaarVerified: false,
+      dateOfBirth: input.dateOfBirth || null,
+      addressLine: input.addressLine?.trim() || null,
+      city: input.city.trim(),
+      district: input.district?.trim() || null,
+      state: input.state?.trim() || 'Bihar',
+      pincode: input.pincode || null,
+      // Never 'verified'. Whoever typed the form is not the person who
+      // decides the driver is fit to drive.
+      verificationStatus: 'documents_submitted',
+      verifiedAt: null,
+      rejectionReason: null,
+      suspensionReason: null,
+      suspendedAt: null,
+      availability: 'offline',
+      activeVehicleId: null,
+      currentLocation: null,
+      currentBearing: null,
+      locationUpdatedAt: null,
+      ratingAverage: 5,
+      ratingCount: 0,
+      totalTrips: 0,
+      totalEarnings: 0,
+      acceptanceRate: 100,
+      cancellationRate: 0,
+      bankAccountName: input.bankAccountName?.trim() || null,
+      bankAccountLast4: input.bankAccountLast4 || null,
+      bankIfsc: input.bankIfsc?.trim().toUpperCase() || null,
+      upiId: input.upiId?.trim() || null,
+      onboardedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const vehicle = this.pushVehicle(driverId, input.vehicle, now);
+    const driver = this.store.drivers.find((candidate) => candidate.id === driverId) as Driver;
+    driver.activeVehicleId = vehicle.id;
+
+    return this.requireAdmin(driverId);
+  }
+
+  async updateForAdmin(
+    id: Uuid,
+    input: UpdateDriverInput,
+    _actor: AdminActor,
+  ): Promise<AdminDriver> {
+    const driver = await this.findById(id);
+    if (!driver) throw DomainError.notFound('Driver', id);
+    const user = this.store.users.find((candidate) => candidate.id === driver.userId);
+    if (!user) throw DomainError.notFound('User', driver.userId);
+
+    if (input.phone !== undefined) {
+      const phone = input.phone.trim();
+      if (
+        this.store.users.some(
+          (candidate) => candidate.phone === phone && candidate.id !== user.id,
+        )
+      ) {
+        throw new DomainError(
+          'SAWAARI_PHONE_IN_USE',
+          'That phone number already belongs to an account.',
+          HttpStatus.CONFLICT,
+        );
+      }
+      user.phone = phone;
+    }
+    if (input.licenseNumber !== undefined) {
+      const licence = input.licenseNumber.trim().toUpperCase();
+      if (
+        this.store.drivers.some(
+          (candidate) => candidate.licenseNumber.toUpperCase() === licence && candidate.id !== id,
+        )
+      ) {
+        throw new DomainError(
+          'SAWAARI_LICENCE_IN_USE',
+          'That licence number is already registered to a driver.',
+          HttpStatus.CONFLICT,
+        );
+      }
+      driver.licenseNumber = licence;
+    }
+
+    if (input.activeVehicleId !== undefined) {
+      this.assertOwnActiveVehicle(driver, input.activeVehicleId);
+      driver.activeVehicleId = input.activeVehicleId;
+    }
+
+    if (input.fullName !== undefined) user.fullName = input.fullName.trim();
+    if (input.email !== undefined) user.email = input.email?.trim() || null;
+    if (input.city !== undefined) {
+      user.city = input.city.trim();
+      driver.city = input.city.trim();
+    }
+    if (input.licenseExpiry !== undefined) driver.licenseExpiry = input.licenseExpiry;
+    if (input.aadhaarLast4 !== undefined) driver.aadhaarLast4 = input.aadhaarLast4 || null;
+    if (input.aadhaarVerified !== undefined) driver.aadhaarVerified = input.aadhaarVerified;
+    if (input.dateOfBirth !== undefined) driver.dateOfBirth = input.dateOfBirth ?? null;
+    if (input.addressLine !== undefined) driver.addressLine = input.addressLine?.trim() || null;
+    if (input.district !== undefined) driver.district = input.district?.trim() || null;
+    if (input.state !== undefined) driver.state = input.state.trim();
+    if (input.pincode !== undefined) driver.pincode = input.pincode || null;
+    if (input.upiId !== undefined) driver.upiId = input.upiId?.trim() || null;
+    if (input.bankAccountName !== undefined) {
+      driver.bankAccountName = input.bankAccountName?.trim() || null;
+    }
+    if (input.bankAccountLast4 !== undefined) {
+      driver.bankAccountLast4 = input.bankAccountLast4 || null;
+    }
+    if (input.bankIfsc !== undefined) driver.bankIfsc = input.bankIfsc?.trim().toUpperCase() || null;
+
+    driver.updatedAt = new Date().toISOString();
+    user.updatedAt = driver.updatedAt;
+    return this.requireAdmin(id);
+  }
+
+  async suspend(id: Uuid, reason: string, actor: AdminActor): Promise<AdminDriver> {
+    const driver = await this.findById(id);
+    if (!driver) throw DomainError.notFound('Driver', id);
+
+    if (driver.verificationStatus === 'suspended') {
+      throw new DomainError(
+        'SAWAARI_DRIVER_INVALID_TRANSITION',
+        'This driver is already suspended.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    if (driver.verificationStatus !== 'verified') {
+      throw new DomainError(
+        'SAWAARI_DRIVER_INVALID_TRANSITION',
+        `A ${driver.verificationStatus.replace('_', ' ')} driver is not on the road, so there is ` +
+          'nothing to suspend. Reject them instead.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    // There is a rider in the vehicle.
+    if (driver.availability === 'on_trip' || this.hasLiveTrip(id)) {
+      throw new DomainError(
+        'SAWAARI_DRIVER_ON_TRIP',
+        'This driver is on a trip. End that ride before suspending them.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    if (reason.trim().length < MIN_SUSPENSION_REASON_LENGTH) {
+      throw new DomainError(
+        'SAWAARI_DRIVER_NO_REASON',
+        `A suspension reason must be at least ${MIN_SUSPENSION_REASON_LENGTH} characters.`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    driver.verificationStatus = 'suspended';
+    driver.suspensionReason = reason.trim();
+    driver.suspendedAt = new Date().toISOString();
+    // Not verified means not available, exactly as the trigger forces.
+    driver.availability = 'offline';
+    driver.updatedAt = driver.suspendedAt;
+    this.suspendedBy.set(id, actor.adminId);
+
+    return this.requireAdmin(id);
+  }
+
+  async reinstate(id: Uuid, actor: AdminActor): Promise<AdminDriver> {
+    const driver = await this.findById(id);
+    if (!driver) throw DomainError.notFound('Driver', id);
+    if (driver.verificationStatus !== 'suspended') {
+      throw new DomainError(
+        'SAWAARI_DRIVER_INVALID_TRANSITION',
+        `This driver is ${driver.verificationStatus.replace('_', ' ')}, not suspended.`,
+        HttpStatus.CONFLICT,
+      );
+    }
+
+    driver.verificationStatus = 'verified';
+    driver.verifiedAt ??= new Date().toISOString();
+    // The reason goes with the suspension, so nobody carries a stale one.
+    driver.suspensionReason = null;
+    driver.suspendedAt = null;
+    driver.updatedAt = new Date().toISOString();
+    this.suspendedBy.delete(id);
+    this.verifiedBy.set(id, actor.adminId);
+
+    return this.requireAdmin(id);
+  }
+
+  async addVehicle(driverId: Uuid, input: VehicleInput, _actor: AdminActor): Promise<AdminDriver> {
+    const driver = await this.findById(driverId);
+    if (!driver) throw DomainError.notFound('Driver', driverId);
+    this.assertPlateFree(input.registrationNumber);
+    this.pushVehicle(driverId, input, new Date().toISOString());
+    return this.requireAdmin(driverId);
+  }
+
+  async updateVehicle(
+    driverId: Uuid,
+    vehicleId: Uuid,
+    input: Partial<VehicleInput>,
+    _actor: AdminActor,
+  ): Promise<AdminDriver> {
+    const vehicle = this.requireVehicle(driverId, vehicleId);
+
+    if (input.registrationNumber !== undefined) {
+      this.assertPlateFree(input.registrationNumber, vehicleId);
+      vehicle.registrationNumber = normaliseRegistrationNumber(input.registrationNumber);
+    }
+    if (input.vehicleTypeId !== undefined) vehicle.vehicleTypeId = input.vehicleTypeId;
+    if (input.make !== undefined) vehicle.make = input.make?.trim() || null;
+    if (input.model !== undefined) vehicle.model = input.model?.trim() || null;
+    if (input.colour !== undefined) vehicle.colour = input.colour?.trim() || null;
+    if (input.manufactureYear !== undefined) vehicle.manufactureYear = input.manufactureYear ?? null;
+    if (input.rcNumber !== undefined) vehicle.rcNumber = input.rcNumber?.trim() || null;
+    if (input.rcExpiry !== undefined) vehicle.rcExpiry = input.rcExpiry ?? null;
+    if (input.insurancePolicyNumber !== undefined) {
+      vehicle.insurancePolicyNumber = input.insurancePolicyNumber?.trim() || null;
+    }
+    if (input.insuranceExpiry !== undefined) vehicle.insuranceExpiry = input.insuranceExpiry ?? null;
+    if (input.permitNumber !== undefined) vehicle.permitNumber = input.permitNumber?.trim() || null;
+    if (input.permitExpiry !== undefined) vehicle.permitExpiry = input.permitExpiry ?? null;
+    if (input.fitnessExpiry !== undefined) vehicle.fitnessExpiry = input.fitnessExpiry ?? null;
+    if (input.pucExpiry !== undefined) vehicle.pucExpiry = input.pucExpiry ?? null;
+    vehicle.updatedAt = new Date().toISOString();
+
+    return this.requireAdmin(driverId);
+  }
+
+  async retireVehicle(
+    driverId: Uuid,
+    vehicleId: Uuid,
+    _actor: AdminActor,
+  ): Promise<AdminDriver> {
+    const vehicle = this.requireVehicle(driverId, vehicleId);
+    const driver = await this.findById(driverId);
+
+    if (driver?.activeVehicleId === vehicleId) {
+      throw new DomainError(
+        'SAWAARI_VEHICLE_IN_USE',
+        'This is the driver\'s active vehicle. Make another one active first.',
+        HttpStatus.CONFLICT,
+      );
+    }
+
+    vehicle.status = 'inactive';
+    vehicle.updatedAt = new Date().toISOString();
+    return this.requireAdmin(driverId);
+  }
+
+  // -- shared refusals -------------------------------------------------------
+
+  private async requireAdmin(id: Uuid): Promise<AdminDriver> {
+    const admin = await this.findOneForAdmin(id);
+    if (!admin) throw DomainError.notFound('Driver', id);
+    return admin;
+  }
+
+  private requireVehicle(driverId: Uuid, vehicleId: Uuid): Vehicle {
+    const vehicle = this.store.vehicles.find(
+      (candidate) =>
+        candidate.id === vehicleId && candidate.driverId === driverId,
+    );
+    if (!vehicle) throw DomainError.notFound('Vehicle', vehicleId);
+    return vehicle;
+  }
+
+  private assertPlateFree(registration: string, exceptId?: Uuid): void {
+    const plate = normaliseRegistrationNumber(registration);
+    const clash = this.store.vehicles.some(
+      (vehicle) =>
+        vehicle.id !== exceptId &&
+        normaliseRegistrationNumber(vehicle.registrationNumber) === plate,
+    );
+    if (clash) {
+      throw new DomainError(
+        'SAWAARI_REGISTRATION_IN_USE',
+        'That registration number is already on another vehicle.',
+        HttpStatus.CONFLICT,
+      );
+    }
+  }
+
+  /** The hole fn_drivers_validate closes: an active vehicle someone else owns. */
+  private assertOwnActiveVehicle(driver: Driver, vehicleId: Uuid | null): void {
+    if (vehicleId === null) return;
+    const vehicle = this.store.vehicles.find((candidate) => candidate.id === vehicleId);
+    if (!vehicle || vehicle.driverId !== driver.id) {
+      throw new DomainError(
+        'SAWAARI_VEHICLE_NOT_OWNED',
+        'That vehicle does not belong to this driver.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    if (vehicle.status !== 'active') {
+      throw new DomainError(
+        'SAWAARI_VEHICLE_NOT_ACTIVE',
+        `That vehicle is ${vehicle.status}, so it cannot be the active one.`,
+        HttpStatus.CONFLICT,
+      );
+    }
+  }
+
+  private hasLiveTrip(driverId: Uuid): boolean {
+    return this.store.trips.some(
+      (trip) =>
+        trip.driverId === driverId &&
+        (trip.status === 'accepted' || trip.status === 'arrived' || trip.status === 'in_progress'),
+    );
+  }
+
+  private pushVehicle(driverId: Uuid, input: VehicleInput, now: string): Vehicle {
+    const vehicle: Vehicle = {
+      id: randomUUID(),
+      driverId,
+      vehicleTypeId: input.vehicleTypeId,
+      registrationNumber: normaliseRegistrationNumber(input.registrationNumber),
+      make: input.make?.trim() || null,
+      model: input.model?.trim() || null,
+      colour: input.colour?.trim() || null,
+      manufactureYear: input.manufactureYear ?? null,
+      rcNumber: input.rcNumber?.trim() || null,
+      rcExpiry: input.rcExpiry ?? null,
+      insurancePolicyNumber: input.insurancePolicyNumber?.trim() || null,
+      insuranceExpiry: input.insuranceExpiry ?? null,
+      permitNumber: input.permitNumber?.trim() || null,
+      permitExpiry: input.permitExpiry ?? null,
+      fitnessExpiry: input.fitnessExpiry ?? null,
+      pucExpiry: input.pucExpiry ?? null,
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.store.vehicles.push(vehicle);
+    return vehicle;
+  }
+
   /**
    * A driver on a trip cannot be re-decided out from under the rider, and a
    * suspension is OPS-06's business, not the verification queue's.
    */
   private assertDecidable(driver: Driver): void {
-    if (driver.availability === 'on_trip') {
+    // hasLiveTrip, not availability alone: the column is a cache the trip
+    // trigger maintains, and OPS-06 found it can lag behind the trips table.
+    if (driver.availability === 'on_trip' || this.hasLiveTrip(driver.id)) {
       throw DomainError.forbidden(
         'This driver is on a trip. Wait for it to finish before changing their verification.',
       );
@@ -240,6 +642,12 @@ export class MockDriverRepository implements IDriverRepository {
    * made during a mock session are remembered here.
    */
   private readonly verifiedBy = new Map<Uuid, Uuid>();
+  /*
+   * Who suspended whom. In Postgres this is a column; the fixtures' Driver
+   * shape has no room for it, and adding one would mean every fixture file
+   * carrying a field only the console ever reads.
+   */
+  private readonly suspendedBy = new Map<Uuid, Uuid>();
 
   private matchesSearch(driver: Driver, needle: string): boolean {
     const user = this.store.users.find((candidate) => candidate.id === driver.userId);
@@ -261,6 +669,10 @@ export class MockDriverRepository implements IDriverRepository {
     const verifiedByAdminId = this.verifiedBy.get(driver.id) ?? null;
     const verifiedByAdmin = verifiedByAdminId
       ? this.store.adminUsers.find((admin) => admin.id === verifiedByAdminId)
+      : undefined;
+    const suspendedByAdminId = this.suspendedBy.get(driver.id) ?? null;
+    const suspendedByAdmin = suspendedByAdminId
+      ? this.store.adminUsers.find((admin) => admin.id === suspendedByAdminId)
       : undefined;
 
     return {
@@ -284,6 +696,11 @@ export class MockDriverRepository implements IDriverRepository {
       rejectionReason: driver.rejectionReason,
       availability: driver.availability,
 
+      suspensionReason: driver.suspensionReason,
+      suspendedAt: driver.suspendedAt,
+      suspendedByAdminId: suspendedByAdminId ?? null,
+      suspendedByAdminName: suspendedByAdmin?.fullName ?? null,
+
       licenseNumber: driver.licenseNumber,
       licenseExpiry: driver.licenseExpiry,
       licensePhotoUrl: null,
@@ -305,11 +722,20 @@ export class MockDriverRepository implements IDriverRepository {
         model: vehicle.model,
         colour: vehicle.colour,
         manufactureYear: vehicle.manufactureYear,
+        vehicleTypeId: vehicle.vehicleTypeId,
         vehicleTypeName:
           this.store.vehicleTypes.find((type) => type.id === vehicle.vehicleTypeId)?.name ??
           'Unknown',
         status: vehicle.status,
         isActive: vehicle.id === driver.activeVehicleId,
+        rcNumber: vehicle.rcNumber,
+        rcExpiry: vehicle.rcExpiry,
+        insurancePolicyNumber: vehicle.insurancePolicyNumber,
+        insuranceExpiry: vehicle.insuranceExpiry,
+        permitNumber: vehicle.permitNumber,
+        permitExpiry: vehicle.permitExpiry,
+        fitnessExpiry: vehicle.fitnessExpiry,
+        pucExpiry: vehicle.pucExpiry,
       })),
       documents,
       hasBlockingDocumentIssue: documents.some(

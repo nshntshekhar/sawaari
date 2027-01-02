@@ -89,5 +89,19 @@ export const DOMAIN_ERROR_CODE = [
   'SAWAARI_SOS_INVALID_TRANSITION',
   'SAWAARI_SOS_NO_REASON',
   'SAWAARI_SOS_NO_OPERATOR',
+
+  // The driver lifecycle (OPS-06). Every one of these is raised by
+  // fn_drivers_validate or fn_vehicles_validate as well as by the service.
+  'SAWAARI_DRIVER_INVALID_TRANSITION',
+  'SAWAARI_DRIVER_ON_TRIP',
+  'SAWAARI_DRIVER_NO_REASON',
+  'SAWAARI_DRIVER_NO_OPERATOR',
+  'SAWAARI_DRIVER_NO_VEHICLE',
+  'SAWAARI_VEHICLE_NOT_OWNED',
+  'SAWAARI_VEHICLE_NOT_ACTIVE',
+  'SAWAARI_VEHICLE_IN_USE',
+  'SAWAARI_PHONE_IN_USE',
+  'SAWAARI_LICENCE_IN_USE',
+  'SAWAARI_REGISTRATION_IN_USE',
 ] as const;
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODE)[number];

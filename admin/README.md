@@ -194,6 +194,47 @@ The one thing the screen deliberately does not do is let an operator reopen a
 closed alarm or take one off a colleague. If the first operator got it wrong,
 that is a second alert and a conversation, not a silent overwrite.
 
+## Drivers and vehicles
+
+Where a driver lives after verification has answered its one question. The
+fleet on the left, one record on the right — the same shape as the
+verification queue, because an operator moves between the two all day.
+
+**This is the only way onto the platform.** There is no driver signup, and
+OTP sign-in refuses a phone it does not know. Until somebody fills this form
+in, the driver does not exist and cannot log into the driver app at all. So
+the phone number on the onboarding form is not a contact detail, it is the
+account.
+
+Creating makes the `users` row, the `drivers` row and the first vehicle in one
+transaction, and lands at `documents_submitted` — never `verified`. Whoever
+types the form is not the person who decides the driver is fit to drive; that
+is the queue next door, recorded against the name of whoever makes the call.
+
+| Action | Permission | What the database insists on |
+|---|---|---|
+| Create | `drivers.write` | Unique phone, licence and plate; a plate the schema's own check accepts; a city the operator covers |
+| Edit | `drivers.write` | An active vehicle must be one of this driver's, and active |
+| Suspend | `drivers.write` | Verified first; no live trip; a reason of 10+ characters; an operator named |
+| Reinstate | `drivers.write` | Suspended first. The reason is cleared as it goes |
+| Retire a vehicle | `drivers.write` | Not while it is the one the driver is out in |
+
+Those rules live in `fn_drivers_validate` and `fn_vehicles_validate`, not only
+in the service — see `backend/test/postgres-driver-lifecycle.spec.ts`. Two of
+them have a rider on the other side: an active vehicle belonging to somebody
+else puts the wrong number plate on a rider's phone, and suspending a driver
+mid-ride cuts off the person currently carrying one.
+
+Suspension is kept in its own panel at the bottom of the record, behind its
+own reason box. It is the one action here that stops a person earning, and it
+should not sit a mis-click away from "save". A reinstated driver does not come
+back online — they do that themselves from the driver app.
+
+Editing sends only the fields that changed, and `null` means "clear this"
+rather than "not sent". Without that distinction a form that does not render
+the bank section would quietly delete somebody's payout details the first time
+an operator corrected a spelling.
+
 ## Known gaps
 
 - **Document images.** The schema stores numbers and expiry dates:
@@ -207,9 +248,12 @@ that is a second alert and a conversation, not a silent overwrite.
   Nothing rings a phone, sends an SMS or escalates an alarm that has been
   waiting twenty minutes. That is the single largest gap in OPS-07 and it
   needs a channel decision before it can be built.
-- **Writes are verification and SOS.** Cancelling and adjusting a trip are
-  OPS-09, suspending a driver is OPS-06, and a button that looks like it works
-  but does not is worse than no button.
+- **Writes are verification, SOS and driver records.** Cancelling and
+  adjusting a trip are OPS-09, and a button that looks like it works but does
+  not is worse than no button.
+- **No driver self-service.** Everything about a driver is typed by an
+  operator, because there is no signup and no driver-side profile screen. A
+  driver who changes their phone number has to telephone somebody.
 - **Map tiles are OpenStreetMap's own**, which is fine for development and not
   for production traffic — read their tile usage policy. Choosing a provider
   is MAP-01 and DEC-04.

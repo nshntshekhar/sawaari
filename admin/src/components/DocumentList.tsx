@@ -59,7 +59,9 @@ export function DocumentList({ documents }: { documents: readonly AdminDocument[
             )}
           </div>
 
-          <span className={`pill pill--${TONE[document.status]}`}>{LABEL[document.status]}</span>
+          <span className={`pill pill--${TONE[document.status]}`}>
+            {document.statusLabel ?? LABEL[document.status]}
+          </span>
         </li>
       ))}
     </ul>

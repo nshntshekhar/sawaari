@@ -11,11 +11,15 @@ import type {
   AdminSosQuery,
   AdminTripOffer,
   AdminTripQuery,
+  CreateDriverInput,
   Paginated,
   ResolveSosInput,
   TripLocation,
   TripStatusHistoryEntry,
+  UpdateDriverInput,
   Uuid,
+  VehicleInput,
+  VehicleType,
 } from '@sawaari/shared';
 
 /**
@@ -52,6 +56,20 @@ export interface IAdminDriversService {
   /** Approve. Refused by the API if any document has expired. */
   verify(id: Uuid): Promise<AdminDriver>;
   reject(id: Uuid, reason: string): Promise<AdminDriver>;
+
+  // -- OPS-06 -----------------------------------------------------------
+  /** The only route onto the platform: there is no driver signup. */
+  create(input: CreateDriverInput): Promise<AdminDriver>;
+  update(id: Uuid, input: UpdateDriverInput): Promise<AdminDriver>;
+  /** Refused while the driver is on a trip. Needs a reason of 10+ characters. */
+  suspend(id: Uuid, reason: string): Promise<AdminDriver>;
+  reinstate(id: Uuid): Promise<AdminDriver>;
+  addVehicle(id: Uuid, input: VehicleInput): Promise<AdminDriver>;
+  updateVehicle(id: Uuid, vehicleId: Uuid, input: Partial<VehicleInput>): Promise<AdminDriver>;
+  /** Soft: marks it inactive. Refused while it is the active vehicle. */
+  retireVehicle(id: Uuid, vehicleId: Uuid): Promise<AdminDriver>;
+  /** The ride types, for the vehicle form's dropdown. */
+  vehicleTypes(): Promise<VehicleType[]>;
 }
 
 export interface IAdminSosService {

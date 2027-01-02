@@ -39,9 +39,17 @@ const dateFormatter = new Intl.DateTimeFormat('en-IN', {
   year: 'numeric',
 });
 
-/** '31 Jan 2027' — for expiry dates, which are calendar dates, not instants. */
+/**
+ * '31 Jan 2027' — for expiry dates, which are calendar dates, not instants.
+ *
+ * Strictly a calendar date: handing it a full timestamp builds
+ * '...T12:00:00ZT00:00:00Z' and throws. Use formatDay for an instant.
+ */
 export const formatDate = (isoDate: string): string =>
   dateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
+
+/** '31 Jan 2027' from an instant — the IST day it fell on, without the time. */
+export const formatDay = (iso: string): string => dateFormatter.format(new Date(iso));
 
 /** '14:32' */
 export const formatTime = (iso: string): string => timeFormatter.format(new Date(iso));

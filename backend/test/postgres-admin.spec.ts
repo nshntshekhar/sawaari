@@ -260,16 +260,40 @@ describeIfDb('Postgres admin repositories', () => {
      * applicants back to how the seed left them so the suite can be run
      * twice — the same reason postgres-repositories.spec.ts closes out its
      * leftover trips.
+     *
+     * It walks back along legal transitions rather than writing
+     * 'documents_submitted' straight over 'verified'. That used to work and
+     * no longer does: fn_drivers_validate (OPS-06) refuses a verified driver
+     * going back to the queue, which is right — undoing a verification is an
+     * act somebody performs, not a state you assign. Disabling the trigger
+     * would need table-owner rights the application role does not have, and
+     * ought not to.
      */
-    beforeAll(async () => {
+    async function resetApplicant(id: string): Promise<void> {
+      await db.query(
+        `UPDATE drivers SET verification_status = 'suspended',
+                suspension_reason = 'Reset by the test suite.',
+                suspended_by_admin_id = $2
+          WHERE id = $1 AND verification_status = 'verified'`,
+        [id, AMIT],
+      );
+      await db.query(
+        `UPDATE drivers SET verification_status = 'rejected'
+          WHERE id = $1 AND verification_status = 'suspended'`,
+        [id],
+      );
       await db.query(
         `UPDATE drivers
             SET verification_status = 'documents_submitted',
                 verified_at = NULL, verified_by_admin_id = NULL,
                 rejection_reason = NULL, availability = 'offline'
-          WHERE id = ANY($1::uuid[])`,
-        [[SANTOSH, REKHA]],
+          WHERE id = $1 AND verification_status IN ('rejected', 'pending')`,
+        [id],
       );
+    }
+
+    beforeAll(async () => {
+      for (const id of [SANTOSH, REKHA]) await resetApplicant(id);
     });
 
     it('hydrates the queue with vehicles and worked-out expiry dates', async () => {

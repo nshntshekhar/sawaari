@@ -1,0 +1,338 @@
+/*
+ * Drivers and vehicles.
+ *
+ * The same two-column shape as the verification queue next door: the fleet on
+ * the left, one record on the right. An operator moves between the two all
+ * day, and a second layout to learn is a cost with no return.
+ */
+
+.drivers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.drivers__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.drivers__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  align-items: start;
+}
+
+.drivers__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.drivers__body {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* --------------------------------------------------------------------------
+   The list
+   -------------------------------------------------------------------------- */
+
+.drivers__list {
+  padding: var(--space-2);
+  /* Tall enough to scroll on its own, so picking the tenth driver does not
+     scroll the record out of sight. */
+  max-height: calc(100vh - 320px);
+  overflow-y: auto;
+}
+
+.drivers__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.drivers__row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease;
+}
+
+.drivers__row:hover {
+  background: var(--ink-100);
+}
+
+.drivers__row--on {
+  background: var(--brand-50);
+}
+
+.drivers__row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.drivers__row-name {
+  font-weight: var(--weight-medium);
+}
+
+.drivers__row-meta {
+  font-size: var(--text-sm);
+  color: var(--ink-600);
+}
+
+.drivers__row-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cell-sub--warn {
+  color: var(--accent-700);
+}
+
+.drivers__pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   The record
+   -------------------------------------------------------------------------- */
+
+.drivers__detail,
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.record .card,
+.onboarding {
+  padding: var(--space-4);
+}
+
+.record__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.record__name {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.record__meta {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-600);
+}
+
+.record__phone {
+  color: var(--brand-700);
+}
+
+/* The one thing on the card that might stop somebody working today. */
+.record__banner {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.record__banner--danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.record__banner--warning {
+  background: var(--warning-bg);
+  color: var(--accent-700);
+}
+
+.record__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-4) 0 0;
+}
+
+.record__facts > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.record__facts dt {
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+
+.record__facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.record__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+
+.record__form,
+.vehicle-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.vehicle-form {
+  padding: var(--space-4);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-lg);
+  background: var(--ink-100);
+}
+
+.vehicle-form__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.record__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.record__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.record__buttons {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.record__textarea {
+  height: auto;
+  padding: var(--space-3);
+  resize: vertical;
+  line-height: var(--leading-normal);
+}
+
+.record__suspend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   Vehicles
+   -------------------------------------------------------------------------- */
+
+.record__vehicles {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.record__vehicle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-md);
+}
+
+.record__vehicle-plate {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+.record__vehicle-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.record__vehicle-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/*
+ * Suspension, set apart. It is the one action on this screen that stops a
+ * person earning, and it should not sit a mis-click away from "save".
+ */
+.record__danger {
+  border-top: 3px solid var(--danger);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (max-width: 1200px) {
+  .drivers__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drivers__list {
+    max-height: 420px;
+  }
+  .drivers__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

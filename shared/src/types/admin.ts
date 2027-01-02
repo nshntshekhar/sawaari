@@ -5,6 +5,7 @@ import type {
   DriverVerificationStatus,
   SosStatus,
   TripStatus,
+  VehicleStatus,
 } from './enums';
 import type { AuthTokens } from './auth';
 import type { AdminUser } from './support';
@@ -214,6 +215,13 @@ export interface AdminDocument {
   /** ISO date, or null when the document never expires or was not captured. */
   expiry: IsoDate | null;
   status: DocumentStatus;
+  /**
+   * What to call this status on screen, when the generic word would be
+   * wrong. Aadhaar has no expiry date, so 'expiring' is the closest slot for
+   * "captured but nobody has checked it against the card" — accurate as a
+   * severity, nonsense as a label next to "No expiry".
+   */
+  statusLabel?: string;
   /** Negative once expired. Null when there is no expiry date. */
   daysToExpiry: number | null;
   /** A scan, where one exists. Only the licence has a column for it today. */
@@ -271,6 +279,19 @@ export interface AdminDriver {
   rejectionReason: string | null;
   availability: DriverAvailability;
 
+  /*
+   * Kept apart from rejectionReason on purpose. A rejection says the papers
+   * were wrong at signup and the driver is shown it; a suspension says they
+   * are off the road as of now, and may be read back months later. Sharing
+   * one column would mean reinstating a driver either leaves a stale
+   * accusation or erases why they were rejected. All three are cleared by
+   * fn_drivers_validate the moment they stop being suspended.
+   */
+  suspensionReason: string | null;
+  suspendedAt: IsoDateTime | null;
+  suspendedByAdminId: Uuid | null;
+  suspendedByAdminName: string | null;
+
   licenseNumber: string;
   licenseExpiry: IsoDate;
   licensePhotoUrl: string | null;
@@ -303,9 +324,24 @@ export interface AdminDriverVehicle {
   model: string | null;
   colour: string | null;
   manufactureYear: number | null;
+  vehicleTypeId: Uuid;
   vehicleTypeName: string;
-  status: string;
+  status: VehicleStatus;
   isActive: boolean;
+
+  /*
+   * The paperwork, raw. `documents` on the driver carries the same dates with
+   * their expiry worked out, which is what the verification queue reads; an
+   * edit form needs the values themselves.
+   */
+  rcNumber: string | null;
+  rcExpiry: IsoDate | null;
+  insurancePolicyNumber: string | null;
+  insuranceExpiry: IsoDate | null;
+  permitNumber: string | null;
+  permitExpiry: IsoDate | null;
+  fitnessExpiry: IsoDate | null;
+  pucExpiry: IsoDate | null;
 }
 
 export interface AdminDriverQuery {
@@ -414,6 +450,132 @@ export interface RejectDriverInput {
 /** Why a rejection reason has to be more than a shrug. */
 export const MIN_REJECTION_REASON_LENGTH = 10;
 export const MAX_REJECTION_REASON_LENGTH = 500;
+
+// ---------------------------------------------------------------------------
+// Driver and vehicle records (OPS-06)
+// ---------------------------------------------------------------------------
+
+/**
+ * A vehicle as the console creates or edits one.
+ *
+ * `registrationNumber` is checked against the schema's own format rule
+ * (`vehicles_regno_format_chk`) rather than a looser one, so a plate the
+ * database would refuse is refused before the round trip.
+ */
+export interface VehicleInput {
+  vehicleTypeId: Uuid;
+  registrationNumber: string;
+  make?: string | null;
+  model?: string | null;
+  colour?: string | null;
+  manufactureYear?: number | null;
+  rcNumber?: string | null;
+  rcExpiry?: IsoDate | null;
+  insurancePolicyNumber?: string | null;
+  insuranceExpiry?: IsoDate | null;
+  permitNumber?: string | null;
+  permitExpiry?: IsoDate | null;
+  fitnessExpiry?: IsoDate | null;
+  pucExpiry?: IsoDate | null;
+}
+
+/**
+ * Everything needed to put a new driver on the books.
+ *
+ * Nothing else in Sawaari can create one: there is no signup, and OTP sign-in
+ * refuses a phone it does not know. So this creates the `users` row, the
+ * `drivers` row and the first vehicle together — a driver without a vehicle
+ * cannot be verified or dispatched, so half of one is not worth having.
+ *
+ * The result lands at `documents_submitted`, never `verified`. Whoever types
+ * the form is not the person who decides the driver is fit to drive; that
+ * decision belongs to the verification queue (OPS-05) and is recorded against
+ * the name of whoever makes it.
+ */
+export interface CreateDriverInput {
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  city: string;
+  district?: string | null;
+  state?: string | null;
+  pincode?: string | null;
+  addressLine?: string | null;
+  dateOfBirth?: IsoDate | null;
+
+  licenseNumber: string;
+  licenseExpiry: IsoDate;
+  /** Only the last four digits of an Aadhaar are ever stored. */
+  aadhaarLast4?: string | null;
+
+  upiId?: string | null;
+  bankAccountName?: string | null;
+  bankAccountLast4?: string | null;
+  bankIfsc?: string | null;
+
+  vehicle: VehicleInput;
+}
+
+/**
+ * Editing a driver. Every field is optional; only what is sent is changed.
+ *
+ * Deliberately absent: verificationStatus, availability, ratings, trip counts
+ * and earnings. The first two have their own endpoints so they carry a reason
+ * and an operator; the rest are computed by the schema's triggers and typing
+ * over them would make the books wrong.
+ */
+export interface UpdateDriverInput {
+  fullName?: string;
+  phone?: string;
+  email?: string | null;
+  city?: string;
+  district?: string | null;
+  state?: string;
+  pincode?: string | null;
+  addressLine?: string | null;
+  dateOfBirth?: IsoDate | null;
+
+  licenseNumber?: string;
+  licenseExpiry?: IsoDate;
+  aadhaarLast4?: string | null;
+  aadhaarVerified?: boolean;
+
+  upiId?: string | null;
+  bankAccountName?: string | null;
+  bankAccountLast4?: string | null;
+  bankIfsc?: string | null;
+
+  /** Must be one of this driver's own vehicles, and an active one. */
+  activeVehicleId?: Uuid | null;
+}
+
+export interface SuspendDriverInput {
+  /**
+   * Why they are off the road. Kept permanently, read back long afterwards,
+   * and the only record of the decision besides the audit log.
+   */
+  reason: string;
+}
+
+/** Matches fn_drivers_validate and drivers_suspended_chk. */
+export const MIN_SUSPENSION_REASON_LENGTH = 10;
+export const MAX_SUSPENSION_REASON_LENGTH = 500;
+
+/**
+ * The plate format the schema enforces (`vehicles_regno_format_chk`), applied
+ * to the value with spaces removed and upper-cased: BR01PA1234, BR1A1234.
+ */
+export const VEHICLE_REGISTRATION_PATTERN = /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{4}$/;
+
+/** True if the plate would survive the database's own check constraint. */
+export function isValidRegistrationNumber(value: string): boolean {
+  return VEHICLE_REGISTRATION_PATTERN.test(value.replace(/\s/g, '').toUpperCase());
+}
+
+/** The canonical stored form: no spaces, upper case. */
+export function normaliseRegistrationNumber(value: string): string {
+  return value.replace(/\s/g, '').toUpperCase();
+}
 
 export interface AdminUserWithScope extends AdminUser {
   permissions: readonly AdminPermission[];

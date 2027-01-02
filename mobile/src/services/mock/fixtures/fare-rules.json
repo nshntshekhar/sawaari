@@ -17,7 +17,7 @@
     "cancellationFee": 15,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -39,7 +39,7 @@
     "cancellationFee": 20,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -61,7 +61,7 @@
     "cancellationFee": 30,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -83,7 +83,7 @@
     "cancellationFee": 15,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -105,7 +105,7 @@
     "cancellationFee": 20,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -127,7 +127,7 @@
     "cancellationFee": 40,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -149,7 +149,7 @@
     "cancellationFee": 15,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -171,7 +171,7 @@
     "cancellationFee": 20,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -193,7 +193,7 @@
     "cancellationFee": 30,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -215,7 +215,7 @@
     "cancellationFee": 40,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   },
@@ -237,7 +237,7 @@
     "cancellationFee": 50,
     "cancellationGraceSeconds": 120,
     "currency": "INR",
-    "effectiveFrom": "2025-01-01T16:10:30.372Z",
+    "effectiveFrom": "2025-01-02T06:16:39.892Z",
     "effectiveTo": null,
     "isActive": true
   }

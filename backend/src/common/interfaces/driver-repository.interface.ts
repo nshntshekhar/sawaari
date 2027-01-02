@@ -2,6 +2,7 @@ import {
   AdminDriver,
   AdminDriverQuery,
   AdminVerificationCounts,
+  CreateDriverInput,
   Driver,
   DriverAvailability,
   DriverLocationUpdate,
@@ -9,7 +10,9 @@ import {
   GeoPoint,
   NearbyDriver,
   Paginated,
+  UpdateDriverInput,
   Uuid,
+  VehicleInput,
 } from '@sawaari/shared';
 import { IDataSource } from './data-source.interface';
 
@@ -54,4 +57,45 @@ export interface IDriverRepository extends IDataSource<Driver, Uuid> {
 
   /** Reject, recording who did it and the reason the driver will be shown. */
   reject(id: Uuid, reason: string, actor: AdminActor): Promise<AdminDriver>;
+
+  /**
+   * Put a new driver on the books: the `users` row, the `drivers` row and the
+   * first vehicle, in one transaction. Nothing else in Sawaari creates a
+   * driver, so a half-written one would be a person who can neither sign in
+   * nor be deleted through any screen.
+   *
+   * Lands at `documents_submitted`. Whoever typed the form is not the person
+   * who decides the driver is fit to drive — that is the verification queue.
+   */
+  createWithVehicle(input: CreateDriverInput, actor: AdminActor): Promise<AdminDriver>;
+
+  /** Change the person's and the driver's details. Only what is sent moves. */
+  updateForAdmin(id: Uuid, input: UpdateDriverInput, actor: AdminActor): Promise<AdminDriver>;
+
+  /**
+   * Take a driver off the road. `fn_drivers_validate` refuses this outright
+   * while they are on a trip, forces them offline, and insists on the reason
+   * and the operator — so the repository is not the only thing holding it.
+   */
+  suspend(id: Uuid, reason: string, actor: AdminActor): Promise<AdminDriver>;
+
+  /** Put them back. The trigger clears the suspension reason as it goes. */
+  reinstate(id: Uuid, actor: AdminActor): Promise<AdminDriver>;
+
+  /** Add a vehicle to an existing driver. */
+  addVehicle(driverId: Uuid, input: VehicleInput, actor: AdminActor): Promise<AdminDriver>;
+
+  /** Edit one of a driver's vehicles. */
+  updateVehicle(
+    driverId: Uuid,
+    vehicleId: Uuid,
+    input: Partial<VehicleInput>,
+    actor: AdminActor,
+  ): Promise<AdminDriver>;
+
+  /**
+   * Retire a vehicle. Soft: `status = 'inactive'`, because trips reference it
+   * and a plate has to stay readable on a ride from last month.
+   */
+  retireVehicle(driverId: Uuid, vehicleId: Uuid, actor: AdminActor): Promise<AdminDriver>;
 }

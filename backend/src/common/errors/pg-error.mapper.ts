@@ -54,6 +54,41 @@ const DOMAIN_PREFIXES: Array<{ prefix: string; code: DomainErrorCode; status: Ht
     code: 'SAWAARI_SOS_NO_OPERATOR',
     status: HttpStatus.BAD_REQUEST,
   },
+  // The driver lifecycle — raised by fn_drivers_validate and
+  // fn_vehicles_validate. A conflict where the row is in the wrong state, a
+  // bad request where the caller left something out.
+  {
+    prefix: 'SAWAARI_DRIVER_INVALID_TRANSITION',
+    code: 'SAWAARI_DRIVER_INVALID_TRANSITION',
+    status: HttpStatus.CONFLICT,
+  },
+  { prefix: 'SAWAARI_DRIVER_ON_TRIP', code: 'SAWAARI_DRIVER_ON_TRIP', status: HttpStatus.CONFLICT },
+  {
+    prefix: 'SAWAARI_DRIVER_NO_REASON',
+    code: 'SAWAARI_DRIVER_NO_REASON',
+    status: HttpStatus.BAD_REQUEST,
+  },
+  {
+    prefix: 'SAWAARI_DRIVER_NO_OPERATOR',
+    code: 'SAWAARI_DRIVER_NO_OPERATOR',
+    status: HttpStatus.BAD_REQUEST,
+  },
+  {
+    prefix: 'SAWAARI_DRIVER_NO_VEHICLE',
+    code: 'SAWAARI_DRIVER_NO_VEHICLE',
+    status: HttpStatus.CONFLICT,
+  },
+  {
+    prefix: 'SAWAARI_VEHICLE_NOT_OWNED',
+    code: 'SAWAARI_VEHICLE_NOT_OWNED',
+    status: HttpStatus.BAD_REQUEST,
+  },
+  {
+    prefix: 'SAWAARI_VEHICLE_NOT_ACTIVE',
+    code: 'SAWAARI_VEHICLE_NOT_ACTIVE',
+    status: HttpStatus.CONFLICT,
+  },
+  { prefix: 'SAWAARI_VEHICLE_IN_USE', code: 'SAWAARI_VEHICLE_IN_USE', status: HttpStatus.CONFLICT },
   // Dispatch — raised by fn_trip_offers_validate.
   {
     prefix: 'SAWAARI_TRIP_NOT_DISPATCHABLE',
@@ -97,6 +132,31 @@ export function mapPostgresError(error: unknown): unknown {
   if (error.code === '23505') {
     if (error.constraint === 'uq_trips_one_live_per_driver') return DomainError.driverBusy('unknown');
     if (error.constraint === 'uq_trips_one_live_per_rider') return DomainError.riderBusy('unknown');
+
+    // Onboarding hits these three constantly — the same driver typed in
+    // twice, or a plate already on the books. "That record already exists"
+    // does not tell an operator which field to fix.
+    if (error.constraint === 'uq_users_phone') {
+      return new DomainError(
+        'SAWAARI_PHONE_IN_USE',
+        'That phone number already belongs to an account.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    if (error.constraint === 'uq_drivers_license') {
+      return new DomainError(
+        'SAWAARI_LICENCE_IN_USE',
+        'That licence number is already registered to a driver.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    if (error.constraint === 'uq_vehicles_regno') {
+      return new DomainError(
+        'SAWAARI_REGISTRATION_IN_USE',
+        'That registration number is already on another vehicle.',
+        HttpStatus.CONFLICT,
+      );
+    }
     return new DomainError('SAWAARI_NOT_FOUND', 'That record already exists', HttpStatus.CONFLICT);
   }
 

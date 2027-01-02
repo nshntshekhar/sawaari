@@ -220,6 +220,102 @@ a:hover {
   color: var(--danger);
 }
 
+/*
+ * A label that wraps its input needs the text in a span, so `.field > label`
+ * does not reach it. Three screens write it that way, so the class is here
+ * rather than repeated per route.
+ */
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-700);
+}
+
+.field__hint {
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+}
+
+.field__error {
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.button--danger {
+  background: var(--danger);
+}
+
+.button--danger:hover:not(:disabled) {
+  background: #b93a3a;
+}
+
+/*
+ * An action that reads as text rather than a button: the per-row verbs in a
+ * list, where three real buttons per row would shout louder than the rows.
+ */
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--brand-700);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-button:hover:not(:disabled) {
+  color: var(--brand-800);
+}
+
+.link-button:disabled {
+  color: var(--ink-400);
+  cursor: default;
+}
+
+.link-button--danger {
+  color: var(--danger);
+}
+
+/* A filter toggle: on or off, with the count it would show. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px var(--space-3);
+  border: 1px solid var(--ink-300);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) ease, background var(--duration-fast) ease;
+}
+
+.chip:hover {
+  border-color: var(--ink-400);
+}
+
+.chip--on {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-weight: var(--weight-medium);
+}
+
+.chip__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-500);
+}
+
+.chip--on .chip__count {
+  color: var(--brand-700);
+}
+
 /* ---------------------------------------------------------------------------
    Pills and badges
    --------------------------------------------------------------------------- */
